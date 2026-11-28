@@ -5,7 +5,9 @@ A cell is one stud square and one plate high: (x, y, z) with x, y in studs and z
   's'  solid: a brick (3 plates) or a plate may cover it
   'p'  plate only (decks, floors, roofs: they have to reach over the walls below)
   't'  tile (smooth top, nothing above it)
-A colour may be a (colour, group) pair: parts never join cells of different groups, so a group can be a
+A colour may be voxel.HIDDEN for cells nobody sees: such a cell joins a part of any colour, and a part made
+only of hidden cells gets the hidden colour (add_parts' `hidden`, light bluish grey by default), so all the
+unseen parts are one colour. A colour may be a (colour, group) pair: parts never join cells of different groups, so a group can be a
 section that lifts off (it only sits on the studs below it).
 
 `pack()` fills the cells layer by layer with the cheapest common parts, longest first, and
@@ -66,11 +68,11 @@ def _big_plates(cells, z, todo_xy, owner, parts, allow=None):
             if (x, y, z) in owner:
                 continue
             x0, y0 = x, (y - l + 1 if flip else y)
-            colour = cells[(x, y, z)][0]
-            if allow and not allow("plate", (min(w, l), max(w, l)), _base(colour)):
-                continue
             foot = [(x0 + dx, y0 + dy) for dx in range(w) for dy in range(l)]
-            if any(cells.get((a, b, z)) != (colour, "p") or (a, b, z) in owner for a, b in foot):
+            if any((a, b, z) in owner or cells.get((a, b, z), (None, None))[1] != "p" for a, b in foot):
+                continue
+            colour = _mix(cells[(x, y, z)][0], [cells[(a, b, z)][0] for a, b in foot])
+            if colour is None or (allow and not allow("plate", (min(w, l), max(w, l)), _base(colour))):
                 continue
             if has_below and not any((a, b, z - 1) in owner for a, b in foot):
                 continue
@@ -82,6 +84,27 @@ def _brick_ok(brick_z, x, y, z):
     if brick_z is None:
         return True
     return brick_z(x, y, z) if callable(brick_z) else z in brick_z
+
+
+HIDDEN = "hidden"      # a cell nobody sees: it takes the colour of the part it ends up in
+
+
+def _mix(anchor, colours):
+    """The colour of a part covering cells with these colours: all one group, at most one real colour
+    (HIDDEN cells go with anything). None if they can't share a part. Keeps the (colour, group) form."""
+    g = _group(anchor)
+    col = None
+    for c in colours:
+        if _group(c) != g:
+            return None
+        b = _base(c)
+        if b != HIDDEN:
+            if col is None:
+                col = b
+            elif col != b:
+                return None
+    col = col or HIDDEN
+    return (col, g) if isinstance(anchor, tuple) else col
 
 
 def _group(colour):
@@ -159,9 +182,6 @@ def _fill(cells, todo, owner, parts, stagger, max_brick, order=None, offsets=Fal
             for w, l, h, pid, turned in cands:
                 if max_brick and h == 3 and max(w, l) > max_brick:
                     continue
-                if allow and (w, l) != (1, 1) and not allow(
-                        "tile" if kind == "t" else "brick" if h == 3 else "plate", (min(w, l), max(w, l)), _base(colour)):
-                    continue
                 for ox in (range(w) if offsets else (0,)):
                     for oy in (range(l) if offsets else (0,)):
                         x0, y0 = x - ox, y - oy
@@ -171,7 +191,7 @@ def _fill(cells, todo, owner, parts, stagger, max_brick, order=None, offsets=Fal
                                 for dy in range(l):
                                     c = (x0 + dx, y0 + dy, z + dz)
                                     v = cells.get(c)
-                                    if v is None or c in owner or v[0] != colour or \
+                                    if v is None or c in owner or _group(v[0]) != _group(colour) or \
                                             (kind == "t") != (v[1] == "t") or (h == 3 and v[1] != "s"):
                                         ok = False; break
                                 if not ok:
@@ -181,13 +201,19 @@ def _fill(cells, todo, owner, parts, stagger, max_brick, order=None, offsets=Fal
                         if not ok:
                             continue
                         foot = [(x0 + dx, y0 + dy) for dx in range(w) for dy in range(l)]
+                        col = _mix(colour, [cells[(a, b, z + dz)][0] for a, b in foot for dz in range(h)])
+                        if col is None or (allow and (w, l) != (1, 1) and not allow(
+                                "tile" if kind == "t" else "brick" if h == 3 else "plate", (min(w, l), max(w, l)),
+                                _base(col))):
+                            continue
                         sup = {owner[(a, b, z - 1)] for a, b in foot if (a, b, z - 1) in owner}
                         sup |= {owner[(a, b, z + h)] for a, b in foot if (a, b, z + h) in owner}
                         al = _aligned(foot, z, cells, owner, w, l)
                         score = (1 if sup else 0, h, w * l * h + stagger * min(len(sup), 3) - joint * al, max(w, l))
                         if best_s is None or score > best_s:
                             best, best_s = (x0, y0, w, l, h, pid, turned), score
-            _place(owner, parts, colour, *best[:2], z, *best[2:])
+                            best_col = col
+            _place(owner, parts, best_col, *best[:2], z, *best[2:])
 
 
 def _owner(parts):
@@ -260,7 +286,7 @@ def pieces(parts, owner):
     return sorted(groups.values(), key=len, reverse=True)
 
 
-def add_parts(model, parts, origin=(0, 0, 0)):
+def add_parts(model, parts, origin=(0, 0, 0), hidden="lbg"):
     """Add packed parts to a kit Model. origin = kit position of cell (0, 0, 0)'s lower corner."""
     ox, oy, oz = origin
     for p in parts:
@@ -268,6 +294,7 @@ def add_parts(model, parts, origin=(0, 0, 0)):
         cy = oy + (p["y"] + p["l"] / 2) * STUD
         top = oz + (p["z"] + p["h"]) * PLATE
         colour = p["colour"][0] if isinstance(p["colour"], tuple) else p["colour"]   # (colour, group) keys
+        colour = hidden if colour == HIDDEN else colour         # parts nobody sees: one colour, easy to select
         model.add(p["pid"], colour, (cx, cy, top), rz(90) if p["turned"] else I3)
     return model
 

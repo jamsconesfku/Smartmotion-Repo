@@ -20,62 +20,68 @@ META = {
     "title": "RMS Titanic, 1:200",
     "category": "Ships",
     "section": "other",
-    "summary": "The Titanic as a 1.35 m long waterline model on two stands, built from cheap plain bricks, plates and "
-               "tiles. It splits in two between the third and fourth funnels where the real ship broke: slide two "
+    "summary": "The Titanic as a 1.35 m long display model on two cradle stands, built from cheap plain bricks, "
+               "plates and tiles: boat-shaped red and black hull, white decks with windows, yellow funnels leaning "
+               "back. It splits in two between the third and fourth funnels where the real ship broke: slide two "
                "locking axles out of the side and the halves pull apart along a jagged break. Cabins for "
-               "minifigures under a lift-off boat deck, yellow funnels leaning back.",
+               "minifigures under a lift-off boat deck.",
     "purpose": "A big showpiece that stays cheap, with a party trick: it cracks in two like the real ship.",
-    "scale": "1:200 (1 stud = 1.6 m): 269 m long ship → 168 studs (1.35 m). Waterline model: everything above "
-             "the waterline. The cabins are minifigure size.",
-    "source": "Published measurements of RMS Titanic (length 269 m, beam 28.2 m, funnel tops 53 m above the keel) "
-              "and side and plan drawings of the ship. The break is placed between funnels 3 and 4, where the "
-              "wreck lies in two pieces. Deck positions are approximate.",
+    "scale": "1:200 (1 stud = 1.6 m): 269 m long ship → 168 studs (1.35 m). The cabins are minifigure size.",
+    "source": "Published measurements of RMS Titanic (length 269 m, beam 28.2 m, draught 10.5 m, funnel tops "
+              "53 m above the keel) and side and plan drawings of the ship. The break is placed between funnels "
+              "3 and 4, where the wreck lies in two pieces. Deck positions are approximate.",
     "steps": [
-        "Wrote the ship as cells (1 stud x 1 plate) from the real measurements, cut at the waterline.",
-        "Hull walls two studs thick, every brick course at the same height and every joint staggered. The bottom "
-        "is open (walls and cross walls only) except under the cabins, which saves plates.",
-        "The hull is two halves that meet along a jagged break between funnels 3 and 4. Each half closes its break "
-        "with a two-stud wall in dark grey, like torn steel, and its teeth fit between the other half's.",
-        "Lock: along the break, both halves have Technic 1 x 1 bricks with holes, alternating two and two like the "
-        "knuckles of a hinge, at two heights. A 16-long Technic axle slides through each row from the right-hand "
-        "(starboard) side of the hull, with a bush on the end to pull it by. Slide both out and the halves come apart.",
-        "Two dark grey stands, one under each half, made of 2 x 4 bricks: rails under the hull walls (one stud in from "
-        "the sides) and three cross pieces. "
-        "Each half stays upright on its own stand when the ship is split.",
-        "Three cabins for minifigures on a two-plate floor with bare studs, under a boat deck that lifts off "
-        "in three sections; the middle and back sections split along the same jagged break.",
+        "Wrote the ship as cells (1 stud x 1 plate) from the real measurements. Boat-shaped hull: red below the "
+        "waterline, the bottom rounds in over three brick courses (bilge), the bow and stern get finer below "
+        "the waterline and the keel ends short of the stern (cut-up stern).",
+        "Hull walls two studs thick, every brick course at the same height and every joint staggered. Under "
+        "water each course also covers the wall line of the course below, so the widening hull stays joined.",
+        "Every part you can't see (inside the hull, under the decks, inside the deckhouses) is light bluish grey, "
+        "so they can all be selected at once in Studio. A brick that shows on one face keeps the colour of that "
+        "face, so the walls stay as strong.",
+        "The hull is two halves meeting along a jagged break between funnels 3 and 4; each half closes its break "
+        "with a dark grey wall, like torn steel, and its teeth fit between the other half's.",
+        "Lock: along the break both halves have Technic 1 x 1 bricks with holes, alternating two and two like "
+        "the knuckles of a hinge, low in the red hull and at the cabin floor. A 16-long Technic axle slides "
+        "through each row from the right-hand (starboard) side, with a bush on the end to pull it by.",
+        "Two dark grey stands, one under each half: three cradles shaped to the round bottom, on two rails.",
+        "Three cabins for minifigures (16 plates of headroom, bare studs on the floor, doorways) under a boat "
+        "deck that lifts off in three sections; the middle and back sections split along the same break.",
         "Raised forecastle, well decks with bulwarks, B and A decks with paired windows, deckhouses, 16 "
         "lifeboats, two masts, four yellow funnels leaning back 5 degrees on friction pins.",
-        "Only cheap, common parts: bricks up to 2 x 4, plates up to 4 x 8, tiles up to 2 x 4 (Studio priced "
-        "6 x 12 and 8 x 16 plates at $1.37-2.68 each).",
+        "Only cheap, common parts: bricks up to 2 x 4, plates up to 4 x 8, tiles up to 2 x 4.",
     ],
     "learning": [
         "A shape written as cells and packed by a program gives a big, strong, cheap model quickly.",
         "Fix the heights where brick courses start, and penalise a brick end that sits over a joint below: the "
         "walls then come out like real brickwork.",
-        "Plates cost as much per stud as bricks but are a third of the height: the cheapest model uses as little "
-        "plate area as it can (open bottom, one-layer decks with tiles on top, plates only where needed).",
-        "A model that comes apart: give each piece its own group so no part crosses the join, keep the join the "
-        "same at every height (so no stud holds one half to the other), and lock it with an axle through "
-        "alternating Technic holes from both halves, like a hinge pin.",
-        "Lift-off sections only sit on studs; stand their edges on walls.",
+        "Plates cost as much per stud as bricks but are a third of the height: use as little plate area as "
+        "possible (open bottom inside the hull, one-layer decks with tiles on top).",
+        "Mark the cells nobody sees as 'hidden': they join any colour, and parts made only of them get one "
+        "colour, so they're easy to find, and cheap colours can be used for them.",
+        "A model that comes apart: give each piece its own group, keep the join the same at every height, and "
+        "lock it with an axle through alternating Technic holes from both pieces, like a hinge pin.",
+        "Where a shape widens by more than a wall's thickness from one course to the next, each course must "
+        "also cover the wall line below it, or the courses don't overlap and fall apart.",
         "To tilt something, pin it through Technic bricks with a gap below it; never rest it on studs at an angle.",
     ],
     "assumptions": [
         "1.35 m long: needs a shelf at least 140 cm long, or two shelves when it's split.",
         "Price is not checked yet: open it in Studio (Model > Model Info) and send the top of the price list.",
-        "The two halves are held only by the two lock axles: pick each half up by its own stand, not the "
-        "whole ship by one end.",
+        "The inside of the hull is open underneath (no floor), to save plates. It sits on its stands, so it doesn't "
+        "show; ask if you want it closed in.",
+        "The two halves are held only by the two lock axles: pick each half up by its own stand.",
         "The axles slide in round holes so they come out easily; if they slide out by themselves, a second bush "
         "on the inside end of each will hold them.",
         "The boat deck sections are held only by stud grip so that they come off.",
-        "Masts stand upright (on the real ship they lean back slightly).",
+        "Masts stand upright (on the real ship they lean back slightly). No rudder or propellers.",
         "Run Studio's stability check; Claude can't open Studio.",
     ],
 }
 
 PARAMS = {
     "scale": {"value": 200, "unit": "1:", "label": "Scale (200 gives 1.35 m; 150 gives 1.8 m)"},
+    "bottom": {"value": "red", "unit": "", "label": "Hull below the waterline"},
     "hull": {"value": "black", "unit": "", "label": "Hull"},
     "upper": {"value": "white", "unit": "", "label": "Decks and deckhouses"},
     "deck": {"value": "tan", "unit": "", "label": "Wooden decks (tiles)"},
@@ -85,6 +91,7 @@ PARAMS = {
     "floor": {"value": "tan", "unit": "", "label": "Cabin floor (studs for minifigures)"},
     "break": {"value": "dbg", "unit": "", "label": "Break faces (torn steel)"},
     "stand": {"value": "dbg", "unit": "", "label": "Stands"},
+    "hidden": {"value": "lbg", "unit": "", "label": "Every part you can't see (one colour, to select them all in Studio)"},
 }
 
 # Real ship (metres above the keel) and where things are, as a fraction of the length from the bow.
@@ -96,12 +103,14 @@ HOUSES = ((SUPER_FRONT, 0.43), (0.46, 0.56), (0.575, 0.68))     # deckhouses on 
 HOUSE_HALF = 5                                                  # deckhouses are 10 studs wide
 FUNNELS = (0.30, 0.40, 0.50, 0.60)
 MASTS = (0.165, 0.84)
-BULKHEADS = (0.07, 0.93)                                          # in the forecastle and poop
+BULKHEADS = (0.07, 0.30, 0.45, 0.60, 0.93)                        # cross walls inside the hull
 BOATS = (0.235, 0.277, 0.319, 0.361, 0.525, 0.572, 0.614, 0.656)  # front end of each boat, both sides
 LIDS = ((SUPER_FRONT, 0.445), (0.445, 0.5675), (0.5675, BOAT_END))  # boat deck sections that lift off
 BREAK_TEETH = (-1, 1, -2, 0, -3, 1, -2, 0, 0)   # jagged break: rows from the split line for each 2-stud strip
-LOCK_COURSES = (0, 12)        # the two lock rows, in plates above the cabin floor
+LOCK_LOW = 11                 # the low lock row (plates above the keel); the high one is at the cabin floor
+ROOM_HEIGHT = 16              # plates from the cabin floor to the boat deck: a minifigure is 12, with a hat about 14
 STANDS = ((0.30, 0.52), (0.61, 0.85))   # where the two stands go (fractions from the bow; each is 40 studs)
+BILGE = {2: 3, 5: 2, 8: 1}   # how far the hull steps in at the bottom brick courses (round bilge)
 DOOR_HEIGHT = 13              # doorways between the cabins (plates)
 FUNNEL_TILT = 5               # degrees the funnels lean back
 
@@ -129,11 +138,12 @@ def build(p):
     WL, HT, WELL, FC = zp(REAL["waterline"]), zp(REAL["hull_top"]), zp(REAL["well"]), zp(REAL["forecastle"])
     BT, BOAT, HOUSE = zp(REAL["b_deck"]), zp(REAL["boat_deck"]), zp(REAL["house"])
     FTOP = zp(REAL["funnel_top"])
-    ZB = WL                                           # bottom of the model: the waterline
+    ZB = 2                                            # bottom of the keel
     LID0 = BOAT - 2                                   # first layer of the lift-off boat deck
-    FL = ZB + 2                                       # top of the cabin floor (two plates on the bottom)
-    SB = ZB - 6                                       # bottom of the stands (two bricks high)
-    C = {k: p[k] for k in ("hull", "upper", "deck", "funnel", "window", "mast", "floor", "break", "stand")}
+    FL = LID0 - ROOM_HEIGHT                           # top of the cabin floor (three plates thick)
+    SB = ZB - 6                                       # bottom of the stands
+    C = {k: p[k] for k in ("bottom", "hull", "upper", "deck", "funnel", "window", "mast", "floor", "break",
+                           "stand", "hidden")}
 
     f_of = lambda x: (L - (x + 0.5)) / L                 # 0 at the bow, 1 at the stern
     row = lambda f: min(L - 1, max(0, int(round(L * (1 - f) - 0.5))))   # x row at a fraction from the bow
@@ -149,13 +159,21 @@ def build(p):
     lid_of = lambda x, y: 0 if f_of(x) < LIDS[0][1] else (1 if half(x, y) == "bow" else 2)
 
     def half_width(x, z):
+        """Boat-shaped hull: fine bow and stern under water, cut-up stern, round bilge stepping in to the keel."""
         f = f_of(x); g = 1 - f
+        zq = 2 + 3 * ((z - 2) // 3)                       # the shape changes once per brick course
+        k = max(0.0, (WL - zq) / WL)                      # 0 at the waterline, 1 at the keel
+        Eb, eb = 0.27 + 0.10 * k, 0.75 + 0.35 * k
+        Es, es = 0.12 + 0.18 * k, 0.45 + 0.85 * k
+        g0 = 0.035 * k ** 0.6
         w = float(Bh)
-        if f < 0.27:
-            w *= (1 - (1 - f / 0.27) ** 2) ** 0.75       # bow
-        if g < 0.12:
-            w = min(w, Bh * (1 - (1 - g / 0.12) ** 2) ** 0.45)   # rounded stern
-        return w
+        if f < Eb:
+            w *= (1 - (1 - f / Eb) ** 2) ** eb
+        if g < g0 + Es:
+            if g <= g0:
+                return 0.0
+            w = min(w, Bh * (1 - (1 - (g - g0) / Es) ** 2) ** es)
+        return w - BILGE.get(zq, 0)
 
     def top(x, y):
         f = f_of(x)
@@ -165,12 +183,16 @@ def build(p):
             BT if f < B_END else WELL if f < POOP_FRONT else HT
 
     ZMAX = HOUSE + 1
-    plan = {(x, y) for x in range(L) for y in range(-Bh, Bh) if abs(y + 0.5) < half_width(x, 0)}
-    env = [{c for c in plan if ZB <= z < top(*c)} for z in range(ZMAX + 2)]
+    outline = [{(x, y) for x in range(L) for y in range(-Bh, Bh) if abs(y + 0.5) < half_width(x, z)}
+               if z >= ZB else set() for z in range(ZMAX + 2)]
+    plan = outline[HT]
+    env = [{c for c in outline[z] if z < top(*c)} for z in range(ZMAX + 2)]
     rings = [voxel.ring(e) for e in env]                               # outer face (windows, deck edges)
     walls = [voxel.ring(e, 2) if z < LID0 else voxel.ring(e) for z, e in enumerate(env)]   # 2 studs thick
 
     def colour(x, y, z):
+        if z < WL:
+            return C["bottom"]
         return C["hull"] if z < HT or f_of(x) < FORECASTLE_END else C["upper"]
 
     def near_break(x, y):
@@ -189,26 +211,28 @@ def build(p):
     for z in range(ZB, ZMAX):
         E, Eu, Ed = env[z], env[z + 1], env[z - 1]
         R, Ru = walls[z], walls[z + 1] & E
+        zc = ZB + 3 * ((z - ZB) // 3)                   # under water the shape widens course by course: each
+        Rd = (walls[zc - 1] & E) if ZB < zc < HT else set()   # course also covers the wall line of the one below
         top_rows = {x for (x, y) in E if (x, y) not in Eu}
         lid_rows = {x for (x, y) in Eu if (x, y) not in env[z + 2] and x in room_rows and z + 2 == BOAT}  # boat deck: 2 plates
         for (x, y) in E:
             room = x in room_rows
             brk = near_break(x, y) and z < LID0
-            if room and z < FL:
-                kind = "p"                                 # cabin floor: two plates
+            if room and FL - 3 <= z < FL:
+                kind = "p"                                 # cabin floor: three plates
             elif x in top_rows or x in lid_rows or ((x, y) in Ru and any(x + d in top_rows for d in range(-2, 3))):
                 kind = "p"                                 # deck or roof (and under the walls on it)
-            elif (x, y) in R or (z > ZB and (x, y) not in Ed) or brk:
+            elif (x, y) in R or (x, y) in Rd or (z > ZB and (x, y) not in Ed) or brk:
                 kind = "s"                                 # walls, the break walls
             elif x in cross_rows and FL <= z < LID0 and not door(x, y, z):
                 kind = "s"
-            elif x in bulk_rows:
+            elif x in bulk_rows and z >= ZB and (not room or z < FL - 3 or x in steps):
                 kind = "s"
             else:
                 continue                                   # hollow (the bottom is open outside the cabins)
             c = colour(x, y, z)
-            if room and z < FL:
-                c = C["floor"] if z == FL - 1 and (x, y) not in R else C["hull"]
+            if room and FL - 3 <= z < FL:
+                c = C["floor"] if z == FL - 1 and (x, y) not in R else c
             elif brk and kind == "s" and (x, y) not in rings[z]:
                 c = C["break"]                             # torn-steel faces along the break
             cells[(x, y, z)] = [c, kind]
@@ -241,7 +265,7 @@ def build(p):
     # bulwarks round the two well decks
     well_rows = {x for x in range(L) if FORECASTLE_END <= f_of(x) < SUPER_FRONT or B_END <= f_of(x) < POOP_FRONT}
     for z in range(WELL, HT):
-        for (x, y) in voxel.ring(plan):
+        for (x, y) in voxel.ring(outline[z]):
             if x in well_rows and (x, y) not in env[z]:
                 cells[(x, y, z)] = [C["hull"], "s"]
 
@@ -257,31 +281,23 @@ def build(p):
                     boat_cells.add((x, y))
                     cells[(x, y, BOAT + 2)] = [C["upper"], "t"]
 
-    # two stands, laid out by hand: 2 x 4 bricks in two layers with every joint staggered. Rails run under the
-    # inner row of the hull walls (one stud in from the sides); three cross ties hold them together.
-    def stand_parts(x0, colour):
-        out = []
-        brick = lambda x, y, z, w, l: out.append({"pid": voxel.BRICKS[(min(w, l), max(w, l))], "colour": colour,
-                                                  "x": x, "y": y, "z": z, "w": w, "l": l, "h": 3, "turned": l > w})
-        rails, ties = (-Bh + 1, Bh - 3), (0, 18, 38)
-        for y in rails:                                  # lower rails: 2 x 4 bricks end to end
-            for k in range(10):
-                brick(x0 + 4 * k, y, SB, 4, 2)
-        for t in ties:                                   # lower ties between the rails
-            for y in (-Bh + 3, -Bh + 7, -Bh + 11):
-                brick(x0 + t, y, SB, 2, 4)
-        for y in rails:                                  # upper rails, joints offset from the ones below
-            for x in (2, 6, 10, 14):
-                brick(x0 + x, y, SB + 3, 4, 2)
-            brick(x0 + 20, y, SB + 3, 2, 2)
-            for x in (22, 26, 30, 34):
-                brick(x0 + x, y, SB + 3, 4, 2)
-        for t in ties:                                   # upper ties right across, over the rails
-            for y in (-Bh + 1, -Bh + 5, -Bh + 9, -Bh + 13):
-                brick(x0 + t, y, SB + 3, 2, 4)
-        return out
-
-    stands = [stand_parts(row(fb), C["stand"]) for fa, fb in STANDS]
+    # two stands: cradles shaped to the hull's round bottom, on rails. Cells like the rest, packed with 2 x 4s.
+    stand_cells = {}
+    for n, (fa, fb) in enumerate(STANDS):
+        x0 = row(fb)
+        x1 = x0 + 39
+        xm = (x0 + x1) // 2
+        for x in range(x0, x1 + 1):
+            cradle = x in (x0, x0 + 1, xm, xm + 1, x1 - 1, x1)
+            for y in range(-Bh, Bh):
+                zb = next((z for z in range(ZB, HT) if (x, y) in outline[z]), None)
+                if zb is None:
+                    continue
+                top_z = zb if cradle else (SB + 6 if y in (-4, -3, 2, 3) else SB)   # rails: two courses
+                for z in range(SB, top_z):
+                    stand_cells[(x, y, z)] = n
+    for (x, y, z), n in stand_cells.items():
+        cells[(x, y, z)] = [C["stand"], "s"]
 
     # funnels: one sub-model, used four times, leaning back on friction pins through Technic 1 x 1 bricks
     fw, fl = 5, 4
@@ -324,7 +340,7 @@ def build(p):
 
     # the lock: Technic 1 x 1 bricks along the lock row, at two heights; the axle goes in from the starboard side
     lock_y = range(-Bh, -Bh + 15)
-    lock_z = [FL + d for d in LOCK_COURSES]
+    lock_z = [LOCK_LOW, FL]
     knuckles = []
     for z0 in lock_z:
         for y in lock_y:
@@ -339,37 +355,83 @@ def build(p):
         high[(x, y)] = max(high.get((x, y), -1), z)
     deck_tops = {FC - 1, WELL - 1, HT - 1, BT - 1, BOAT - 1}
     for (x, y, z), v in list(cells.items()):
-        if v[1] == "t" or high[(x, y)] != z or z < ZB:
+        if v[1] == "t" or z < ZB and (x, y, z) not in stand_cells:
+            continue
+        if (x, y, z) in stand_cells:                   # stands: tile any top that nothing sits on
+            if (x, y, z + 1) not in cells and (x, y, z + 1) not in reserved and z + 1 < ZB:
+                cells[(x, y, z + 1)] = [v[0], "t"]
+                stand_cells[(x, y, z + 1)] = stand_cells[(x, y, z)]
+            continue
+        if high[(x, y)] != z:
             continue
         tan = v[1] == "p" and z in deck_tops and (x, y) not in rings[z] and (x, y) not in boat_cells
         cells[(x, y, z + 1)] = [C["deck"] if tan else v[0], "t"]
 
     # groups: the two hull halves, the three boat deck sections, the two stands never share a part
     for (x, y, z), v in cells.items():
-        if z >= LID0 and x in room_rows:
+        if (x, y, z) in stand_cells:
+            g = f"stand{stand_cells[(x, y, z)] + 1}"
+        elif z >= LID0 and x in room_rows:
             g = f"lid{lid_of(x, y) + 1}"
         else:
             g = half(x, y)
         v[0] = (v[0], g)
 
+    # parts nobody can see get one colour (the "hidden" colour), so Sam can select them all in Studio. Seen means:
+    # touching the open air (with the boat deck lifted off, so the cabins count), the other half's break face, or
+    # the underside of a boat deck section. The open bottom of the hull counts as unseen (it sits on its stands).
+    solid = set(cells) | reserved
+    lid = {c for c, v in cells.items() if str(v[0][1]).startswith("lid")}
+    xs_, ys_, zs_ = zip(*solid)
+    box = (min(xs_) - 1, max(xs_) + 1, min(ys_) - 1, max(ys_) + 1, ZB, max(zs_) + 1)
+
+    def air(blocked):
+        seen, todo = set(), [(box[0], box[2], box[5])]
+        while todo:
+            c = todo.pop()
+            if c in seen or c in blocked:
+                continue
+            x, y, z = c
+            if not (box[0] <= x <= box[1] and box[2] <= y <= box[3] and box[4] <= z <= box[5]):
+                continue
+            seen.add(c)
+            todo += [(x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z), (x, y, z + 1), (x, y, z - 1)]
+        return seen
+    open_air, lid_off_air = air(solid), air(solid - lid)
+    nb = lambda x, y, z: ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z), (x, y, z + 1), (x, y, z - 1))
+    hidden_n = 0
+    for c, v in cells.items():
+        if v[1] == "t" or c in stand_cells:
+            continue
+        g = v[0][1]
+        if c in lid:
+            seen = any(n in open_air or (n in cells and cells[n][0][1] != g) for n in nb(*c)) or \
+                (c[0], c[1], c[2] - 1) not in solid
+        else:
+            seen = any(n in lid_off_air or (n in cells and cells[n][0][1] in ("bow", "stern") and cells[n][0][1] != g)
+                       for n in nb(*c))
+        if not seen:
+            v[0] = (voxel.HIDDEN, g)
+            hidden_n += 1
+
     allcells = {k: tuple(v) for k, v in cells.items()}
     # brick courses: outside the cabins from the waterline, over the cabin floor two plates higher (a plate
     # layer just under the B deck brings them back in line)
-    plain = set(range(ZB, HT, 3)) | {HT, BT, BOAT}
-    over_floor = set(range(FL, HT - 1, 3)) | {HT, BT, BOAT}
-    courses = lambda x, y, z: z in (over_floor if x in room_rows else plain)
+    plain = set(range(ZB, HT, 3)) | {HT, BT, BOAT, SB, SB + 3}
+    courses = plain
     parts = voxel.pack(allcells, brick_z=courses, allow=cheap)
     straight, joints_all = voxel.joints(parts, allcells)
     group = lambda q: q["colour"][1]
 
     main = Model("titanic", META["title"])
     origin = (-L / 2 * STUD, 0, 0)
-    add = lambda m, chunk: voxel.add_parts(m, sorted(chunk, key=lambda q: (q["z"], q["x"], q["y"])), origin)
+    add = lambda m, chunk: voxel.add_parts(m, sorted(chunk, key=lambda q: (q["z"], q["x"], q["y"])), origin,
+                                           hidden=C["hidden"])
 
     for n in range(len(STANDS)):
         st = Model(f"stand-{n + 1}", f"Stand {n + 1}")
-        add(st, stands[n])
-        st.step("Rails and cross pieces of 2 x 4 bricks")
+        add(st, [q for q in parts if group(q) == f"stand{n + 1}"])
+        st.step("Rails and three cradles shaped to the hull")
         main.place(st)
     main.step("Two stands")
 
@@ -378,13 +440,16 @@ def build(p):
         hm = Model(f"{name}-half", title)
         mine = [q for q in parts if group(q) == name]
         lo = ZB - 1
-        for hi, step in ((FL, "Cabin floor, keel and the first walls"), (FL + 3, "Lower lock row: Technic bricks with holes"),
+        for hi, step in ((LOCK_LOW, "Keel and the round bottom in red"), (LOCK_LOW + 3, "Low lock row: Technic bricks with holes"),
+                         (WL, "Red hull up to the waterline"), (FL - 3, "Black hull and cross walls"),
+                         (FL, "Cabin floor: three plates, studs left for minifigures"), (FL + 3, "High lock row"),
                          (WELL + 1, "Hull walls and the break wall"), (HT, "Bulwarks, forecastle and poop"),
                          (BT, "B deck: white with paired windows"), (10 ** 6, "A deck promenade windows and decks")):
             add(hm, [q for q in mine if lo < q["z"] < hi])
             for (x, y, z0, hh) in knuckles:
                 if hh == name and lo < z0 < hi:
-                    hm.add("6541", C["hull"], (origin[0] + (x + 0.5) * STUD, (y + 0.5) * STUD, (z0 + 3) * PLATE))
+                    kc = colour(x, y, z0) if y == -Bh else C["break"]          # outer one shows on the hull side
+                    hm.add("6541", kc, (origin[0] + (x + 0.5) * STUD, (y + 0.5) * STUD, (z0 + 3) * PLATE))
             hm.step(step)
             lo = hi - 1
         for x0 in mast_at:
@@ -460,7 +525,8 @@ def build(p):
                   "parts_bow": sum(1 for q in parts if group(q) == "bow"),
                   "parts_stern": sum(1 for q in parts if group(q) == "stern"),
                   "plate_studs": sum(q["w"] * q["l"] for q in parts if q["h"] == 1 and q["pid"] not in voxel.TILES.values()),
-                  "tile_studs": sum(q["w"] * q["l"] for q in parts if q["pid"] in voxel.TILES.values())}
+                  "tile_studs": sum(q["w"] * q["l"] for q in parts if q["pid"] in voxel.TILES.values()),
+                  "hidden_parts": sum(1 for q in parts if q["colour"][0] == voxel.HIDDEN)}
     return main
 
 
