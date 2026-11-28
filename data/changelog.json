@@ -382,5 +382,12 @@
     "ids": [
       "LG-002"
     ]
+  },
+  {
+    "date": "2026-11-28",
+    "summary": "LEGO set LG-002 (large simulator model) rebuilt as v3 after Sam's review that the frame was the wrong size and shape. Every tube in the CAD was measured again: the base now has the real proportions (more triangular, short corners), and the platform is a frame of light grey Technic beams like the real aluminium tubes: a hexagon bottom frame, six legs leaning out to three tower tops with sloped navy cowls, and the front hoop, so it looks like a hexagon from the front and from above. Floor in the CAD's shape. 4,197 pieces; all checks pass. Not yet tried in Studio.",
+    "ids": [
+      "LG-002"
+    ]
   }
 ]

@@ -1,549 +1,561 @@
 [
- {
-  "id": "LG-001",
-  "slug": "sim-6dof",
-  "status": "ready_for_studio",
-  "notes": "",
-  "build_log": [
-   {
-    "date": "2026-11-28",
-    "version": "v1",
-    "note": "Sam opened v1 in Studio: the base looks fantastic and the seat is good, but the six linear actuators were missing (Studio did not recognise the part) and a few parts showed as '?'. Fixed in v2: legs made from ordinary Technic beams and pins, no special or motorised parts."
-   },
-   {
-    "date": "2026-11-28",
-    "version": "v2",
-    "note": "Sam opened v2 in Studio: the legs are there now. Asked for a smoother, simpler top (some orange pieces didn't look good) and to keep only the newest version of every model. Done in v3."
-   },
-   {
-    "date": "2026-11-28",
-    "version": "v4",
-    "note": "New stud-by-stud connection check found six problems the old checks missed (the base corners weren't really pinned together, a pin in an axle hole, the throttle between studs, a doubled pin, and floor plates only resting). All fixed in v4."
-   }
-  ],
-  "versions": [
-   {
-    "v": "v4",
-    "date": "2026-11-28",
-    "changes": "",
-    "mpd": "lego/sim-6dof/v4/sim-6dof-v4.mpd",
-    "zip": "lego/sim-6dof/v4/sim-6dof-v4.zip",
-    "parts_csv": "lego/sim-6dof/v4/parts.csv",
-    "xml": "lego/sim-6dof/v4/bricklink.xml",
-    "preview": "lego/sim-6dof/v4/preview.png",
-    "views": [
-     "lego/sim-6dof/v4/view-front.png",
-     "lego/sim-6dof/v4/view-side.png",
-     "lego/sim-6dof/v4/view-back.png",
-     "lego/sim-6dof/v4/view-top.png"
+  {
+    "id": "LG-001",
+    "slug": "sim-6dof",
+    "status": "ready_for_studio",
+    "notes": "",
+    "build_log": [
+      {
+        "date": "2026-11-28",
+        "version": "v1",
+        "note": "Sam opened v1 in Studio: the base looks fantastic and the seat is good, but the six linear actuators were missing (Studio did not recognise the part) and a few parts showed as '?'. Fixed in v2: legs made from ordinary Technic beams and pins, no special or motorised parts."
+      },
+      {
+        "date": "2026-11-28",
+        "version": "v2",
+        "note": "Sam opened v2 in Studio: the legs are there now. Asked for a smoother, simpler top (some orange pieces didn't look good) and to keep only the newest version of every model. Done in v3."
+      },
+      {
+        "date": "2026-11-28",
+        "version": "v4",
+        "note": "New stud-by-stud connection check found six problems the old checks missed (the base corners weren't really pinned together, a pin in an axle hole, the throttle between studs, a doubled pin, and floor plates only resting). All fixed in v4."
+      }
     ],
-    "view": "lego/sim-6dof/v4/view.bin.gz",
-    "stages": [
-     {
-      "title": "The three base corners",
-      "img": "lego/sim-6dof/v4/stage-1.png",
-      "parts": 135
-     },
-     {
-      "title": "Long sides join the corners",
-      "img": "lego/sim-6dof/v4/stage-2.png",
-      "parts": 217
-     },
-     {
-      "title": "Platform",
-      "img": "lego/sim-6dof/v4/stage-3.png",
-      "parts": 524
-     },
-     {
-      "title": "Six actuators",
-      "img": "lego/sim-6dof/v4/stage-4.png",
-      "parts": 602
-     }
+    "versions": [
+      {
+        "v": "v4",
+        "date": "2026-11-28",
+        "changes": "",
+        "mpd": "lego/sim-6dof/v4/sim-6dof-v4.mpd",
+        "zip": "lego/sim-6dof/v4/sim-6dof-v4.zip",
+        "parts_csv": "lego/sim-6dof/v4/parts.csv",
+        "xml": "lego/sim-6dof/v4/bricklink.xml",
+        "preview": "lego/sim-6dof/v4/preview.png",
+        "views": [
+          "lego/sim-6dof/v4/view-front.png",
+          "lego/sim-6dof/v4/view-side.png",
+          "lego/sim-6dof/v4/view-back.png",
+          "lego/sim-6dof/v4/view-top.png"
+        ],
+        "view": "lego/sim-6dof/v4/view.bin.gz",
+        "stages": [
+          {
+            "title": "The three base corners",
+            "img": "lego/sim-6dof/v4/stage-1.png",
+            "parts": 135
+          },
+          {
+            "title": "Long sides join the corners",
+            "img": "lego/sim-6dof/v4/stage-2.png",
+            "parts": 217
+          },
+          {
+            "title": "Platform",
+            "img": "lego/sim-6dof/v4/stage-3.png",
+            "parts": 524
+          },
+          {
+            "title": "Six actuators",
+            "img": "lego/sim-6dof/v4/stage-4.png",
+            "parts": 602
+          }
+        ],
+        "source": "lego/sim-6dof/v4/model.py",
+        "pieces": 602,
+        "lines": 77,
+        "colours": [
+          {
+            "name": "Black",
+            "qty": 210,
+            "hex": "#1B2A34"
+          },
+          {
+            "name": "Dark Bluish Grey",
+            "qty": 142,
+            "hex": "#646464"
+          },
+          {
+            "name": "Dark Blue",
+            "qty": 110,
+            "hex": "#19325A"
+          },
+          {
+            "name": "Light Bluish Grey",
+            "qty": 89,
+            "hex": "#969696"
+          },
+          {
+            "name": "Blue",
+            "qty": 48,
+            "hex": "#1E5AA8"
+          },
+          {
+            "name": "Orange",
+            "qty": 3,
+            "hex": "#D67923"
+          }
+        ],
+        "size": {
+          "studs": [
+            32.8,
+            30.1,
+            24.4
+          ],
+          "cm": [
+            26.2,
+            24.1,
+            19.5
+          ]
+        },
+        "triangles": 260388,
+        "checks": {
+          "overlaps": 0,
+          "loose": 0,
+          "pieces": 1,
+          "missing": [],
+          "moved": [],
+          "illegal": 0,
+          "half_pins": 0,
+          "pin_in_axle_hole": 0,
+          "connection_check": true
+        },
+        "info": {
+          "closure_ldu": -0.385,
+          "pose": [
+            -0.0,
+            -0.0,
+            240.11,
+            -0.0,
+            0.0,
+            0.058
+          ],
+          "leg_error_ldu": 0.0
+        },
+        "top_parts": [
+          {
+            "name": "Technic Pin with Friction and Slots",
+            "ldraw": "2780",
+            "colour": "Black",
+            "qty": 130
+          },
+          {
+            "name": "Technic Pin Long with Friction and Slot",
+            "ldraw": "6558",
+            "colour": "Blue",
+            "qty": 42
+          },
+          {
+            "name": "Brick  1 x  1 Round with Hollow Stud",
+            "ldraw": "3062b",
+            "colour": "Dark Blue",
+            "qty": 30
+          },
+          {
+            "name": "Brick  1 x  4",
+            "ldraw": "3010",
+            "colour": "Dark Blue",
+            "qty": 28
+          },
+          {
+            "name": "Brick  1 x  1",
+            "ldraw": "3005",
+            "colour": "Dark Blue",
+            "qty": 24
+          },
+          {
+            "name": "Brick  1 x  1",
+            "ldraw": "3005",
+            "colour": "Black",
+            "qty": 22
+          },
+          {
+            "name": "Technic Beam  3",
+            "ldraw": "32523",
+            "colour": "Dark Bluish Grey",
+            "qty": 21
+          },
+          {
+            "name": "Technic Beam  7",
+            "ldraw": "32524",
+            "colour": "Dark Bluish Grey",
+            "qty": 21
+          },
+          {
+            "name": "Technic Beam  9",
+            "ldraw": "40490",
+            "colour": "Dark Bluish Grey",
+            "qty": 15
+          },
+          {
+            "name": "Tile  1 x  1 with Groove",
+            "ldraw": "3070b",
+            "colour": "Black",
+            "qty": 14
+          },
+          {
+            "name": "Technic Cross Block 1 x 2 (Axle/Pin)",
+            "ldraw": "6536",
+            "colour": "Dark Bluish Grey",
+            "qty": 12
+          },
+          {
+            "name": "Plate  1 x  1",
+            "ldraw": "3024",
+            "colour": "Light Bluish Grey",
+            "qty": 11
+          }
+        ]
+      }
     ],
-    "source": "lego/sim-6dof/v4/model.py",
-    "pieces": 602,
-    "lines": 77,
-    "colours": [
-     {
-      "name": "Black",
-      "qty": 210,
-      "hex": "#1B2A34"
-     },
-     {
-      "name": "Dark Bluish Grey",
-      "qty": 142,
-      "hex": "#646464"
-     },
-     {
-      "name": "Dark Blue",
-      "qty": 110,
-      "hex": "#19325A"
-     },
-     {
-      "name": "Light Bluish Grey",
-      "qty": 89,
-      "hex": "#969696"
-     },
-     {
-      "name": "Blue",
-      "qty": 48,
-      "hex": "#1E5AA8"
-     },
-     {
-      "name": "Orange",
-      "qty": 3,
-      "hex": "#D67923"
-     }
+    "current": "v4",
+    "title": "SmartMotion 6-DOF motion simulator",
+    "category": "SmartMotion rigs",
+    "summary": "A Technic model of our own motion rig: the three-armed steel base, the centre box, six actuator legs on swivel joints and the aluminium platform with its three cowled towers, front hoop, seat and controls.",
+    "purpose": "A display model of the real simulator for the stand at events and the office, and a first test of designing LEGO sets for BrickLink Studio.",
+    "scale": "About 1:9 (1 stud = 72 mm on the real rig)",
+    "source": "docs/source/lego/SIM_DEMO_2026.step (DOC-10)",
+    "steps": [
+      "Read Sam's CAD model (SIM DEMO 2026): 6 actuators, base pivots 1,010 mm from the centre, platform pivots 704 mm out, legs 1,068 mm pivot to pivot, base ducts 120 mm square, platform floor 842 mm up.",
+      "Picked 1:9 so a 15-hole Technic beam is the right length for a leg (280 LDU pivot to pivot, 1,008 mm on the real rig), then rounded every other size to whole studs.",
+      "The rig is three-way symmetric (everything repeats every 120°) but LEGO is a square grid. The base is built as three identical corner modules turned 120° apart, joined by long side members and a centre hub. The joins are placed where the two grids meet to within 0.15 mm.",
+      "Each leg is built from ordinary Technic parts: a 15L beam as the ram, two beams beside it as the actuator tube and a black 3L beam as the servo motor. A swivel block at each end (a vertical axle plus a pin) works like the real rod-end bearings, so the legs can sit at any angle. v1 used LEGO's motor-driven linear actuator, which Studio did not recognise; v2 uses only common parts.",
+      "Worked out where the platform sits from the six leg lengths (the same maths the real rig's controller uses), so every leg meets its pivot exactly.",
+      "Platform: a triangle of three identical floor sides joined by one stud at each corner (a triangle of hinged sides can't move, so it comes out exactly 60°). Each side carries the tower walls at its ends and a Technic plate that sticks out to hold one actuator, like the real aluminium mounts.",
+      "Added the floor deck (plates and tiles), the storage box from the CAD, a bucket seat, the stick on the front column, a throttle, pedals and the front hoop on 53° bent liftarms. Colours follow the SmartMotion brand: navy cowls, orange trim."
     ],
-    "size": {
-     "studs": [
-      32.8,
-      30.1,
-      24.4
-     ],
-     "cm": [
-      26.2,
-      24.1,
-      19.5
-     ]
-    },
-    "triangles": 260388,
-    "checks": {
-     "overlaps": 0,
-     "loose": 0,
-     "pieces": 1,
-     "missing": [],
-     "moved": [],
-     "illegal": 0,
-     "half_pins": 0,
-     "pin_in_axle_hole": 0,
-     "connection_check": true
-    },
-    "info": {
-     "closure_ldu": -0.385,
-     "pose": [
-      -0.0,
-      -0.0,
-      240.11,
-      -0.0,
-      0.0,
-      0.058
-     ],
-     "leg_error_ldu": 0.0
-    },
-    "top_parts": [
-     {
-      "name": "Technic Pin with Friction and Slots",
-      "ldraw": "2780",
-      "colour": "Black",
-      "qty": 130
-     },
-     {
-      "name": "Technic Pin Long with Friction and Slot",
-      "ldraw": "6558",
-      "colour": "Blue",
-      "qty": 42
-     },
-     {
-      "name": "Brick  1 x  1 Round with Hollow Stud",
-      "ldraw": "3062b",
-      "colour": "Dark Blue",
-      "qty": 30
-     },
-     {
-      "name": "Brick  1 x  4",
-      "ldraw": "3010",
-      "colour": "Dark Blue",
-      "qty": 28
-     },
-     {
-      "name": "Brick  1 x  1",
-      "ldraw": "3005",
-      "colour": "Dark Blue",
-      "qty": 24
-     },
-     {
-      "name": "Brick  1 x  1",
-      "ldraw": "3005",
-      "colour": "Black",
-      "qty": 22
-     },
-     {
-      "name": "Technic Beam  3",
-      "ldraw": "32523",
-      "colour": "Dark Bluish Grey",
-      "qty": 21
-     },
-     {
-      "name": "Technic Beam  7",
-      "ldraw": "32524",
-      "colour": "Dark Bluish Grey",
-      "qty": 21
-     },
-     {
-      "name": "Technic Beam  9",
-      "ldraw": "40490",
-      "colour": "Dark Bluish Grey",
-      "qty": 15
-     },
-     {
-      "name": "Tile  1 x  1 with Groove",
-      "ldraw": "3070b",
-      "colour": "Black",
-      "qty": 14
-     },
-     {
-      "name": "Technic Cross Block 1 x 2 (Axle/Pin)",
-      "ldraw": "6536",
-      "colour": "Dark Bluish Grey",
-      "qty": 12
-     },
-     {
-      "name": "Plate  1 x  1",
-      "ldraw": "3024",
-      "colour": "Light Bluish Grey",
-      "qty": 11
-     }
+    "learning": [
+      "LEGO studs sit on a square grid, so 120° symmetry needs a trick: a point 15 studs along one grid lands within 0.01 stud of a grid point after turning 120° (because 15 × 0.866 = 12.99). Joins go at those points.",
+      "A Technic pin joint can sit at any angle; two pins in a row lock the angle. Use one pin where parts meet at an odd angle.",
+      "Stick to common parts with a plain LDraw number. Special assemblies (like the linear actuator, which LDraw stores as a shortcut file) may not open in Studio. A fixed-length leg is fine for a display model.",
+      "In Studio, each sub-model becomes its own little booklet section in the instructions. Building three identical corners or six identical legs once and placing them three or six times keeps the book short."
+    ],
+    "assumptions": [
+      "Colours are a guess: the CAD model has no paint colours. Change them in Studio or ask for a new version.",
+      "Not yet opened in Studio here: the file was checked against the official LDraw parts library and for overlapping parts, but Studio's own stability check should be run before making instructions.",
+      "The seat, stick, throttle and pedals are not in the CAD model; they are added from the rig specification.",
+      "The legs are a fixed length, so the model stands at the rig's resting height and does not tilt."
+    ],
+    "params": [
+      {
+        "key": "base_colour",
+        "value": "dark_bluish_grey",
+        "unit": "",
+        "label": "Base frame colour"
+      },
+      {
+        "key": "platform_colour",
+        "value": "light_bluish_grey",
+        "unit": "",
+        "label": "Platform frame colour"
+      },
+      {
+        "key": "cowl_colour",
+        "value": "dark_blue",
+        "unit": "",
+        "label": "Cowling colour"
+      },
+      {
+        "key": "trim_colour",
+        "value": "orange",
+        "unit": "",
+        "label": "Trim colour (centre box)"
+      }
+    ],
+    "updated": "2026-11-28",
+    "history": [
+      {
+        "v": "v1",
+        "date": "2026-11-28",
+        "changes": "First version"
+      },
+      {
+        "v": "v2",
+        "date": "2026-11-28",
+        "changes": "Legs rebuilt from ordinary Technic beams and pins (Studio did not recognise LEGO's linear actuator in v1, and the half bushes showed as '?'): a 15L ram, two tube beams and a black motor beam on swivel blocks at both ends."
+      },
+      {
+        "v": "v3",
+        "date": "2026-11-28",
+        "changes": "Smoother, simpler top: the actuator mounts are flat grey tiles (the swivel blocks now turn on a pin under each mount, so nothing pokes through), level light-grey tower tops with a small slope at the inner end, grey caps on the corner posts, no orange on the platform. Only the newest version is kept from now on."
+      },
+      {
+        "v": "v4",
+        "date": "2026-11-28",
+        "changes": ""
+      }
     ]
-   }
-  ],
-  "current": "v4",
-  "title": "SmartMotion 6-DOF motion simulator",
-  "category": "SmartMotion rigs",
-  "summary": "A Technic model of our own motion rig: the three-armed steel base, the centre box, six actuator legs on swivel joints and the aluminium platform with its three cowled towers, front hoop, seat and controls.",
-  "purpose": "A display model of the real simulator for the stand at events and the office, and a first test of designing LEGO sets for BrickLink Studio.",
-  "scale": "About 1:9 (1 stud = 72 mm on the real rig)",
-  "source": "docs/source/lego/SIM_DEMO_2026.step (DOC-10)",
-  "steps": [
-   "Read Sam's CAD model (SIM DEMO 2026): 6 actuators, base pivots 1,010 mm from the centre, platform pivots 704 mm out, legs 1,068 mm pivot to pivot, base ducts 120 mm square, platform floor 842 mm up.",
-   "Picked 1:9 so a 15-hole Technic beam is the right length for a leg (280 LDU pivot to pivot, 1,008 mm on the real rig), then rounded every other size to whole studs.",
-   "The rig is three-way symmetric (everything repeats every 120°) but LEGO is a square grid. The base is built as three identical corner modules turned 120° apart, joined by long side members and a centre hub. The joins are placed where the two grids meet to within 0.15 mm.",
-   "Each leg is built from ordinary Technic parts: a 15L beam as the ram, two beams beside it as the actuator tube and a black 3L beam as the servo motor. A swivel block at each end (a vertical axle plus a pin) works like the real rod-end bearings, so the legs can sit at any angle. v1 used LEGO's motor-driven linear actuator, which Studio did not recognise; v2 uses only common parts.",
-   "Worked out where the platform sits from the six leg lengths (the same maths the real rig's controller uses), so every leg meets its pivot exactly.",
-   "Platform: a triangle of three identical floor sides joined by one stud at each corner (a triangle of hinged sides can't move, so it comes out exactly 60°). Each side carries the tower walls at its ends and a Technic plate that sticks out to hold one actuator, like the real aluminium mounts.",
-   "Added the floor deck (plates and tiles), the storage box from the CAD, a bucket seat, the stick on the front column, a throttle, pedals and the front hoop on 53° bent liftarms. Colours follow the SmartMotion brand: navy cowls, orange trim."
-  ],
-  "learning": [
-   "LEGO studs sit on a square grid, so 120° symmetry needs a trick: a point 15 studs along one grid lands within 0.01 stud of a grid point after turning 120° (because 15 × 0.866 = 12.99). Joins go at those points.",
-   "A Technic pin joint can sit at any angle; two pins in a row lock the angle. Use one pin where parts meet at an odd angle.",
-   "Stick to common parts with a plain LDraw number. Special assemblies (like the linear actuator, which LDraw stores as a shortcut file) may not open in Studio. A fixed-length leg is fine for a display model.",
-   "In Studio, each sub-model becomes its own little booklet section in the instructions. Building three identical corners or six identical legs once and placing them three or six times keeps the book short."
-  ],
-  "assumptions": [
-   "Colours are a guess: the CAD model has no paint colours. Change them in Studio or ask for a new version.",
-   "Not yet opened in Studio here: the file was checked against the official LDraw parts library and for overlapping parts, but Studio's own stability check should be run before making instructions.",
-   "The seat, stick, throttle and pedals are not in the CAD model; they are added from the rig specification.",
-   "The legs are a fixed length, so the model stands at the rig's resting height and does not tilt."
-  ],
-  "params": [
-   {
-    "key": "base_colour",
-    "value": "dark_bluish_grey",
-    "unit": "",
-    "label": "Base frame colour"
-   },
-   {
-    "key": "platform_colour",
-    "value": "light_bluish_grey",
-    "unit": "",
-    "label": "Platform frame colour"
-   },
-   {
-    "key": "cowl_colour",
-    "value": "dark_blue",
-    "unit": "",
-    "label": "Cowling colour"
-   },
-   {
-    "key": "trim_colour",
-    "value": "orange",
-    "unit": "",
-    "label": "Trim colour (centre box)"
-   }
-  ],
-  "updated": "2026-11-28",
-  "history": [
-   {
-    "v": "v1",
-    "date": "2026-11-28",
-    "changes": "First version"
-   },
-   {
-    "v": "v2",
-    "date": "2026-11-28",
-    "changes": "Legs rebuilt from ordinary Technic beams and pins (Studio did not recognise LEGO's linear actuator in v1, and the half bushes showed as '?'): a 15L ram, two tube beams and a black motor beam on swivel blocks at both ends."
-   },
-   {
-    "v": "v3",
-    "date": "2026-11-28",
-    "changes": "Smoother, simpler top: the actuator mounts are flat grey tiles (the swivel blocks now turn on a pin under each mount, so nothing pokes through), level light-grey tower tops with a small slope at the inner end, grey caps on the corner posts, no orange on the platform. Only the newest version is kept from now on."
-   },
-   {
-    "v": "v4",
-    "date": "2026-11-28",
-    "changes": ""
-   }
-  ]
- },
- {
-  "id": "LG-002",
-  "slug": "sim-6dof-xl",
-  "status": "ready_for_studio",
-  "notes": "",
-  "build_log": [],
-  "versions": [
-   {
-    "v": "v2",
-    "date": "2026-11-28",
-    "changes": "Review: bucket seat reshaped with curved slopes (rounded cushion edge, bolsters, shoulder wings, shoulders and headrest) on a dark grey pedestal; four joists under the floor; tiles over the bare studs on the floor sides, inside the centre box, on the gussets and on the stick and throttle tops; tower plates at the actuator mounts reach the slope.",
-    "mpd": "lego/sim-6dof-xl/v2/sim-6dof-xl-v2.mpd",
-    "zip": "lego/sim-6dof-xl/v2/sim-6dof-xl-v2.zip",
-    "parts_csv": "lego/sim-6dof-xl/v2/parts.csv",
-    "xml": "lego/sim-6dof-xl/v2/bricklink.xml",
-    "preview": "lego/sim-6dof-xl/v2/preview.png",
-    "views": [
-     "lego/sim-6dof-xl/v2/view-front.png",
-     "lego/sim-6dof-xl/v2/view-side.png",
-     "lego/sim-6dof-xl/v2/view-back.png",
-     "lego/sim-6dof-xl/v2/view-top.png"
+  },
+  {
+    "id": "LG-002",
+    "slug": "sim-6dof-xl",
+    "status": "ready_for_studio",
+    "notes": "",
+    "build_log": [
+      {
+        "date": "2026-11-28",
+        "version": "v2",
+        "note": "Sam: the whole frame is the wrong size and shape; it should be made of pieces that look like the aluminium beams on top, look like a hexagon from the front and from the top, and match the CAD from all angles. Done in v3."
+      }
     ],
-    "view": "lego/sim-6dof-xl/v2/view.bin.gz",
-    "stages": [
-     {
-      "title": "The three base corners",
-      "img": "lego/sim-6dof-xl/v2/stage-1.png",
-      "parts": 1029
-     },
-     {
-      "title": "Long sides and corner nodes",
-      "img": "lego/sim-6dof-xl/v2/stage-2.png",
-      "parts": 1624
-     },
-     {
-      "title": "Platform",
-      "img": "lego/sim-6dof-xl/v2/stage-3.png",
-      "parts": 3137
-     },
-     {
-      "title": "Six actuators",
-      "img": "lego/sim-6dof-xl/v2/stage-4.png",
-      "parts": 3353
-     }
+    "versions": [
+      {
+        "v": "v3",
+        "date": "2026-11-28",
+        "changes": "Rebuilt from the CAD after Sam's review: base proportions corrected (short sides 24 studs at 45 out, long sides 66); the platform is now an aluminium-style frame of light grey Technic beams: hexagon bottom frame, six legs leaning out to three tower tops, front hoop (a hexagon from the front and from above), sloped navy cowls under the tower tops, floor in the CAD's shape with front tongue and side wings.",
+        "mpd": "lego/sim-6dof-xl/v3/sim-6dof-xl-v3.mpd",
+        "zip": "lego/sim-6dof-xl/v3/sim-6dof-xl-v3.zip",
+        "parts_csv": "lego/sim-6dof-xl/v3/parts.csv",
+        "xml": "lego/sim-6dof-xl/v3/bricklink.xml",
+        "preview": "lego/sim-6dof-xl/v3/preview.png",
+        "views": [
+          "lego/sim-6dof-xl/v3/view-front.png",
+          "lego/sim-6dof-xl/v3/view-side.png",
+          "lego/sim-6dof-xl/v3/view-back.png",
+          "lego/sim-6dof-xl/v3/view-top.png"
+        ],
+        "view": "lego/sim-6dof-xl/v3/view.bin.gz",
+        "stages": [
+          {
+            "title": "The three base corners",
+            "img": "lego/sim-6dof-xl/v3/stage-1.png",
+            "parts": 1086
+          },
+          {
+            "title": "Long sides and corner nodes",
+            "img": "lego/sim-6dof-xl/v3/stage-2.png",
+            "parts": 1726
+          },
+          {
+            "title": "Platform",
+            "img": "lego/sim-6dof-xl/v3/stage-3.png",
+            "parts": 3973
+          },
+          {
+            "title": "Six actuators",
+            "img": "lego/sim-6dof-xl/v3/stage-4.png",
+            "parts": 4197
+          }
+        ],
+        "source": "lego/sim-6dof-xl/v3/model.py",
+        "pieces": 4197,
+        "lines": 161,
+        "colours": [
+          {
+            "name": "Dark Bluish Grey",
+            "qty": 2133,
+            "hex": "#646464"
+          },
+          {
+            "name": "Black",
+            "qty": 887,
+            "hex": "#1B2A34"
+          },
+          {
+            "name": "Light Bluish Grey",
+            "qty": 569,
+            "hex": "#969696"
+          },
+          {
+            "name": "Dark Blue",
+            "qty": 567,
+            "hex": "#19325A"
+          },
+          {
+            "name": "Orange",
+            "qty": 35,
+            "hex": "#D67923"
+          },
+          {
+            "name": "Blue",
+            "qty": 6,
+            "hex": "#1E5AA8"
+          }
+        ],
+        "size": {
+          "studs": [
+            95.4,
+            83.1,
+            66.5
+          ],
+          "cm": [
+            76.3,
+            66.5,
+            53.2
+          ]
+        },
+        "triangles": 1054380,
+        "checks": {
+          "overlaps": 0,
+          "loose": 0,
+          "pieces": 1,
+          "missing": [],
+          "moved": [],
+          "illegal": 0,
+          "half_pins": 0,
+          "pin_in_axle_hole": 0,
+          "connection_check": true
+        },
+        "info": {
+          "closure_ldu": -1.154,
+          "platform_z": 601.3,
+          "legs_ldu": [
+            871.4,
+            878.0,
+            863.0,
+            863.0,
+            878.0,
+            871.4
+          ]
+        },
+        "top_parts": [
+          {
+            "name": "Plate  1 x  1",
+            "ldraw": "3024",
+            "colour": "Dark Bluish Grey",
+            "qty": 346
+          },
+          {
+            "name": "Technic Pin with Friction and Slots",
+            "ldraw": "2780",
+            "colour": "Black",
+            "qty": 281
+          },
+          {
+            "name": "Brick  2 x  4",
+            "ldraw": "3001",
+            "colour": "Dark Bluish Grey",
+            "qty": 261
+          },
+          {
+            "name": "Brick  2 x  2",
+            "ldraw": "3003",
+            "colour": "Dark Bluish Grey",
+            "qty": 158
+          },
+          {
+            "name": "Brick  1 x  2",
+            "ldraw": "3004",
+            "colour": "Dark Blue",
+            "qty": 120
+          },
+          {
+            "name": "Brick  2 x  2 Round without Reinforcement",
+            "ldraw": "3941",
+            "colour": "Dark Bluish Grey",
+            "qty": 120
+          },
+          {
+            "name": "Brick  2 x  2",
+            "ldraw": "3003",
+            "colour": "Dark Blue",
+            "qty": 117
+          },
+          {
+            "name": "Tile  2 x  6",
+            "ldraw": "69729",
+            "colour": "Dark Bluish Grey",
+            "qty": 115
+          },
+          {
+            "name": "Plate  1 x  1",
+            "ldraw": "3024",
+            "colour": "Light Bluish Grey",
+            "qty": 111
+          },
+          {
+            "name": "Brick  1 x  1",
+            "ldraw": "3005",
+            "colour": "Dark Blue",
+            "qty": 107
+          },
+          {
+            "name": "Brick  2 x  2",
+            "ldraw": "3003",
+            "colour": "Black",
+            "qty": 106
+          },
+          {
+            "name": "Plate  2 x  4",
+            "ldraw": "3020",
+            "colour": "Dark Bluish Grey",
+            "qty": 106
+          }
+        ]
+      }
     ],
-    "source": "lego/sim-6dof-xl/v2/model.py",
-    "pieces": 3353,
-    "lines": 144,
-    "colours": [
-     {
-      "name": "Dark Bluish Grey",
-      "qty": 1816,
-      "hex": "#646464"
-     },
-     {
-      "name": "Black",
-      "qty": 610,
-      "hex": "#1B2A34"
-     },
-     {
-      "name": "Dark Blue",
-      "qty": 463,
-      "hex": "#19325A"
-     },
-     {
-      "name": "Light Bluish Grey",
-      "qty": 424,
-      "hex": "#969696"
-     },
-     {
-      "name": "Orange",
-      "qty": 34,
-      "hex": "#D67923"
-     },
-     {
-      "name": "Blue",
-      "qty": 6,
-      "hex": "#1E5AA8"
-     }
+    "history": [
+      {
+        "v": "v1",
+        "date": "2026-11-28",
+        "changes": "First version"
+      },
+      {
+        "v": "v2",
+        "date": "2026-11-28",
+        "changes": "Review: bucket seat reshaped with curved slopes (rounded cushion edge, bolsters, shoulder wings, shoulders and headrest) on a dark grey pedestal; four joists under the floor; tiles over the bare studs on the floor sides, inside the centre box, on the gussets and on the stick and throttle tops; tower plates at the actuator mounts reach the slope."
+      },
+      {
+        "v": "v3",
+        "date": "2026-11-28",
+        "changes": "Rebuilt from the CAD after Sam's review: base proportions corrected (short sides 24 studs at 45 out, long sides 66); the platform is now an aluminium-style frame of light grey Technic beams: hexagon bottom frame, six legs leaning out to three tower tops, front hoop (a hexagon from the front and from above), sloped navy cowls under the tower tops, floor in the CAD's shape with front tongue and side wings."
+      }
     ],
-    "size": {
-     "studs": [
-      90.5,
-      78.6,
-      70.5
-     ],
-     "cm": [
-      72.4,
-      62.9,
-      56.4
-     ]
-    },
-    "triangles": 800076,
-    "checks": {
-     "overlaps": 0,
-     "loose": 0,
-     "pieces": 1,
-     "missing": [],
-     "moved": [],
-     "illegal": 0,
-     "half_pins": 0,
-     "pin_in_axle_hole": 0,
-     "connection_check": true
-    },
-    "info": {
-     "closure_ldu": 0.282,
-     "platform_z": 698.5,
-     "legs_ldu": [
-      817.6,
-      817.5,
-      817.6,
-      817.5,
-      817.6,
-      817.5
-     ]
-    },
-    "top_parts": [
-     {
-      "name": "Plate  1 x  1",
-      "ldraw": "3024",
-      "colour": "Dark Bluish Grey",
-      "qty": 294
-     },
-     {
-      "name": "Brick  2 x  4",
-      "ldraw": "3001",
-      "colour": "Dark Bluish Grey",
-      "qty": 237
-     },
-     {
-      "name": "Brick  1 x  1",
-      "ldraw": "3005",
-      "colour": "Dark Blue",
-      "qty": 168
-     },
-     {
-      "name": "Brick  2 x  2",
-      "ldraw": "3003",
-      "colour": "Dark Bluish Grey",
-      "qty": 137
-     },
-     {
-      "name": "Brick  2 x  2 Round without Reinforcement",
-      "ldraw": "3941",
-      "colour": "Dark Bluish Grey",
-      "qty": 120
-     },
-     {
-      "name": "Brick  2 x  2",
-      "ldraw": "3003",
-      "colour": "Black",
-      "qty": 104
-     },
-     {
-      "name": "Brick  1 x  1",
-      "ldraw": "3005",
-      "colour": "Black",
-      "qty": 101
-     },
-     {
-      "name": "Plate  2 x  4",
-      "ldraw": "3020",
-      "colour": "Dark Bluish Grey",
-      "qty": 99
-     },
-     {
-      "name": "Brick  1 x  6",
-      "ldraw": "3009",
-      "colour": "Dark Bluish Grey",
-      "qty": 81
-     },
-     {
-      "name": "Technic Plate  2 x  8 with Holes",
-      "ldraw": "3738",
-      "colour": "Dark Bluish Grey",
-      "qty": 81
-     },
-     {
-      "name": "Tile  1 x  2 with Groove",
-      "ldraw": "3069b",
-      "colour": "Dark Bluish Grey",
-      "qty": 75
-     },
-     {
-      "name": "Slope Brick 45  2 x  1",
-      "ldraw": "3040b",
-      "colour": "Dark Blue",
-      "qty": 72
-     }
-    ]
-   }
-  ],
-  "history": [
-   {
-    "v": "v1",
-    "date": "2026-11-28",
-    "changes": "First version"
-   },
-   {
-    "v": "v2",
-    "date": "2026-11-28",
-    "changes": "Review: bucket seat reshaped with curved slopes (rounded cushion edge, bolsters, shoulder wings, shoulders and headrest) on a dark grey pedestal; four joists under the floor; tiles over the bare studs on the floor sides, inside the centre box, on the gussets and on the stick and throttle tops; tower plates at the actuator mounts reach the slope."
-   }
-  ],
-  "current": "v2",
-  "title": "SmartMotion 6-DOF simulator, large model",
-  "category": "SmartMotion rigs",
-  "summary": "A big, detailed model of our motion rig at about 1:3: box-section steel base with bolted corner nodes, the full-height centre box, gussets under every actuator, six round actuators with servo motors and belt plates, and the platform with tapered towers, front hoop, bucket seat, storage box and controls.",
-  "purpose": "A centrepiece for the stand at events and the office, and the detailed sister of the small model (LG-001).",
-  "scale": "About 1:3 (1 stud = 24 mm on the real rig)",
-  "source": "docs/source/lego/SIM_DEMO_2026.zip (DOC-10)",
-  "steps": [
-   "Scaled Sam's CAD model to 1:3. The base ducts (120 mm box section) become 4-stud ducts 4 bricks high, built from Technic plates with holes at the bottom (so the corners can be pinned) and bricks above, with smooth tiled tops.",
-   "The base is three identical corner modules turned 120° apart, joined to three long sides at round corner nodes. Each node is a single pin through both parts, placed where the two grids meet to within 0.3 LDU (about 0.1 mm), plus a centre hub where the three spokes meet inside the centre box.",
-   "The centre box is built from the three corner modules: each one carries one long wall across the hub and one short wall above its spoke, so the six walls make the real hexagon.",
-   "Each actuator is a round tube of 2x2 round bricks threaded on a long axle, a black servo motor block and a belt plate at the bottom, and a bare steel rod to a swivel block at the top. The rod slides through the swivel, so every leg is exactly the length it needs to be.",
-   "The platform is a triangle of three floor sides joined by one stud at each corner (so it comes out exactly 60°), with the floor on four Technic-brick joists, tapered tower walls with 45° slopes, the actuator mounts, the front hoop on 53° bent liftarms, the storage box and the controls.",
-   "The bucket seat stands on a dark grey pedestal and is shaped with curved slopes: a rounded front edge on the cushion, rounded side bolsters, shoulder wings that sweep down to the front, rounded shoulders and headrest.",
-   "Review (v2): bare studs on the floor sides, inside the centre box, on the gussets and on the stick and throttle tops were covered with tiles, and the tower plates at the actuator mounts now reach the slope.",
-   "Every brick was checked to sit squarely on studs, every pin and axle to go into real holes, and the whole model to hold together as one piece."
-  ],
-  "learning": [
-   "At this size the 120° joins are easiest as one pin through stacked plates at the corner, hidden under a round node (a 4x4 round brick turns to any angle).",
-   "A rod sliding through a cross block gives any leg length, so the platform can sit at the real height instead of whatever length a beam happens to be.",
-   "Bond every layer: plates or bricks in one layer should cross the joints of the layer below, or the model comes apart in rows.",
-   "Curved slopes (2x1 11477, 2x2 15068, 4x1 61678) are high at one end and curve down to the other; they give a seat or a cowling its rounded edges without any special parts."
-  ],
-  "assumptions": [
-   "Colours are a guess: the CAD model has no paint colours.",
-   "Big model: about 75 cm across and 55 cm tall, around 3,350 pieces. It has not been built yet; run Studio's stability check before making instructions.",
-   "The actuators are fixed at the real rig's resting height (the rods slide through their top swivels, so the platform could be set at other heights by hand).",
-   "The seat, stick, throttle and pedals are not in the CAD model; they are added from the rig specification."
-  ],
-  "params": [
-   {
-    "key": "base_colour",
-    "value": "dark_bluish_grey",
-    "unit": "",
-    "label": "Base frame colour"
-   },
-   {
-    "key": "platform_colour",
-    "value": "light_bluish_grey",
-    "unit": "",
-    "label": "Platform frame colour"
-   },
-   {
-    "key": "cowl_colour",
-    "value": "dark_blue",
-    "unit": "",
-    "label": "Cowling colour"
-   },
-   {
-    "key": "trim_colour",
-    "value": "orange",
-    "unit": "",
-    "label": "Trim colour (base and motors)"
-   }
-  ],
-  "updated": "2026-11-28"
- }
+    "current": "v3",
+    "title": "SmartMotion 6-DOF simulator, large model",
+    "category": "SmartMotion rigs",
+    "summary": "A big, detailed model of our motion rig at about 1:3, laid out from Sam's CAD: the steel base with its centre box, six round actuators with servo motors, and the aluminium platform frame built from light grey Technic beams: a hexagon floor frame, six legs leaning out to three tower tops with sloped cowls, and the front hoop, so it looks like a hexagon from the front and from above.",
+    "purpose": "A centrepiece for the stand at events and the office, and the detailed sister of the small model (LG-001).",
+    "scale": "About 1:3 (1 stud = 24 mm on the real rig)",
+    "source": "docs/source/lego/SIM_DEMO_2026.zip (DOC-10)",
+    "steps": [
+      "Measured every tube in Sam's CAD model and scaled it to 1:3.",
+      "Base: three corner modules (short side and spoke) turned 120° apart, joined to three long sides at round corner nodes, with the same proportions as the real steel frame: short sides 24 studs between nodes at 45 studs out, long sides 66 studs. The base ducts (120 mm box section) are 4-stud ducts of Technic plates, bricks and tiles.",
+      "Platform frame: every aluminium tube is two Technic beams pinned together. The bottom is a hexagon (beams 20 and 19 holes long, hinged at the corners on axles, so the shape closes exactly), with three floor rails, a spine and a pedal V under the front tongue.",
+      "Six legs lean out from the hexagon corners to the three tower tops, like the real up-beams. They join the frame and the tower tops through cross blocks on upright axles, so each leg can lean at its true angle.",
+      "The front hoop stands on the two front legs: two sloped beams and a top bar. Seen from the front, the legs and the hoop make the same hexagon as the CAD model.",
+      "Each tower top is a small light grey deck with the two actuator mounts underneath; a navy cowl hangs below it with its sloped face following the legs. The back tower carries the seventh motor.",
+      "The floor has the CAD's shape (hexagon, front tongue for the stick column, back side wings), pinned to the frame through Technic plates. The bucket seat, stick, throttle and pedals are added from the rig specification.",
+      "Every brick was checked to sit squarely on studs, every pin and axle to go into real holes, and the whole model to hold together as one piece."
+    ],
+    "learning": [
+      "Two beams pinned together make a good square tube; stagger their joints so no joint lines up.",
+      "A cross block (6536) on an upright axle turns a sideways pin into an upright one, so beams at any angle can join a flat frame or a deck.",
+      "A frame of beams hinged at the corners closes exactly for any lengths (the hinged-triangle rule); Pythagorean triangles such as 5-12-13 put both ends of a sloping beam on the grid.",
+      "At the base, the 120° joins are easiest as one pin through stacked plates at the corner, hidden under a round node.",
+      "Curved slopes give the seat its rounded edges without any special parts."
+    ],
+    "assumptions": [
+      "Colours are a guess: the CAD model has no paint colours (light grey for the aluminium, navy cowls).",
+      "Big model: about 77 cm across and 60 cm tall, around 4,200 pieces. It has not been built yet; run Studio's stability check before making instructions. The hinged corners of the beam frame rely on the floor and the tower tops to keep them square.",
+      "The legs are fixed at the real rig's resting height (the rods slide through their top swivels).",
+      "The seat, stick, throttle and pedals are not in the CAD model; they are added from the rig specification. The seat is 19 studs wide, so it sits half a stud right of the middle."
+    ],
+    "params": [
+      {
+        "key": "base_colour",
+        "value": "dark_bluish_grey",
+        "unit": "",
+        "label": "Base frame colour"
+      },
+      {
+        "key": "platform_colour",
+        "value": "light_bluish_grey",
+        "unit": "",
+        "label": "Platform frame colour"
+      },
+      {
+        "key": "cowl_colour",
+        "value": "dark_blue",
+        "unit": "",
+        "label": "Cowling colour"
+      },
+      {
+        "key": "trim_colour",
+        "value": "orange",
+        "unit": "",
+        "label": "Trim colour (base and motors)"
+      }
+    ],
+    "updated": "2026-11-28"
+  }
 ]
