@@ -210,6 +210,7 @@
     "current": "v4",
     "title": "SmartMotion 6-DOF motion simulator",
     "category": "SmartMotion rigs",
+    "section": "sim",
     "summary": "A Technic model of our own motion rig: the three-armed steel base, the centre box, six actuator legs on swivel joints and the aluminium platform with its three cowled towers, front hoop, seat and controls.",
     "purpose": "A display model of the real simulator for the stand at events and the office, and a first test of designing LEGO sets for BrickLink Studio.",
     "scale": "About 1:9 (1 stud = 72 mm on the real rig)",
@@ -554,6 +555,325 @@
         "value": "orange",
         "unit": "",
         "label": "Trim colour (base and motors)"
+      }
+    ],
+    "updated": "2026-11-28",
+    "section": "sim"
+  },
+  {
+    "id": "LG-003",
+    "slug": "titanic",
+    "status": "ready_for_studio",
+    "notes": "",
+    "build_log": [],
+    "versions": [
+      {
+        "v": "v1",
+        "date": "2026-11-28",
+        "changes": "First version",
+        "mpd": "lego/titanic/v1/titanic-v1.mpd",
+        "zip": "lego/titanic/v1/titanic-v1.zip",
+        "parts_csv": "lego/titanic/v1/parts.csv",
+        "xml": "lego/titanic/v1/bricklink.xml",
+        "preview": "lego/titanic/v1/preview.png",
+        "views": [
+          "lego/titanic/v1/view-front.png",
+          "lego/titanic/v1/view-side.png",
+          "lego/titanic/v1/view-back.png",
+          "lego/titanic/v1/view-top.png"
+        ],
+        "view": "lego/titanic/v1/view.bin.gz",
+        "stages": [
+          {
+            "title": "Keel: two layers of large plates",
+            "img": "lego/titanic/v1/stage-1.png",
+            "parts": 92
+          },
+          {
+            "title": "Lower hull in red",
+            "img": "lego/titanic/v1/stage-2.png",
+            "parts": 327
+          },
+          {
+            "title": "Red hull up to the waterline",
+            "img": "lego/titanic/v1/stage-3.png",
+            "parts": 674
+          },
+          {
+            "title": "Black hull",
+            "img": "lego/titanic/v1/stage-4.png",
+            "parts": 971
+          },
+          {
+            "title": "Black hull and the well decks",
+            "img": "lego/titanic/v1/stage-5.png",
+            "parts": 1176
+          },
+          {
+            "title": "Bulwarks, forecastle and poop",
+            "img": "lego/titanic/v1/stage-6.png",
+            "parts": 1335
+          },
+          {
+            "title": "B deck: white with a row of windows",
+            "img": "lego/titanic/v1/stage-7.png",
+            "parts": 1759
+          },
+          {
+            "title": "A deck promenade windows",
+            "img": "lego/titanic/v1/stage-8.png",
+            "parts": 1967
+          },
+          {
+            "title": "Boat deck, lifeboats and the deckhouse",
+            "img": "lego/titanic/v1/stage-9.png",
+            "parts": 2352
+          },
+          {
+            "title": "Deckhouse roof",
+            "img": "lego/titanic/v1/stage-10.png",
+            "parts": 2439
+          },
+          {
+            "title": "Four funnels",
+            "img": "lego/titanic/v1/stage-11.png",
+            "parts": 2715
+          },
+          {
+            "title": "Two masts",
+            "img": "lego/titanic/v1/stage-12.png",
+            "parts": 2731
+          }
+        ],
+        "source": "lego/titanic/v1/model.py",
+        "pieces": 2731,
+        "lines": 123,
+        "colours": [
+          {
+            "name": "Black",
+            "qty": 1079,
+            "hex": "#1B2A34"
+          },
+          {
+            "name": "Red",
+            "qty": 674,
+            "hex": "#B40000"
+          },
+          {
+            "name": "White",
+            "qty": 578,
+            "hex": "#F4F4F4"
+          },
+          {
+            "name": "Tan",
+            "qty": 204,
+            "hex": "#D7BA8C"
+          },
+          {
+            "name": "Medium Nougat",
+            "qty": 196,
+            "hex": "#AA7D55"
+          }
+        ],
+        "size": {
+          "studs": [
+            18.0,
+            168.0,
+            37.0
+          ],
+          "cm": [
+            14.4,
+            134.4,
+            29.6
+          ]
+        },
+        "triangles": 529706,
+        "checks": {
+          "overlaps": 0,
+          "loose": 0,
+          "pieces": 1,
+          "missing": [],
+          "moved": [],
+          "illegal": 0,
+          "half_pins": 0,
+          "pin_in_axle_hole": 0,
+          "connection_check": true
+        },
+        "info": {
+          "length_cm": 134.4,
+          "beam_studs": 18,
+          "length_studs": 168,
+          "parts_hull": 2439,
+          "parts_funnel": 69,
+          "heights_plates": {
+            "waterline": 17,
+            "hull_top": 35,
+            "boat_deck": 44,
+            "funnel_top": 84
+          }
+        },
+        "top_parts": [
+          {
+            "name": "Brick  1 x  8",
+            "ldraw": "3008",
+            "colour": "Red",
+            "qty": 286
+          },
+          {
+            "name": "Brick  1 x  1",
+            "ldraw": "3005",
+            "colour": "Black",
+            "qty": 256
+          },
+          {
+            "name": "Brick  1 x  1",
+            "ldraw": "3005",
+            "colour": "White",
+            "qty": 247
+          },
+          {
+            "name": "Brick  1 x  8",
+            "ldraw": "3008",
+            "colour": "Black",
+            "qty": 231
+          },
+          {
+            "name": "Brick  1 x  2",
+            "ldraw": "3004",
+            "colour": "Black",
+            "qty": 124
+          },
+          {
+            "name": "Tile  1 x  8",
+            "ldraw": "4162",
+            "colour": "Tan",
+            "qty": 89
+          },
+          {
+            "name": "Brick  1 x  1",
+            "ldraw": "3005",
+            "colour": "Red",
+            "qty": 75
+          },
+          {
+            "name": "Brick  1 x  4",
+            "ldraw": "3010",
+            "colour": "Black",
+            "qty": 71
+          },
+          {
+            "name": "Brick  1 x  1",
+            "ldraw": "3005",
+            "colour": "Medium Nougat",
+            "qty": 64
+          },
+          {
+            "name": "Plate  1 x  1",
+            "ldraw": "3024",
+            "colour": "Black",
+            "qty": 60
+          },
+          {
+            "name": "Brick  1 x  3",
+            "ldraw": "3622",
+            "colour": "Black",
+            "qty": 49
+          },
+          {
+            "name": "Brick  1 x  6",
+            "ldraw": "3009",
+            "colour": "Red",
+            "qty": 47
+          }
+        ]
+      }
+    ],
+    "history": [
+      {
+        "v": "v1",
+        "date": "2026-11-28",
+        "changes": "First version"
+      }
+    ],
+    "current": "v1",
+    "title": "RMS Titanic, 1:200",
+    "category": "Ships",
+    "section": "other",
+    "summary": "The Titanic as a 1.35 m long display model built from plain bricks, plates and tiles: red and black hull, white decks with rows of windows, four funnels, two masts and 16 lifeboats.",
+    "purpose": "A big showpiece for home or the office that stays cheap: mostly 1 x N bricks, large plates and smooth tiles in common colours, with a hollow hull.",
+    "scale": "1:200 (1 stud = 1.6 m): 269 m long ship → 168 studs (1.35 m)",
+    "source": "Published measurements of RMS Titanic (length 269 m, beam 28.2 m, draught 10.5 m, funnel tops 53 m above the keel) and side and plan drawings of the ship. Deck positions are approximate.",
+    "steps": [
+      "Wrote the ship as cells (1 stud x 1 plate) from the real measurements: hull shape narrowing to the bow and the rounded stern, finer lines and a cut-up stern below the waterline, a rounded bilge.",
+      "Hull is hollow: 1-stud walls round the outside, a two-layer floor of large plates, two-layer decks, seven cross walls (bulkheads) from the floor to the deck, one under each step in the deck line, and plate decks that reach over the walls.",
+      "Raised forecastle at the bow, well decks with black bulwarks, B and A decks in white with window rows, boat deck with three deckhouses and a full-width bridge, poop deck at the stern.",
+      "A packing program fills the cells with the cheapest common parts, longest first, and prefers parts that sit across two parts below, so the joints are staggered like a brick wall.",
+      "Every top surface is covered with smooth tiles: tan wooden decks, white roofs, black edges.",
+      "Four funnels (one sub-model, used four times), two masts on Technic axles and 16 lifeboats."
+    ],
+    "learning": [
+      "A shape written as cells and packed by a program gives a big, strong, cheap model quickly: the walls come out staggered like real brickwork and every part is held by two or more below it where it can be.",
+      "Decks and floors must be plates that reach over the tops of the walls; plates side by side don't hold each other, so a deck that only touched the walls from the side would fall in.",
+      "A hollow hull with a few cross walls (bulkheads) is far cheaper than a solid one and still stays straight.",
+      "An even beam (18 studs) puts the centre line between studs: 2 x 2 round bricks sit on it exactly, so they make the mast feet."
+    ],
+    "assumptions": [
+      "It is 1.35 m long and about 2,700 pieces: it needs a shelf or table at least 140 cm long. Lift it by the hull with two hands, never by the decks or funnels.",
+      "Cost is a rough guess only: about £250 to £400 for new parts from BrickLink sellers. Upload the wanted list to see real prices; most of the money is in the 1 x 8 bricks and the large plates.",
+      "Want it cheaper? A waterline version (no red part below the waterline, sits flat like a ship in water) saves about 600 pieces. Ask for it.",
+      "The funnels and masts stand upright; on the real ship they lean back slightly (rake). The model has no rudder or propellers so it can sit on its flat bottom.",
+      "Deck positions, funnel spacing and heights are taken from drawings and rounded to whole studs and plates.",
+      "Rigging (the wires from the masts) isn't included: black thread works well if wanted.",
+      "Run Studio's stability check; Claude can't open Studio. The long thin hull is the part to watch."
+    ],
+    "params": [
+      {
+        "key": "scale",
+        "value": 200,
+        "unit": "1:",
+        "label": "Scale (200 gives 1.35 m; 150 gives 1.8 m)"
+      },
+      {
+        "key": "bottom",
+        "value": "red",
+        "unit": "",
+        "label": "Hull below the waterline"
+      },
+      {
+        "key": "hull",
+        "value": "black",
+        "unit": "",
+        "label": "Hull"
+      },
+      {
+        "key": "upper",
+        "value": "white",
+        "unit": "",
+        "label": "Decks and deckhouses"
+      },
+      {
+        "key": "deck",
+        "value": "tan",
+        "unit": "",
+        "label": "Wooden decks (tiles)"
+      },
+      {
+        "key": "funnel",
+        "value": "medium_nougat",
+        "unit": "",
+        "label": "Funnels (White Star buff)"
+      },
+      {
+        "key": "window",
+        "value": "black",
+        "unit": "",
+        "label": "Windows"
+      },
+      {
+        "key": "mast",
+        "value": "tan",
+        "unit": "",
+        "label": "Mast feet"
       }
     ],
     "updated": "2026-11-28"

@@ -270,7 +270,7 @@ CHECK BEFORE BUILDING
         full = os.path.join(ROOT, "lego", a.slug, d_)
         if os.path.isdir(full) and d_ != ver and d_[:1] == "v" and d_[1:].isdigit():
             shutil.rmtree(full)
-    for k in ("title", "category", "summary", "purpose", "scale", "source", "steps", "learning", "assumptions"):
+    for k in ("title", "category", "section", "summary", "purpose", "scale", "source", "steps", "learning", "assumptions"):
         if k in mod.META:
             entry[k] = mod.META[k]
     entry["params"] = [{"key": k, **v} for k, v in mod.PARAMS.items()]

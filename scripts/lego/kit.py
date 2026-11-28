@@ -27,7 +27,7 @@ COL = {
     "trans_black": 40, "trans_orange": 182, "trans_red": 36, "dark_tan": 28,
     "medium_azure": 322, "bright_light_orange": 191, "navy": 272, "sand_blue": 379,
     "pearl_dark_grey": 148, "chrome_silver": 383, "metallic_silver": 80,
-    "dark_bluish_grey": 72, "light_bluish_grey": 71, "reddish_brown": 70,
+    "dark_bluish_grey": 72, "light_bluish_grey": 71, "reddish_brown": 70, "medium_nougat": 84,
 }
 
 

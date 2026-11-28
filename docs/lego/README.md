@@ -43,9 +43,20 @@ Claude designs LEGO sets in code; Sam opens them in **BrickLink Studio** to chec
 - Curved slopes (2x1 `11477`, 2x2 `15068`, 4x1 `61678`) are high at their local +y end and curve down towards -y; `11477` and `15068` have their origin at the bottom face, `61678` at the top. `curved()` in LG-002's model lays them along an edge.
 - `cap()` in LG-002's model tiles the bare studs a sub-model leaves showing (the review found about 300). Check the pictures for studs before publishing: a smooth model looks far more like the real thing.
 
+## Sections
+The LEGO sets page has two sections: **Simulator models** (models of our rigs) and **Other sets** (anything not for the business). A set's `META["section"]` is `"sim"` or `"other"`; sets without one go by their category.
+
+## Big brick-built models (voxel.py)
+For large shapes made of ordinary bricks (ships, buildings), describe the shape as cells (one stud square, one plate high) and let `scripts/lego/voxel.py` choose the parts:
+- `cells[(x, y, z)] = (colour, kind)`: kind `"s"` (wall: brick or plate), `"p"` (plate only: floors, decks, roofs), `"t"` (tile on top).
+- `voxel.pack(cells)` lays the largest plates first on floors and decks (alternate layers turned 90° so they cross), then fills walls with the longest bricks that sit across two parts below (staggered joints), and finally lifts out and re-packs any small group that isn't joined to the rest.
+- `voxel.ring(set, width)` gives the outer wall of a layer; `voxel.add_parts(model, parts, origin)` adds the result to a kit Model.
+- Lessons from LG-003: decks must be plates that reach over the wall tops (two layers thick so they stay flat over a hollow hull); put a cross wall (bulkhead) under every step in the deck line; where the outline steps outwards every course (a ship's bow and stern below the waterline), make the wall two studs thick or the steps end up joined only to each other.
+
 ## Sets
 | ID | Set | Notes |
 |---|---|---|
+| LG-003 | RMS Titanic, 1:200 (`lego/titanic`) | Other sets. 1.35 m long, about 2,700 pieces, ordinary bricks, plates and tiles packed by `voxel.py`. Hollow hull with 1-stud walls, two-layer floor and decks, seven bulkheads; red/black hull, white decks with window rows of 1 x 1 and 1 x 2 black bricks, tan tiled decks, three deckhouses, four funnels (one sub-model), masts on Technic axles, 16 lifeboats. |
 | LG-002 | SmartMotion 6-DOF simulator, large model (`lego/sim-6dof-xl`) | About 1:3, 4,197 pieces, about 77 x 66 x 60 cm, laid out tube by tube from the CAD. Base with the real proportions (box-section ducts, round corner nodes, centre box, gussets); platform frame of light grey Technic beams (two beams per tube): hexagon bottom frame, six legs leaning out to three tower tops, front hoop, navy cowls, floor in the CAD's shape; round actuators; bucket seat. v3: frame redone after Sam's review of v2. |
 | LG-001 | SmartMotion 6-DOF motion simulator (`lego/sim-6dof`) | About 1:9, 561 pieces, from Sam's CAD (DOC-10). Six beam-built actuator legs on swivel blocks; platform pose solved from the leg lengths. v3: smooth grey tower tops and mounts after Sam's Studio check of v2. |
 
