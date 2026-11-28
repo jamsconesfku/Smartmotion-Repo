@@ -396,5 +396,12 @@
     "ids": [
       "LG-002"
     ]
+  },
+  {
+    "date": "2026-11-28",
+    "summary": "LEGO: new stiffness check for every set (does anything still fold, swing or slide?), shown on each set's page. LG-002 (large simulator) v4: every joint locked so it holds together as well as it can: two pins in every beam overlap, cross-shaped axle holes at the frame corners, tower tops and hoop, corner beams trapped on their axles, single-stud edge pieces removed. The check went from 50 ways to move to 0 (only round pieces can spin in place). Dashboard v1.26.0.",
+    "ids": [
+      "LG-002"
+    ]
   }
 ]

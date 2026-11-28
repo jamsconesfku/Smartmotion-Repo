@@ -296,69 +296,74 @@
         "date": "2026-11-28",
         "version": "v2",
         "note": "Sam: the whole frame is the wrong size and shape; it should be made of pieces that look like the aluminium beams on top, look like a hexagon from the front and from the top, and match the CAD from all angles. Done in v3."
+      },
+      {
+        "date": "2026-11-28",
+        "version": "v3",
+        "note": "Sam: improve the Technic so it holds together the best it can, in detail. Done in v4: stiffness check from 50 ways to move to 0."
       }
     ],
     "versions": [
       {
-        "v": "v3",
+        "v": "v4",
         "date": "2026-11-28",
-        "changes": "Rebuilt from the CAD after Sam's review: base proportions corrected (short sides 24 studs at 45 out, long sides 66); the platform is now an aluminium-style frame of light grey Technic beams: hexagon bottom frame, six legs leaning out to three tower tops, front hoop (a hexagon from the front and from above), sloped navy cowls under the tower tops, floor in the CAD's shape with front tongue and side wings.",
-        "mpd": "lego/sim-6dof-xl/v3/sim-6dof-xl-v3.mpd",
-        "zip": "lego/sim-6dof-xl/v3/sim-6dof-xl-v3.zip",
-        "parts_csv": "lego/sim-6dof-xl/v3/parts.csv",
-        "xml": "lego/sim-6dof-xl/v3/bricklink.xml",
-        "preview": "lego/sim-6dof-xl/v3/preview.png",
+        "changes": "Stiffness: every joint checked and locked so nothing can fold or swing. Beam tubes re-planned so every beam overlaps the next layer by two holes or more and takes two pins; leg swivel blocks locked square by a cross-hole liftarm under each frame corner and a cross-hole round plate under each tower top; hoop joints on cross-shaped holes; cut-corner beams trapped on their axles; single-stud floor and cowl edge pieces left out. Stiffness check: 0 ways to move (was 50).",
+        "mpd": "lego/sim-6dof-xl/v4/sim-6dof-xl-v4.mpd",
+        "zip": "lego/sim-6dof-xl/v4/sim-6dof-xl-v4.zip",
+        "parts_csv": "lego/sim-6dof-xl/v4/parts.csv",
+        "xml": "lego/sim-6dof-xl/v4/bricklink.xml",
+        "preview": "lego/sim-6dof-xl/v4/preview.png",
         "views": [
-          "lego/sim-6dof-xl/v3/view-front.png",
-          "lego/sim-6dof-xl/v3/view-side.png",
-          "lego/sim-6dof-xl/v3/view-back.png",
-          "lego/sim-6dof-xl/v3/view-top.png"
+          "lego/sim-6dof-xl/v4/view-front.png",
+          "lego/sim-6dof-xl/v4/view-side.png",
+          "lego/sim-6dof-xl/v4/view-back.png",
+          "lego/sim-6dof-xl/v4/view-top.png"
         ],
-        "view": "lego/sim-6dof-xl/v3/view.bin.gz",
+        "view": "lego/sim-6dof-xl/v4/view.bin.gz",
         "stages": [
           {
             "title": "The three base corners",
-            "img": "lego/sim-6dof-xl/v3/stage-1.png",
+            "img": "lego/sim-6dof-xl/v4/stage-1.png",
             "parts": 1086
           },
           {
             "title": "Long sides and corner nodes",
-            "img": "lego/sim-6dof-xl/v3/stage-2.png",
+            "img": "lego/sim-6dof-xl/v4/stage-2.png",
             "parts": 1726
           },
           {
             "title": "Platform",
-            "img": "lego/sim-6dof-xl/v3/stage-3.png",
-            "parts": 3973
+            "img": "lego/sim-6dof-xl/v4/stage-3.png",
+            "parts": 3991
           },
           {
             "title": "Six actuators",
-            "img": "lego/sim-6dof-xl/v3/stage-4.png",
-            "parts": 4197
+            "img": "lego/sim-6dof-xl/v4/stage-4.png",
+            "parts": 4215
           }
         ],
-        "source": "lego/sim-6dof-xl/v3/model.py",
-        "pieces": 4197,
+        "source": "lego/sim-6dof-xl/v4/model.py",
+        "pieces": 4215,
         "lines": 161,
         "colours": [
           {
             "name": "Dark Bluish Grey",
-            "qty": 2133,
+            "qty": 2129,
             "hex": "#646464"
           },
           {
             "name": "Black",
-            "qty": 887,
+            "qty": 897,
             "hex": "#1B2A34"
           },
           {
             "name": "Light Bluish Grey",
-            "qty": 569,
+            "qty": 575,
             "hex": "#969696"
           },
           {
             "name": "Dark Blue",
-            "qty": 567,
+            "qty": 573,
             "hex": "#19325A"
           },
           {
@@ -376,15 +381,15 @@
           "studs": [
             95.4,
             83.1,
-            66.5
+            66.1
           ],
           "cm": [
             76.3,
             66.5,
-            53.2
+            52.9
           ]
         },
-        "triangles": 1054380,
+        "triangles": 1058120,
         "checks": {
           "overlaps": 0,
           "loose": 0,
@@ -394,11 +399,13 @@
           "illegal": 0,
           "half_pins": 0,
           "pin_in_axle_hole": 0,
-          "connection_check": true
+          "connection_check": true,
+          "can_move": 0,
+          "spin_only": 750
         },
         "info": {
           "closure_ldu": -1.154,
-          "platform_z": 601.3,
+          "platform_z": 593.3,
           "legs_ldu": [
             871.4,
             878.0,
@@ -419,7 +426,7 @@
             "name": "Technic Pin with Friction and Slots",
             "ldraw": "2780",
             "colour": "Black",
-            "qty": 281
+            "qty": 285
           },
           {
             "name": "Brick  2 x  4",
@@ -434,10 +441,10 @@
             "qty": 158
           },
           {
-            "name": "Brick  1 x  2",
-            "ldraw": "3004",
+            "name": "Brick  2 x  2",
+            "ldraw": "3003",
             "colour": "Dark Blue",
-            "qty": 120
+            "qty": 128
           },
           {
             "name": "Brick  2 x  2 Round without Reinforcement",
@@ -446,28 +453,10 @@
             "qty": 120
           },
           {
-            "name": "Brick  2 x  2",
-            "ldraw": "3003",
-            "colour": "Dark Blue",
-            "qty": 117
-          },
-          {
             "name": "Tile  2 x  6",
             "ldraw": "69729",
             "colour": "Dark Bluish Grey",
             "qty": 115
-          },
-          {
-            "name": "Plate  1 x  1",
-            "ldraw": "3024",
-            "colour": "Light Bluish Grey",
-            "qty": 111
-          },
-          {
-            "name": "Brick  1 x  1",
-            "ldraw": "3005",
-            "colour": "Dark Blue",
-            "qty": 107
           },
           {
             "name": "Brick  2 x  2",
@@ -480,6 +469,24 @@
             "ldraw": "3020",
             "colour": "Dark Bluish Grey",
             "qty": 106
+          },
+          {
+            "name": "Brick  1 x  2",
+            "ldraw": "3004",
+            "colour": "Dark Blue",
+            "qty": 103
+          },
+          {
+            "name": "Plate  1 x  1",
+            "ldraw": "3024",
+            "colour": "Light Bluish Grey",
+            "qty": 102
+          },
+          {
+            "name": "Brick  1 x  1",
+            "ldraw": "3005",
+            "colour": "Black",
+            "qty": 101
           }
         ]
       }
@@ -499,9 +506,14 @@
         "v": "v3",
         "date": "2026-11-28",
         "changes": "Rebuilt from the CAD after Sam's review: base proportions corrected (short sides 24 studs at 45 out, long sides 66); the platform is now an aluminium-style frame of light grey Technic beams: hexagon bottom frame, six legs leaning out to three tower tops, front hoop (a hexagon from the front and from above), sloped navy cowls under the tower tops, floor in the CAD's shape with front tongue and side wings."
+      },
+      {
+        "v": "v4",
+        "date": "2026-11-28",
+        "changes": "Stiffness: every joint checked and locked so nothing can fold or swing. Beam tubes re-planned so every beam overlaps the next layer by two holes or more and takes two pins; leg swivel blocks locked square by a cross-hole liftarm under each frame corner and a cross-hole round plate under each tower top; hoop joints on cross-shaped holes; cut-corner beams trapped on their axles; single-stud floor and cowl edge pieces left out. Stiffness check: 0 ways to move (was 50)."
       }
     ],
-    "current": "v3",
+    "current": "v4",
     "title": "SmartMotion 6-DOF simulator, large model",
     "category": "SmartMotion rigs",
     "summary": "A big, detailed model of our motion rig at about 1:3, laid out from Sam's CAD: the steel base with its centre box, six round actuators with servo motors, and the aluminium platform frame built from light grey Technic beams: a hexagon floor frame, six legs leaning out to three tower tops with sloped cowls, and the front hoop, so it looks like a hexagon from the front and from above.",
@@ -516,10 +528,12 @@
       "The front hoop stands on the two front legs: two sloped beams and a top bar. Seen from the front, the legs and the hoop make the same hexagon as the CAD model.",
       "Each tower top is a small light grey deck with the two actuator mounts underneath; a navy cowl hangs below it with its sloped face following the legs. The back tower carries the seventh motor.",
       "The floor has the CAD's shape (hexagon, front tongue for the stick column, back side wings), pinned to the frame through Technic plates. The bucket seat, stick, throttle and pedals are added from the rig specification.",
-      "Every brick was checked to sit squarely on studs, every pin and axle to go into real holes, and the whole model to hold together as one piece."
+      "Every brick was checked to sit squarely on studs, every pin and axle to go into real holes, and the whole model to hold together as one piece.",
+      "v4, stiffness: every joint was checked for whether it can still turn, slide or fold (scripts/lego/rigidity.py), and every one that could was locked: each tube's beams overlap by two holes or more and take two pins; the leg swivel blocks sit on axles held square by a liftarm with a cross-shaped hole at each frame corner and a round plate with a cross-shaped hole under each tower top; the hoop's joints use cross-shaped holes; the cut-corner beams are trapped on their corner axles; edge pieces on a single stud were left out. Result: nothing in the model can move except round pieces spinning in place."
     ],
     "learning": [
-      "Two beams pinned together make a good square tube; stagger their joints so no joint lines up.",
+      "Two beams pinned together make a good square tube, but only if every beam overlaps the other layer by two holes or more: a one-hole overlap takes one pin and folds there.",
+      "One stud or one pin is a hinge. A joint only locks with two of them, or with an axle in a cross-shaped hole (a 2-hole liftarm 60483 or a round plate 4032a gives you one anywhere).",
       "A cross block (6536) on an upright axle turns a sideways pin into an upright one, so beams at any angle can join a flat frame or a deck.",
       "A frame of beams hinged at the corners closes exactly for any lengths (the hinged-triangle rule); Pythagorean triangles such as 5-12-13 put both ends of a sloping beam on the grid.",
       "At the base, the 120° joins are easiest as one pin through stacked plates at the corner, hidden under a round node.",
@@ -527,7 +541,7 @@
     ],
     "assumptions": [
       "Colours are a guess: the CAD model has no paint colours (light grey for the aluminium, navy cowls).",
-      "Big model: about 77 cm across and 60 cm tall, around 4,200 pieces. It has not been built yet; run Studio's stability check before making instructions. The hinged corners of the beam frame rely on the floor and the tower tops to keep them square.",
+      "Big model: about 77 cm across and 60 cm tall, around 4,200 pieces. It has not been built yet; run Studio's stability check before making instructions.",
       "The legs are fixed at the real rig's resting height (the rods slide through their top swivels).",
       "The seat, stick, throttle and pedals are not in the CAD model; they are added from the rig specification. The seat is 19 studs wide, so it sits half a stud right of the middle."
     ],

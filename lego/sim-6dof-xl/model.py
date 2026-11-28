@@ -1,6 +1,6 @@
 """SmartMotion 6-DOF motion simulator, large LEGO model (about 1:3, three times the size of LG-001).
 v3 (Sam, 28 Nov 2026): base proportions and the whole platform redone from the CAD; the platform frame is built
-from Technic beams like the real aluminium tubes.
+from Technic beams like the real aluminium tubes. v4: every joint locked so nothing can fold (rigidity check).
 
 Copied from Sam's CAD model "SIM DEMO 2026" (DOC-10). Built with scripts/lego/kit.py; every part is checked
 stud by stud and pin by pin by scripts/lego/check.py.
@@ -13,7 +13,7 @@ from functools import lru_cache
 import numpy as np
 
 from lego.kit import Model, rz, rx, ry, axes, I3, C, STUD, PLATE, BRICK
-from lego import ldraw, check as _check
+from lego import ldraw, check as _check, rigidity as _rig
 
 S = STUD
 MM = 20 / 24.0            # LDU per real millimetre at 1:3 (1 stud = 24 mm)
@@ -49,9 +49,18 @@ META = {
         "specification.",
         "Every brick was checked to sit squarely on studs, every pin and axle to go into real holes, and the whole "
         "model to hold together as one piece.",
+        "v4, stiffness: every joint was checked for whether it can still turn, slide or fold (scripts/lego/rigidity.py), "
+        "and every one that could was locked: each tube's beams overlap by two holes or more and take two pins; the "
+        "leg swivel blocks sit on axles held square by a liftarm with a cross-shaped hole at each frame corner and a "
+        "round plate with a cross-shaped hole under each tower top; the hoop's joints use cross-shaped holes; the "
+        "cut-corner beams are trapped on their corner axles; edge pieces on a single stud were left out. Result: "
+        "nothing in the model can move except round pieces spinning in place.",
     ],
     "learning": [
-        "Two beams pinned together make a good square tube; stagger their joints so no joint lines up.",
+        "Two beams pinned together make a good square tube, but only if every beam overlaps the other layer by two "
+        "holes or more: a one-hole overlap takes one pin and folds there.",
+        "One stud or one pin is a hinge. A joint only locks with two of them, or with an axle in a cross-shaped hole "
+        "(a 2-hole liftarm 60483 or a round plate 4032a gives you one anywhere).",
         "A cross block (6536) on an upright axle turns a sideways pin into an upright one, so beams at any angle can "
         "join a flat frame or a deck.",
         "A frame of beams hinged at the corners closes exactly for any lengths (the hinged-triangle rule); "
@@ -63,8 +72,7 @@ META = {
     "assumptions": [
         "Colours are a guess: the CAD model has no paint colours (light grey for the aluminium, navy cowls).",
         "Big model: about 77 cm across and 60 cm tall, around 4,200 pieces. It has not been built yet; run Studio's "
-        "stability check before making instructions. The hinged corners of the beam frame rely on the floor and "
-        "the tower tops to keep them square.",
+        "stability check before making instructions.",
         "The legs are fixed at the real rig's resting height (the rods slide through their top swivels).",
         "The seat, stick, throttle and pedals are not in the CAD model; they are added from the rig specification. "
         "The seat is 19 studs wide, so it sits half a stud right of the middle.",
@@ -396,6 +404,8 @@ LZ = 10                            # hole height of the bottom frame's lower lay
 F0 = 40                            # top of the bottom frame: the floor starts here
 FLOOR_TOP = F0 + 3 * PLATE         # Technic plates, plates, tiles
 LEG_N = 20                         # the six tower legs, holes apart
+LEG_Z = 50                         # height of the legs' bottom pins (on the swivel blocks on the corner axles)
+DECK_Z = 18                        # tower deck above the leg-top pins: swivel block, round plate with axle hole
 TOP_W = {"front": 10, "back": 11}  # tower tops: studs between the two legs' top axles
 HOOP_N, BAR_N = 16, 20             # front hoop: sloped beams and top bar, holes apart
 MOUNT_Y = 4                        # actuator mounts: studs out from the tower top's inner edge
@@ -421,38 +431,110 @@ def beam_split(n):
     return best
 
 
-def member(m, color, p0, u, axis, n, layers, skip=(), every=2):
+def member(m, color, p0, u, axis, n, layers, skip=(), lock=()):
     """A beam 'tube': layers of thick beams along u from hole 0 at p0 (LDU) to hole n, holes along `axis`.
     layers: (offset, first hole, last hole); a layer sits offset * 20 LDU along `axis`. Joints are staggered
-    between layers and the layers are pinned together (skipping holes in `skip`). Returns hole(i, offset)."""
+    between layers, and every beam is held to each beam it overlaps by at least two pins (one pin would let them
+    fold), counting the pins in `skip` that other parts put through both layers. `lock`: (offset, end hole)
+    pairs where the layer ends in a 2-hole liftarm with a cross-shaped axle hole, so an axle there can't turn.
+    Returns hole(i, offset)."""
     p0, u, ax = np.asarray(p0, float), np.asarray(u, float), np.asarray(axis, float)
     u, ax = u / np.linalg.norm(u), ax / np.linalg.norm(ax)
     hole = lambda i, off=0: p0 + u * i * S + ax * off * S
-    joints = []
-    for off, a0, a1 in layers:
-        cnt = a1 - a0 + 1
-        for f in (None, 7, 5, 9, 3, 11, 13, 2, 1):
-            if f is not None and f >= cnt:
-                continue
-            pieces = beam_split(cnt) if f is None else (f,) + beam_split(cnt - f)
-            js, k = set(), a0
-            for L in pieces[:-1]:
+    # choose each layer's beam lengths so that every beam overlaps each beam of the next layer by two holes or
+    # more (or not at all): then every pair can take two pins and nothing folds
+    def options(off, a0, a1):
+        lo_lock, hi_lock = (off, a0) in lock, (off, a1) in lock
+        b0, b1 = a0 + 2 * lo_lock, a1 - 2 * hi_lock
+        cnt = b1 - b0 + 1
+        seen = []
+        for f in (None, 15, 13, 11, 9, 7, 5, 3, 2):
+            for g_ in (None, 3, 5, 7, 9, 2):
+                if f is not None and f >= cnt:
+                    continue
+                rest = cnt - (f or 0)
+                if g_ is not None and (f is None or g_ >= rest):
+                    continue
+                mid = beam_split(rest - (g_ or 0)) if f is not None else beam_split(cnt)
+                if mid is None:
+                    continue
+                pcs = ((f,) if f else ()) + mid + ((g_,) if g_ else ())
+                pcs = ((2,) if lo_lock else ()) + pcs + ((2,) if hi_lock else ())
+                if pcs not in seen:
+                    seen.append(pcs)
+        out = []
+        for pcs in seen:
+            sp, k = [], a0
+            for L in pcs:
+                sp.append((k, k + L - 1))
                 k += L
-                js.add(k - 0.5)
-            if not any(js & J for J in joints):
-                break
-        joints.append(js)
-        k = a0
-        for L in pieces:
-            m.beam(L, color, hole(k, off), u, ax)
-            k += L
-    for (o1, a0, a1), (o2, b0, b1), j1, j2 in zip(layers, layers[1:], joints, joints[1:]):
-        lo, hi = max(a0, b0), min(a1, b1)
-        for i in range(lo, hi + 1):
-            if i in skip:
-                continue
-            if (i - lo) % every == 0 or i == hi or any(abs(i - x) < 1 for x in j1 | j2):
-                m.pin("2780", 0, hole(i, (o1 + o2) / 2), axis=ax)
+            out.append((pcs, sp))
+        return out
+
+    def ok(s1, s2):
+        """No one-hole overlaps, and the beams of both layers all link up through overlaps of two holes or more."""
+        nodes = [(0, a_) for a_ in range(len(s1))] + [(1, b_) for b_ in range(len(s2))]
+        adj = {nd: [] for nd in nodes}
+        for a_, (c0, c1) in enumerate(s1):
+            for b_, (d0, d1) in enumerate(s2):
+                ov = min(c1, d1) - max(c0, d0) + 1
+                if ov == 1:
+                    return False
+                if ov >= 2:
+                    adj[(0, a_)].append((1, b_))
+                    adj[(1, b_)].append((0, a_))
+        seen, todo = {nodes[0]}, [nodes[0]]
+        while todo:
+            for nb in adj[todo.pop()]:
+                if nb not in seen:
+                    seen.add(nb)
+                    todo.append(nb)
+        return len(seen) == len(nodes)
+
+    opts = [options(*ly) for ly in layers]
+    best = None
+    def search(i, chosen):
+        nonlocal best
+        if best is not None:
+            return
+        if i == len(layers):
+            best = list(chosen)
+            return
+        for pcs, sp in opts[i]:
+            if i == 0 or ok(chosen[-1][1], sp):
+                chosen.append((pcs, sp))
+                search(i + 1, chosen)
+                chosen.pop()
+    search(0, [])
+    if best is None:
+        best = [o[0] for o in opts]
+    spans = []
+    for (off, a0, a1), (pieces, sp) in zip(layers, best):
+        lo_lock, hi_lock = (off, a0) in lock, (off, a1) in lock
+        for idx_, ((c0, c1), L) in enumerate(zip(sp, pieces)):
+            if lo_lock and idx_ == 0:
+                m.add("60483", color, hole(a0, off), axes("y", u, "z", ax))          # axle hole at a0
+            elif hi_lock and idx_ == len(pieces) - 1:
+                m.add("60483", color, hole(a1, off), axes("y", -u, "z", ax))         # axle hole at a1
+            else:
+                m.beam(L, color, hole(c0, off), u, ax)
+        spans.append(sp)
+    pinned = set()
+    for (o1, _, _), (o2, _, _), s1, s2 in zip(layers, layers[1:], spans, spans[1:]):
+        for c0, c1 in s1:
+            for d0, d1 in s2:
+                lo, hi = max(c0, d0), min(c1, d1)
+                if lo > hi:
+                    continue
+                have = [i for i in range(lo, hi + 1) if i in skip]
+                free = [i for i in range(lo, hi + 1) if i not in skip]
+                want = {i for i in free if i in (lo, hi) or (i - lo) % 2 == 0}
+                if len(want) + len(have) < 2:
+                    want |= set(free[:2 - len(have)])
+                for i in sorted(want):
+                    if (i, o1, o2) not in pinned:
+                        pinned.add((i, o1, o2))
+                        m.pin("2780", 0, hole(i, (o1 + o2) / 2), axis=ax)
     return hole
 
 
@@ -527,8 +609,15 @@ def platform(cp, cc, ct):
         floor_holes |= {(6 * sx, -19), (sx, -31)}
     for x, y in floor_holes:
         fr.pin("2780", 0, (x * S, y * S, 28), axis="z")      # through both layers and the floor's Technic plate
-    for p in V:
-        fr.pin("4519", 71, v3(p * S, 30), axis="z")          # corner axle: both beams and the leg's swivel block
+    for k, p in enumerate(V):
+        # corner: a 2-hole liftarm under the frame, pinned up into the side beam's next hole, holds the corner axle
+        # square (its cross-shaped hole), so the leg's swivel block on top can't turn; the cut-corner beam's end
+        # is trapped on the axle between this liftarm and the side beam
+        j = {0: 1, 1: 0, 2: 3, 3: 2, 4: 5, 5: 4}[k]
+        e = (V[k] - V[j]) / np.linalg.norm(V[k] - V[j])
+        fr.add("60483", cp, v3(p * S, -10), axes("y", v3(-e), "z", up))
+        fr.pin("6558", 0, v3((p - e) * S, 10), axis="z")      # through the liftarm and up into the side beam
+        fr.pin("32073", 71, v3(p * S, 30), axis="z")         # corner axle: liftarm, both beams, the swivel block
     fr.step("Bottom frame")
     m.place(fr)
     m.step("Bottom frame")
@@ -556,12 +645,13 @@ def platform(cp, cc, ct):
         e, nrm = outward(i)
         e3, n3 = v3(e), v3(nrm)
         rot = axes("x", up, "y", np.cross(e3, up))
-        m.add("6536", 72, v3(V[i] * S, 50), rot)                       # swivel block on the corner axle
+        m.add("6536", 72, v3(V[i] * S, LEG_Z), rot)                    # swivel block on the corner axle
         c = cosines[i]
         s = math.sqrt(1 - c * c)
-        B = v3((V[i] - e) * S, 50)
+        B = v3((V[i] - e) * S, LEG_Z)
         dirv = c * e3 + s * up
-        member(m, cp, B, dirv, n3, LEG_N, [(1, 0, LEG_N), (2, 0, LEG_N)], {0, LEG_N})
+        member(m, cp, B, dirv, n3, LEG_N, [(1, 0, LEG_N), (2, 0, LEG_N)], {0, LEG_N},
+               lock={(1, LEG_N)} if i in (0, 1) else ())
         m.pin("6558", 0, B + n3 * S, axis=n3)
         T_pin = B + dirv * LEG_N * S
         T_ax = T_pin + e3 * S
@@ -581,9 +671,11 @@ def platform(cp, cc, ct):
     for i, T in ((0, T_l), (1, T_r)):
         e3 = tops[i][2]
         dj = -cphi * e3 + sphi * up
-        member(m, cp, T, dj, n3, HOOP_N, [(-1, 0, HOOP_N), (-2, 0, HOOP_N)], {0, HOOP_N})
+        member(m, cp, T, dj, n3, HOOP_N, [(-1, 0, HOOP_N), (-2, 0, HOOP_N)], {0, HOOP_N},
+               lock={(-1, 0), (-1, HOOP_N)})
         jt[i] = T + dj * HOOP_N * S
-    member(m, cp, jt[0], (1, 0, 0), n3, BAR_N, [(-3, 0, BAR_N), (-4, 0, BAR_N)], {0, BAR_N})
+    member(m, cp, jt[0], (1, 0, 0), n3, BAR_N, [(-3, 0, BAR_N), (-4, 0, BAR_N)], {0, BAR_N},
+           lock={(-3, 0), (-3, BAR_N)})
     for i in (0, 1):
         m.pin("3705", 71, jt[i] - n3 * 2.5 * S, axis=n3)
     m.step("Front hoop")
@@ -602,11 +694,11 @@ def platform(cp, cc, ct):
         t = tower(kind, d, cp, cc, ct, zT, ea_l, eb_l,
                   [(loc(tops[i][0]), loc(v3((V[i] - tops[i][2][:2]) * S))) for i in (a, b)])
         ang = math.degrees(math.atan2(xh[1], xh[0]))
-        m.place(t, (Ta[0], Ta[1], zT + 10), rz(ang))
+        m.place(t, (Ta[0], Ta[1], zT + DECK_Z), rz(ang))
         ps = []
         for px in t.info["pivots"]:
             g = Ta[:2] + (xh * px + yh * MOUNT_Y) * S
-            ps.append(np.array([g[0], g[1], zT + 10 - 68]))   # middle of the swivel block on the mount's pin
+            ps.append(np.array([g[0], g[1], zT + DECK_Z - 68]))   # middle of the swivel block on the mount's pin
         pivots.append(ps)
     m.step("Tower tops, cowls and actuator mounts")
     # ---- floor, seat and controls
@@ -650,7 +742,10 @@ def tower(kind, d, cp, cc, ct, zT, ea, eb, legs):
                 deck -= {(int(math.floor(x + dx)), int(math.floor(y + dy))) for dx in (-0.4, 0.4) for dy in (-0.4, 0.4)}
     t.items += dk.items
     for x0 in (0, d):
-        t.pin("32062", 0, (x0 * S, 0, -4), axis="z")           # axle: leg-top swivel block into the deck
+        # the leg-top swivel block's axle goes through a round plate with a cross-shaped hole into the deck, so
+        # the deck can't turn on it
+        t.add("4032a", cp, (x0 * S, 0, 0), I3)
+        t.pin("32062", 0, (x0 * S, 0, -6), axis="z")
     t.step("Tower top")
     # actuator mounts: two bricks and a plate with a pin underneath; the actuator's swivel hangs on the pin
     pivots = [int(round(d / 2 - 2.2)), int(round(d / 2 + 2.2))]
@@ -661,7 +756,7 @@ def tower(kind, d, cp, cc, ct, zT, ea, eb, legs):
     t.step("Actuator mounts")
     # cowl: a hollow wedge of bricks hanging under the deck, its sloped inner face along the legs
     (ta, ba), (tb, bb) = legs
-    z_leg_top, z_leg_bot = -10, 50 - (zT + 10)
+    z_leg_top, z_leg_bot = -DECK_Z, LEG_Z - (zT + DECK_Z)
     def y_in(z):
         f = (z - z_leg_top) / (z_leg_bot - z_leg_top)
         return ((ta[1] + tb[1]) / 2) * (1 - f) + ((ba[1] + bb[1]) / 2) * f
@@ -671,21 +766,22 @@ def tower(kind, d, cp, cc, ct, zT, ea, eb, legs):
     sa = 1 if sd(mid, (0, 0), ea, 1) > 0 else -1
     sb = 1 if sd(mid, (d, 0), eb, 1) > 0 else -1
     k = 0
-    above = deck
-    while (zT + 10) - BRICK * (k + 1) >= FLOOR_TOP:
+    above = deck - {(x0 + a, b) for x0 in (0, d) for a in (-1, 0) for b in (-1, 0)}
+    while (zT + DECK_Z) - BRICK * (k + 1) >= FLOOR_TOP:
         top = -BRICK * k
         yi = y_in(top - 12)
         R = set()
         for i in range(-25, d + 25):
             for j in range(-14, 2):
                 q = (i + 0.5, j + 0.5)
-                if q[1] >= yi and sd(q, (0, 0), ea, sa) >= 1 and sd(q, (d, 0), eb, sb) >= 1:
+                if q[1] >= yi and sd(q, (0, 0), ea, sa) >= 1 and sd(q, (d, 0), eb, sb) >= 1 and \
+                        (k > 0 or min(math.hypot(q[0], q[1]), math.hypot(q[0] - d, q[1])) >= 1.6):
                     R.add((i, j))
         ringc = {c for c in R if c[1] + 0.5 < yi + 2 or c[1] == 1
                  or sd((c[0] + .5, c[1] + .5), (0, 0), ea, sa) < 3 or sd((c[0] + .5, c[1] + .5), (d, 0), eb, sb) < 3}
         while ringc:                       # every brick has to hang from the course above it
             trial = fill(Model("trial"), ringc, BRICKS, cc, top, "x" if k % 2 else "y")
-            bad = [set(b) for _, b in trial if not set(b) & above]
+            bad = [set(b) for _, b in trial if len(set(b) & above) < min(2, len(b))]   # two studs, or it swivels
             if not bad:
                 break
             for b in bad:
@@ -868,7 +964,17 @@ def floor_deck(cp, cc, ct, V, holes, frame, outward):
                     if c_ in cells and c_ not in used:
                         loose.add(c_)
         if not loose and rep["pieces"] == 1:
-            break
+            # also drop edge pieces that hang on a single stud (they would swivel)
+            rr = _rig.analyse(t)
+            for gr in rr["groups"]:
+                for r in gr["blocks"]:
+                    for i in rr["real"][r]:
+                        x, y = rr["placed"][i][2][:2] / S
+                        c_ = (int(math.floor(x)), int(math.floor(y)))
+                        if c_ in cells and c_ not in used and c_ not in tp:
+                            loose.add(c_)
+            if not loose:
+                break
         cells -= loose
     f.step("Floor")
     z = FLOOR_TOP

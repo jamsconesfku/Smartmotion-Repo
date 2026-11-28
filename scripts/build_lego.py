@@ -26,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from lego import ldraw, kit, scene, check   # noqa: E402
+from lego import ldraw, kit, scene, check, rigidity   # noqa: E402
 
 # LDraw colour code -> BrickLink colour id (the common ones)
 BL_COLOUR = {0: 11, 1: 7, 2: 6, 3: 39, 4: 5, 5: 47, 6: 8, 7: 9, 8: 10, 14: 3, 15: 1, 19: 2, 25: 4, 28: 69,
@@ -144,6 +144,13 @@ def main():
             print(f"    {k}: {e}")
     for g in con["groups"]:
         print(f"    not attached to the rest: {g['parts']} parts, e.g. {g['example']} at {g['at']}")
+    stiff = None
+    if not rep["missing"] and con["pieces"] == 1:
+        stiff = rigidity.analyse(model)
+        print(f"  stiffness: {stiff['mechanisms']} way(s) the model can still move or fold "
+              f"({len(stiff['spinners'])} parts can only spin on one stud or pin, e.g. round bricks)")
+        for k_, gr in enumerate(stiff["groups"][:10]):
+            print(f"    can move: {gr['dof']} way(s): " + "; ".join(rigidity.describe(stiff, r) for r in gr["blocks"][:3]))
     if info:
         print("  info:", json.dumps(info))
     if rep["missing"]:
@@ -254,7 +261,9 @@ CHECK BEFORE BUILDING
         "checks": {"overlaps": len(rep["overlaps"]), "loose": len(con["unheld"]), "pieces": con["pieces"],
                    "missing": rep["missing"], "moved": rep["moved"], "illegal": len(con["illegal"]),
                    "half_pins": len(con["half_pins"]), "pin_in_axle_hole": len(con["pin_in_axle_hole"]),
-                   "connection_check": True},
+                   "connection_check": True,
+                   "can_move": stiff["mechanisms"] if stiff else None,
+                   "spin_only": len(stiff["spinners"]) if stiff else None},
         "info": info,
         "top_parts": [{"name": r["name"], "ldraw": r["ldraw"], "colour": r["colour_name"], "qty": r["qty"]} for r in rows[:12]],
     }
