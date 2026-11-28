@@ -665,7 +665,7 @@ const VIEWS = [
   {k:"learn", l:"Learn & tips", g:"Printing & Design", ws:"print", sub:"Design rules that work on the Kobra 3, plus the lessons from every model in the library."},
   {k:"request", l:"Ask for a design", g:"Printing & Design", ws:"print", sub:"How to ask Claude to design something new or change a model, and what you get back."},
   {k:"design", l:"Model", g:"Printing & Design", ws:"print", hidden:true, sub:""},
-  {k:"sets", l:"LEGO sets", g:"LEGO Design", ws:"lego", c:() => D.lego.length, sub:"LEGO models of our rigs and anything else you ask for, made to open in BrickLink Studio. Tap a set for its 3D view, the Studio file, the parts list and how it goes together."},
+  {k:"sets", l:"LEGO sets", g:"LEGO Design", ws:"lego", c:() => D.lego.length, sub:"LEGO models of our simulator rigs, and other sets that aren't for the business, made to open in BrickLink Studio. Tap a set for its 3D view, the Studio file, the parts list and how it goes together."},
   {k:"studio", l:"Using Studio", g:"LEGO Design", ws:"lego", sub:"How to open a set in BrickLink Studio, check it, turn it into building instructions and buy the parts."},
   {k:"legoask", l:"Ask for a set", g:"LEGO Design", ws:"lego", sub:"How to ask Claude for a new LEGO set or a change to one, and what you get back."},
   {k:"set", l:"Set", g:"LEGO Design", ws:"lego", hidden:true, sub:""},
@@ -1075,16 +1075,28 @@ function renderSets(){
       <button type="button" class="chipbtn" data-lcat="" aria-pressed="${!LF.cat}">All</button>
       ${cats.map(c => `<button type="button" class="chipbtn" data-lcat="${esc(c)}" aria-pressed="${LF.cat===c}">${esc(c)}</button>`).join("")}
       <input id="ls-q" type="search" placeholder="Search sets" value="${esc(LF.q)}" aria-label="Search sets"></div>` : ""}
-    <div class="pcards">${list.map(d => { const v = lcur(d);
-      return `<button type="button" class="pcard" data-set="${esc(d.id)}">
+    ${LSECTIONS.map(([k, title, help], i) => { const here = list.filter(d => lsection(d) === k);
+      const last = i === LSECTIONS.length - 1;
+      if (!here.length && !last) return "";
+      return `<h2 class="sub">${esc(title)}</h2><p class="subhelp">${esc(help)}</p>
+      <div class="pcards">${here.map(lcard).join("")}
+      ${last ? `<button type="button" class="pcard add" data-go="legoask">${ICON.legoask.replace("<svg", '<svg width="28" height="28"')}<b>Ask for a new set</b>Describe it, send photos or a CAD file, and it appears here ready for Studio.</button>` : ""}
+      </div>`; }).join("")}
+    ${list.length ? "" : `<div class="empty">No sets match. Clear the search or pick "All".</div>`}`;
+}
+/* Sets are grouped: models of our simulator rigs, and everything else (not work related). */
+const LSECTIONS = [
+  ["sim", "Simulator models", "LEGO models of the SmartMotion rigs, for the stand at events and the office."],
+  ["other", "Other sets", "Sets that aren't for the business: ships, vehicles, anything else you ask for."],
+];
+const lsection = d => d.section || (d.category === "SmartMotion rigs" ? "sim" : "other");
+function lcard(d){ const v = lcur(d);
+  return `<button type="button" class="pcard" data-set="${esc(d.id)}">
         <div class="img"><img src="${imgSrc(v.preview)}" alt="${esc(d.title)} preview" loading="lazy"></div>
         <div class="b"><b>${esc(d.title)}</b>
           <div class="meta">${lchip(d.status)}<span>${esc(d.category)}</span><span>· ${esc(v.v)}</span></div>
           <div class="meta"><span>${v.pieces.toLocaleString("en-GB")} pieces · ${esc(studs(v))}</span></div>
-        </div></button>`; }).join("")}
-      <button type="button" class="pcard add" data-go="legoask">${ICON.legoask.replace("<svg", '<svg width="28" height="28"')}<b>Ask for a new set</b>Describe it, send photos or a CAD file, and it appears here ready for Studio.</button>
-    </div>
-    ${list.length ? "" : `<div class="empty">No sets match. Clear the search or pick "All".</div>`}`;
+        </div></button>`;
 }
 function bindSets(){
   document.querySelectorAll("[data-lcat]").forEach(b => b.onclick = () => { LF.cat = b.dataset.lcat; renderPanel(); });
@@ -1241,7 +1253,8 @@ Reference: [photos, drawings, a CAD file (STEP/STL), or a link].
 Size or scale: [e.g. about 30 cm long, or minifigure scale, or 1:10].
 Style: [display model / playable / mostly Technic / mostly bricks].
 Colours: [e.g. SmartMotion navy and orange].
-Must have: [moving parts, a stand, a nameplate, a piece limit...].`;
+Must have: [moving parts, a stand, a nameplate, a piece limit...].
+Section: [simulator model / other (not for the business)].`;
   return `<div class="cards two">
     <div class="card"><h2 class="sub" style="margin-top:0">1. Tell Claude what you want</h2>
       <p class="s" style="color:var(--ink);margin-top:0">In a Claude Code chat on this project, describe the set. A CAD file or a few photos with one or two measurements make the biggest difference: the simulator set was copied straight from your CAD model.</p>

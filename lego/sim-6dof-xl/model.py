@@ -18,6 +18,7 @@ MM = 20 / 24.0            # LDU per real millimetre at 1:3 (1 stud = 24 mm)
 META = {
     "title": "SmartMotion 6-DOF simulator, large model",
     "category": "SmartMotion rigs",
+    "section": "sim",
     "summary": "A big, detailed model of our motion rig at about 1:3: box-section steel base with bolted corner nodes, "
                "the full-height centre box, gussets under every actuator, six round actuators with servo motors and "
                "belt plates, and the platform with tapered towers, front hoop, bucket seat, storage box and controls.",

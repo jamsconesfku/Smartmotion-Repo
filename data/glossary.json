@@ -206,5 +206,21 @@
   {
     "term": "Technic",
     "meaning": "LEGO's engineering range: beams with holes, pins, axles, gears and actuators instead of studded bricks. Good for frames and moving parts."
+  },
+  {
+    "term": "Bulkhead",
+    "meaning": "A wall across the inside of a ship's hull. In a LEGO hull, a few of them keep a long hollow hull straight and hold the deck up in the middle."
+  },
+  {
+    "term": "Forecastle",
+    "meaning": "The raised deck at the very front (bow) of a ship. Said \"folk-sul\"."
+  },
+  {
+    "term": "Well deck",
+    "meaning": "A lower stretch of open deck between two raised parts of a ship, like a dip in the deck line."
+  },
+  {
+    "term": "Poop deck",
+    "meaning": "The raised deck at the very back (stern) of a ship."
   }
 ]

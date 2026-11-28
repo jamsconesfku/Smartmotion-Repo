@@ -14,6 +14,7 @@ from lego.kit import Model, rz, rx, ry, axes, look, I3, STUD, PLATE, BRICK, BEAM
 META = {
     "title": "SmartMotion 6-DOF motion simulator",
     "category": "SmartMotion rigs",
+    "section": "sim",
     "summary": "A Technic model of our own motion rig: the three-armed steel base, the centre box, six actuator legs "
                "on swivel joints and the aluminium platform with its three cowled towers, front hoop, seat and controls.",
     "purpose": "A display model of the real simulator for the stand at events and the office, and a first "

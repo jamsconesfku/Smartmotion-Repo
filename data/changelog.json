@@ -382,5 +382,12 @@
     "ids": [
       "LG-002"
     ]
+  },
+  {
+    "date": "2026-11-28",
+    "summary": "New LEGO set LG-003: RMS Titanic at 1:200, 1.35 m long, about 2,700 pieces of ordinary bricks, plates and smooth tiles (hollow hull with 1-stud walls, window rows of black bricks in white walls, tan tiled decks, four funnels, two masts, 16 lifeboats). All checks pass; not yet tried in Studio. The LEGO sets page now has two sections: Simulator models and Other sets. Dashboard 1.25.0.",
+    "ids": [
+      "LG-003"
+    ]
   }
 ]
