@@ -579,129 +579,122 @@
     "slug": "titanic",
     "status": "ready_for_studio",
     "notes": "",
-    "build_log": [],
+    "build_log": [
+      {
+        "date": "2026-11-28",
+        "version": "v1",
+        "note": "Sam asked for cabins that fit a few minifigures, staggered (not stacked) wall bricks and a strong, solid build, and yellow funnels with a slight lean held by a simple hinge. Done in v2: three minifigure cabins under a lift-off boat deck, two-stud hull walls with staggered joints, yellow funnels leaning back 5 degrees on friction pins."
+      },
+      {
+        "date": "2026-11-28",
+        "version": "v2",
+        "note": "Sam's Studio prices for v2: $735.92 in all. Most expensive lines: black 1 x 8 bricks (310, $89.72), 8 x 16 plates in black, white and red (82 plates, $195), red 1 x 8 bricks ($57), a red 4 x 10 plate ($26.03 for one), black and white 1 x 1 bricks ($38), red 6 x 16 plates ($9.65 each). v3 leaves all of these out."
+      },
+      {
+        "date": "2026-11-28",
+        "version": "v3",
+        "note": "Sam's Studio prices for v3: $648.74 in all. The 6 x 12 plates were as dear per stud as the 8 x 16s ($1.37-1.74 each, 147 plates about $233); red 1 x 8 bricks $62.57. Sam asked for a waterline version on two stands, as cheap as possible, that snaps apart in the middle with a lock you slide out and a realistic break. Done in v4."
+      }
+    ],
     "versions": [
       {
-        "v": "v1",
+        "v": "v4",
         "date": "2026-11-28",
-        "changes": "First version",
-        "mpd": "lego/titanic/v1/titanic-v1.mpd",
-        "zip": "lego/titanic/v1/titanic-v1.zip",
-        "parts_csv": "lego/titanic/v1/parts.csv",
-        "xml": "lego/titanic/v1/bricklink.xml",
-        "preview": "lego/titanic/v1/preview.png",
+        "changes": "",
+        "mpd": "lego/titanic/v4/titanic-v4.mpd",
+        "zip": "lego/titanic/v4/titanic-v4.zip",
+        "parts_csv": "lego/titanic/v4/parts.csv",
+        "xml": "lego/titanic/v4/bricklink.xml",
+        "preview": "lego/titanic/v4/preview.png",
         "views": [
-          "lego/titanic/v1/view-front.png",
-          "lego/titanic/v1/view-side.png",
-          "lego/titanic/v1/view-back.png",
-          "lego/titanic/v1/view-top.png"
+          "lego/titanic/v4/view-front.png",
+          "lego/titanic/v4/view-side.png",
+          "lego/titanic/v4/view-back.png",
+          "lego/titanic/v4/view-top.png",
+          "lego/titanic/v4/view-split.png",
+          "lego/titanic/v4/view-break.png"
         ],
-        "view": "lego/titanic/v1/view.bin.gz",
+        "view": "lego/titanic/v4/view.bin.gz",
         "stages": [
           {
-            "title": "Keel: two layers of large plates",
-            "img": "lego/titanic/v1/stage-1.png",
-            "parts": 92
+            "title": "Two stands",
+            "img": "lego/titanic/v4/stage-1.png",
+            "parts": 118
           },
           {
-            "title": "Lower hull in red",
-            "img": "lego/titanic/v1/stage-2.png",
-            "parts": 327
+            "title": "Bow half: it meets the other half along a jagged break",
+            "img": "lego/titanic/v4/stage-2.png",
+            "parts": 1537
           },
           {
-            "title": "Red hull up to the waterline",
-            "img": "lego/titanic/v1/stage-3.png",
-            "parts": 674
+            "title": "Stern half: it meets the other half along a jagged break",
+            "img": "lego/titanic/v4/stage-3.png",
+            "parts": 2625
           },
           {
-            "title": "Black hull",
-            "img": "lego/titanic/v1/stage-4.png",
-            "parts": 971
+            "title": "Lock axles: slide them out of the side and the halves come apart",
+            "img": "lego/titanic/v4/stage-4.png",
+            "parts": 2629
           },
           {
-            "title": "Black hull and the well decks",
-            "img": "lego/titanic/v1/stage-5.png",
-            "parts": 1176
+            "title": "Boat deck section 1: sits on the walls and lifts off to show the cabins",
+            "img": "lego/titanic/v4/stage-5.png",
+            "parts": 3066
           },
           {
-            "title": "Bulwarks, forecastle and poop",
-            "img": "lego/titanic/v1/stage-6.png",
-            "parts": 1335
+            "title": "Boat deck section 2: sits on the walls and lifts off to show the cabins",
+            "img": "lego/titanic/v4/stage-6.png",
+            "parts": 3374
           },
           {
-            "title": "B deck: white with a row of windows",
-            "img": "lego/titanic/v1/stage-7.png",
-            "parts": 1759
-          },
-          {
-            "title": "A deck promenade windows",
-            "img": "lego/titanic/v1/stage-8.png",
-            "parts": 1967
-          },
-          {
-            "title": "Boat deck, lifeboats and the deckhouse",
-            "img": "lego/titanic/v1/stage-9.png",
-            "parts": 2352
-          },
-          {
-            "title": "Deckhouse roof",
-            "img": "lego/titanic/v1/stage-10.png",
-            "parts": 2439
-          },
-          {
-            "title": "Four funnels",
-            "img": "lego/titanic/v1/stage-11.png",
-            "parts": 2715
-          },
-          {
-            "title": "Two masts",
-            "img": "lego/titanic/v1/stage-12.png",
-            "parts": 2731
+            "title": "Boat deck section 3: sits on the walls and lifts off to show the cabins",
+            "img": "lego/titanic/v4/stage-7.png",
+            "parts": 3720
           }
         ],
-        "source": "lego/titanic/v1/model.py",
-        "pieces": 2731,
-        "lines": 123,
+        "source": "lego/titanic/v4/model.py",
+        "pieces": 3720,
+        "lines": 109,
         "colours": [
           {
             "name": "Black",
-            "qty": 1079,
+            "qty": 1782,
             "hex": "#1B2A34"
           },
           {
-            "name": "Red",
-            "qty": 674,
-            "hex": "#B40000"
-          },
-          {
             "name": "White",
-            "qty": 578,
+            "qty": 992,
             "hex": "#F4F4F4"
           },
           {
+            "name": "Dark Bluish Grey",
+            "qty": 410,
+            "hex": "#646464"
+          },
+          {
             "name": "Tan",
-            "qty": 204,
+            "qty": 380,
             "hex": "#D7BA8C"
           },
           {
-            "name": "Medium Nougat",
-            "qty": 196,
-            "hex": "#AA7D55"
+            "name": "Yellow",
+            "qty": 156,
+            "hex": "#FAC80A"
           }
         ],
         "size": {
           "studs": [
-            18.0,
+            19.0,
             168.0,
-            37.0
+            32.6
           ],
           "cm": [
-            14.4,
+            15.2,
             134.4,
-            29.6
+            26.1
           ]
         },
-        "triangles": 529706,
+        "triangles": 536314,
         "checks": {
           "overlaps": 0,
           "loose": 0,
@@ -717,87 +710,96 @@
           "length_cm": 134.4,
           "beam_studs": 18,
           "length_studs": 168,
-          "parts_hull": 2439,
-          "parts_funnel": 69,
-          "heights_plates": {
-            "waterline": 17,
-            "hull_top": 35,
-            "boat_deck": 44,
-            "funnel_top": 84
-          }
+          "break_row": 73,
+          "lock_row": 72,
+          "lock_heights_plates": [
+            19,
+            31
+          ],
+          "cabins_studs": [
+            90,
+            14
+          ],
+          "cabin_headroom_plates": 23,
+          "brick_joints": 3278,
+          "straight_joints": 415,
+          "parts_bow": 1395,
+          "parts_stern": 1066,
+          "plate_studs": 11132,
+          "tile_studs": 2696
         },
         "top_parts": [
           {
-            "name": "Brick  1 x  8",
-            "ldraw": "3008",
-            "colour": "Red",
-            "qty": 286
-          },
-          {
-            "name": "Brick  1 x  1",
-            "ldraw": "3005",
+            "name": "Brick  1 x  4",
+            "ldraw": "3010",
             "colour": "Black",
-            "qty": 256
-          },
-          {
-            "name": "Brick  1 x  1",
-            "ldraw": "3005",
-            "colour": "White",
-            "qty": 247
-          },
-          {
-            "name": "Brick  1 x  8",
-            "ldraw": "3008",
-            "colour": "Black",
-            "qty": 231
+            "qty": 448
           },
           {
             "name": "Brick  1 x  2",
             "ldraw": "3004",
             "colour": "Black",
-            "qty": 124
+            "qty": 280
+          },
+          {
+            "name": "Brick  2 x  4",
+            "ldraw": "3001",
+            "colour": "Black",
+            "qty": 162
+          },
+          {
+            "name": "Brick  2 x  4",
+            "ldraw": "3001",
+            "colour": "Dark Bluish Grey",
+            "qty": 143
+          },
+          {
+            "name": "Brick  1 x  2",
+            "ldraw": "3004",
+            "colour": "White",
+            "qty": 136
           },
           {
             "name": "Tile  1 x  8",
             "ldraw": "4162",
             "colour": "Tan",
-            "qty": 89
+            "qty": 110
           },
           {
-            "name": "Brick  1 x  1",
-            "ldraw": "3005",
-            "colour": "Red",
-            "qty": 75
-          },
-          {
-            "name": "Brick  1 x  4",
-            "ldraw": "3010",
+            "name": "Plate  1 x  2",
+            "ldraw": "3023b",
             "colour": "Black",
-            "qty": 71
+            "qty": 103
           },
           {
-            "name": "Brick  1 x  1",
-            "ldraw": "3005",
-            "colour": "Medium Nougat",
-            "qty": 64
-          },
-          {
-            "name": "Plate  1 x  1",
-            "ldraw": "3024",
-            "colour": "Black",
-            "qty": 60
+            "name": "Plate  1 x  2",
+            "ldraw": "3023b",
+            "colour": "White",
+            "qty": 103
           },
           {
             "name": "Brick  1 x  3",
             "ldraw": "3622",
             "colour": "Black",
-            "qty": 49
+            "qty": 103
           },
           {
-            "name": "Brick  1 x  6",
-            "ldraw": "3009",
-            "colour": "Red",
-            "qty": 47
+            "name": "Brick  1 x  1",
+            "ldraw": "3005",
+            "colour": "Black",
+            "qty": 96
+          },
+          {
+            "name": "Brick  1 x  2",
+            "ldraw": "3004",
+            "colour": "Dark Bluish Grey",
+            "qty": 94
+          },
+          {
+            "name": "Brick  1 x  4",
+            "ldraw": "3010",
+            "colour": "White",
+            "qty": 84
           }
         ]
       }
@@ -807,38 +809,57 @@
         "v": "v1",
         "date": "2026-11-28",
         "changes": "First version"
+      },
+      {
+        "v": "v2",
+        "date": "2026-11-28",
+        "changes": "Cabins for minifigures under a boat deck that lifts off in three sections; hull walls two studs thick with staggered joints; yellow funnels leaning back 5 degrees on friction-pin hinges."
+      },
+      {
+        "v": "v3",
+        "date": "2026-11-28",
+        "changes": "Cheaper parts after Sam's Studio prices: no 8 x 16, 6 x 16 or 4 x 10 plates (largest now 6 x 12 and only in black, white or grey), walls of 2 x 4 and short bricks instead of black 1 x 8s, grey keel floor, windows in pairs (1 x 2 and 1 x 4 bricks instead of 1 x 1s)"
+      },
+      {
+        "v": "v4",
+        "date": "2026-11-28",
+        "changes": ""
       }
     ],
-    "current": "v1",
+    "current": "v4",
     "title": "RMS Titanic, 1:200",
     "category": "Ships",
     "section": "other",
-    "summary": "The Titanic as a 1.35 m long display model built from plain bricks, plates and tiles: red and black hull, white decks with rows of windows, four funnels, two masts and 16 lifeboats.",
-    "purpose": "A big showpiece for home or the office that stays cheap: mostly 1 x N bricks, large plates and smooth tiles in common colours, with a hollow hull.",
-    "scale": "1:200 (1 stud = 1.6 m): 269 m long ship → 168 studs (1.35 m)",
-    "source": "Published measurements of RMS Titanic (length 269 m, beam 28.2 m, draught 10.5 m, funnel tops 53 m above the keel) and side and plan drawings of the ship. Deck positions are approximate.",
+    "summary": "The Titanic as a 1.35 m long waterline model on two stands, built from cheap plain bricks, plates and tiles. It splits in two between the third and fourth funnels where the real ship broke: slide two locking axles out of the side and the halves pull apart along a jagged break. Cabins for minifigures under a lift-off boat deck, yellow funnels leaning back.",
+    "purpose": "A big showpiece that stays cheap, with a party trick: it cracks in two like the real ship.",
+    "scale": "1:200 (1 stud = 1.6 m): 269 m long ship → 168 studs (1.35 m). Waterline model: everything above the waterline. The cabins are minifigure size.",
+    "source": "Published measurements of RMS Titanic (length 269 m, beam 28.2 m, funnel tops 53 m above the keel) and side and plan drawings of the ship. The break is placed between funnels 3 and 4, where the wreck lies in two pieces. Deck positions are approximate.",
     "steps": [
-      "Wrote the ship as cells (1 stud x 1 plate) from the real measurements: hull shape narrowing to the bow and the rounded stern, finer lines and a cut-up stern below the waterline, a rounded bilge.",
-      "Hull is hollow: 1-stud walls round the outside, a two-layer floor of large plates, two-layer decks, seven cross walls (bulkheads) from the floor to the deck, one under each step in the deck line, and plate decks that reach over the walls.",
-      "Raised forecastle at the bow, well decks with black bulwarks, B and A decks in white with window rows, boat deck with three deckhouses and a full-width bridge, poop deck at the stern.",
-      "A packing program fills the cells with the cheapest common parts, longest first, and prefers parts that sit across two parts below, so the joints are staggered like a brick wall.",
-      "Every top surface is covered with smooth tiles: tan wooden decks, white roofs, black edges.",
-      "Four funnels (one sub-model, used four times), two masts on Technic axles and 16 lifeboats."
+      "Wrote the ship as cells (1 stud x 1 plate) from the real measurements, cut at the waterline.",
+      "Hull walls two studs thick, every brick course at the same height and every joint staggered. The bottom is open (walls and cross walls only) except under the cabins, which saves plates.",
+      "The hull is two halves that meet along a jagged break between funnels 3 and 4. Each half closes its break with a two-stud wall in dark grey, like torn steel, and its teeth fit between the other half's.",
+      "Lock: along the break, both halves have Technic 1 x 1 bricks with holes, alternating two and two like the knuckles of a hinge, at two heights. A 16-long Technic axle slides through each row from the right-hand (starboard) side of the hull, with a bush on the end to pull it by. Slide both out and the halves come apart.",
+      "Two dark grey stands, one under each half, made of 2 x 4 bricks: rails under the hull walls (one stud in from the sides) and three cross pieces. Each half stays upright on its own stand when the ship is split.",
+      "Three cabins for minifigures on a two-plate floor with bare studs, under a boat deck that lifts off in three sections; the middle and back sections split along the same jagged break.",
+      "Raised forecastle, well decks with bulwarks, B and A decks with paired windows, deckhouses, 16 lifeboats, two masts, four yellow funnels leaning back 5 degrees on friction pins.",
+      "Only cheap, common parts: bricks up to 2 x 4, plates up to 4 x 8, tiles up to 2 x 4 (Studio priced 6 x 12 and 8 x 16 plates at $1.37-2.68 each)."
     ],
     "learning": [
-      "A shape written as cells and packed by a program gives a big, strong, cheap model quickly: the walls come out staggered like real brickwork and every part is held by two or more below it where it can be.",
-      "Decks and floors must be plates that reach over the tops of the walls; plates side by side don't hold each other, so a deck that only touched the walls from the side would fall in.",
-      "A hollow hull with a few cross walls (bulkheads) is far cheaper than a solid one and still stays straight.",
-      "An even beam (18 studs) puts the centre line between studs: 2 x 2 round bricks sit on it exactly, so they make the mast feet."
+      "A shape written as cells and packed by a program gives a big, strong, cheap model quickly.",
+      "Fix the heights where brick courses start, and penalise a brick end that sits over a joint below: the walls then come out like real brickwork.",
+      "Plates cost as much per stud as bricks but are a third of the height: the cheapest model uses as little plate area as it can (open bottom, one-layer decks with tiles on top, plates only where needed).",
+      "A model that comes apart: give each piece its own group so no part crosses the join, keep the join the same at every height (so no stud holds one half to the other), and lock it with an axle through alternating Technic holes from both halves, like a hinge pin.",
+      "Lift-off sections only sit on studs; stand their edges on walls.",
+      "To tilt something, pin it through Technic bricks with a gap below it; never rest it on studs at an angle."
     ],
     "assumptions": [
-      "It is 1.35 m long and about 2,700 pieces: it needs a shelf or table at least 140 cm long. Lift it by the hull with two hands, never by the decks or funnels.",
-      "Cost is a rough guess only: about £250 to £400 for new parts from BrickLink sellers. Upload the wanted list to see real prices; most of the money is in the 1 x 8 bricks and the large plates.",
-      "Want it cheaper? A waterline version (no red part below the waterline, sits flat like a ship in water) saves about 600 pieces. Ask for it.",
-      "The funnels and masts stand upright; on the real ship they lean back slightly (rake). The model has no rudder or propellers so it can sit on its flat bottom.",
-      "Deck positions, funnel spacing and heights are taken from drawings and rounded to whole studs and plates.",
-      "Rigging (the wires from the masts) isn't included: black thread works well if wanted.",
-      "Run Studio's stability check; Claude can't open Studio. The long thin hull is the part to watch."
+      "1.35 m long: needs a shelf at least 140 cm long, or two shelves when it's split.",
+      "Price is not checked yet: open it in Studio (Model > Model Info) and send the top of the price list.",
+      "The two halves are held only by the two lock axles: pick each half up by its own stand, not the whole ship by one end.",
+      "The axles slide in round holes so they come out easily; if they slide out by themselves, a second bush on the inside end of each will hold them.",
+      "The boat deck sections are held only by stud grip so that they come off.",
+      "Masts stand upright (on the real ship they lean back slightly).",
+      "Run Studio's stability check; Claude can't open Studio."
     ],
     "params": [
       {
@@ -846,12 +867,6 @@
         "value": 200,
         "unit": "1:",
         "label": "Scale (200 gives 1.35 m; 150 gives 1.8 m)"
-      },
-      {
-        "key": "bottom",
-        "value": "red",
-        "unit": "",
-        "label": "Hull below the waterline"
       },
       {
         "key": "hull",
@@ -873,9 +888,9 @@
       },
       {
         "key": "funnel",
-        "value": "medium_nougat",
+        "value": "yellow",
         "unit": "",
-        "label": "Funnels (White Star buff)"
+        "label": "Funnels"
       },
       {
         "key": "window",
@@ -888,6 +903,24 @@
         "value": "tan",
         "unit": "",
         "label": "Mast feet"
+      },
+      {
+        "key": "floor",
+        "value": "tan",
+        "unit": "",
+        "label": "Cabin floor (studs for minifigures)"
+      },
+      {
+        "key": "break",
+        "value": "dbg",
+        "unit": "",
+        "label": "Break faces (torn steel)"
+      },
+      {
+        "key": "stand",
+        "value": "dbg",
+        "unit": "",
+        "label": "Stands"
       }
     ],
     "updated": "2026-11-28"

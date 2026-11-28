@@ -399,6 +399,27 @@
   },
   {
     "date": "2026-11-28",
+    "summary": "LEGO Titanic (LG-003) v2 after Sam's requests: three cabins for minifigures (16 plates headroom, bare studs on the floor, doorways) under a boat deck that lifts off in three sections; hull walls two studs thick with every course at the same height and staggered joints (about 7% straight joints in the hull walls, the rest are window rows); yellow funnels leaning back 5 degrees on friction-pin hinges. 3,536 pieces, all checks pass. Not yet tried in Studio.",
+    "ids": [
+      "LG-003"
+    ]
+  },
+  {
+    "date": "2026-11-28",
+    "summary": "LEGO Titanic (LG-003) v3: cheaper parts after Sam's Studio prices for v2 ($735.92). No 8 x 16, 6 x 16 or 4 x 10 plates (the red 4 x 10 alone was $26); plates up to 6 x 12, big ones only in black, white or grey; walls of 2 x 4 and short bricks instead of black 1 x 8s; grey keel floor; windows in pairs instead of 1 x 1 bricks. 3,445 pieces (was 3,536), about 5% straight joints, all checks pass. New total to be checked in Studio.",
+    "ids": [
+      "LG-003"
+    ]
+  },
+  {
+    "date": "2026-11-28",
+    "summary": "LEGO Titanic (LG-003) v4: waterline model on two dark grey stands, made as cheap as possible (no red hull, plates no bigger than 4 x 8, open bottom outside the cabins, single-layer decks except the lift-off boat deck). It splits in two between funnels 3 and 4 along a jagged break with dark grey 'torn steel' faces; two 16-long Technic axles slide in from the starboard side through alternating Technic bricks of both halves to lock it. 3,720 pieces, all checks pass. New pictures 'Split in two' and 'The break, close up' on the set's page (dashboard 1.25.1). Price to be checked in Studio.",
+    "ids": [
+      "LG-003"
+    ]
+  },
+  {
+    "date": "2026-11-28",
     "summary": "LEGO: new stiffness check for every set (does anything still fold, swing or slide?), shown on each set's page. LG-002 (large simulator) v4: every joint locked so it holds together as well as it can: two pins in every beam overlap, cross-shaped axle holes at the frame corners, tower tops and hoop, corner beams trapped on their axles, single-stud edge pieces removed. The check went from 50 ways to move to 0 (only round pieces can spin in place). Dashboard v1.26.0.",
     "ids": [
       "LG-002"

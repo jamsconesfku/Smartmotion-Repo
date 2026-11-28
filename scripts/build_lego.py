@@ -11,7 +11,7 @@ lego/<slug>/<version>/:
   <slug>-<v>.mpd       LDraw model with sub-models and steps: Studio > File > Import > Import LDraw
   parts.csv            parts list (LDraw and BrickLink numbers, colours, counts)
   bricklink.xml        BrickLink wanted list (upload at bricklink.com > Want > Upload)
-  preview.png, view-*.png, stage-*.png   pictures
+  preview.png, view-*.png, stage-*.png   pictures (a set can add its own views with extra_views(model))
   view.bin.gz          light 3D mesh for the dashboard (gzip)
   <slug>-<v>.zip       all of the above with a README
 and adds or updates the set in data/lego.json. Only the newest version is kept: older
@@ -198,6 +198,13 @@ def main():
     for v in VIEWS:
         os.replace(tmp + v["name"] + ".png", os.path.join(outdir, v["name"] + ".png"))
     os.remove(binp)
+    extra = []
+    if hasattr(mod, "extra_views"):              # e.g. LG-003 split in two: [(name, model, view), ...]
+        for vname, vmodel, view in mod.extra_views(model):
+            b, _ = render(vmodel, tmp, [dict(view, name=vname)])
+            os.remove(b)
+            os.replace(tmp + vname + ".png", os.path.join(outdir, vname + ".png"))
+            extra.append(vname)
     Tl, rgbl = scene.triangles(model, lowres=True, lite=True)
     scene.write_bin(os.path.join(outdir, "view.bin.gz"), Tl, rgbl, gz=True)
     stage_list = []
@@ -254,7 +261,8 @@ CHECK BEFORE BUILDING
     vrec = {
         "v": ver, "date": today, "changes": a.changes or ("First version" if ver == "v1" else ""),
         "mpd": rel(name + ".mpd"), "zip": rel(name + ".zip"), "parts_csv": rel("parts.csv"), "xml": rel("bricklink.xml"),
-        "preview": rel("preview.png"), "views": [rel(v["name"] + ".png") for v in VIEWS[1:]], "view": rel("view.bin.gz"),
+        "preview": rel("preview.png"), "views": [rel(v["name"] + ".png") for v in VIEWS[1:]] + [rel(n + ".png") for n in extra],
+        "view": rel("view.bin.gz"),
         "stages": stage_list, "source": rel("model.py"),
         "pieces": rep["parts"], "lines": len(rows), "colours": [{"name": k, "qty": v, "hex": hexes[k]} for k, v in cols.most_common()],
         "size": size, "triangles": int(len(Tl)),
