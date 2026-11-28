@@ -57,14 +57,18 @@ META = {
         "each other.",
         "A lift-off section works when no part crosses its edge: give its cells their own group so the packer "
         "never joins them to the rest, and stand its edges on walls.",
+        "Price matters more than piece count: in Studio's prices (v2) an 8 x 16 plate cost $2-2.70, a rare red "
+        "4 x 10 $26, while 2 x 4 bricks and medium plates are pennies. Keep a list of cheap sizes and colours and "
+        "let the packer use only those (voxel.pack allow=...).",
         "To tilt something, don't sit it on studs at an angle: pin it through Technic bricks with a gap below "
         "it, so it can turn on the pins (5 degrees needs about one plate of clearance at the corners).",
     ],
     "assumptions": [
-        "It is 1.35 m long and about 3,500 pieces: it needs a shelf or table at least 140 cm long. Lift it by the "
+        "It is 1.35 m long and about 3,450 pieces: it needs a shelf or table at least 140 cm long. Lift it by the "
         "hull with two hands, never by the boat deck (it lifts off) or the funnels.",
-        "Cost is a rough guess only: about £350 to £550 for new parts from BrickLink sellers. Upload the wanted "
-        "list to see real prices; most of it is the 1 x 8 bricks of the two-stud hull walls and the large plates.",
+        "Parts are limited to cheap, common sizes and colours (see CHEAP in model.py) after Studio priced v2 at "
+        "$736: no 8 x 16, 6 x 16 or 4 x 10 plates, no black 1 x 8 bricks, windows in pairs. The new total is not "
+        "checked yet: open v3 in Studio (Model > Model Info) and send the top of the price list.",
         "Want it cheaper? A waterline version (no red part below the waterline) saves about 900 pieces. Ask for it.",
         "The funnels lean back on friction pins: check they hold at 5 degrees. If one droops, a second plate under "
         "its mount block or a clip can lock it.",
@@ -84,6 +88,7 @@ PARAMS = {
     "deck": {"value": "tan", "unit": "", "label": "Wooden decks (tiles)"},
     "funnel": {"value": "yellow", "unit": "", "label": "Funnels"},
     "floor": {"value": "tan", "unit": "", "label": "Cabin floor (studs for minifigures)"},
+    "hidden": {"value": "lbg", "unit": "", "label": "Keel floor (hidden underneath)"},
     "window": {"value": "black", "unit": "", "label": "Windows"},
     "mast": {"value": "tan", "unit": "", "label": "Mast feet"},
 }
@@ -104,6 +109,27 @@ ROOM_HEIGHT = 16              # plates from the cabin floor to the boat deck: a 
 DOOR_HEIGHT = 13              # doorways between the cabins (plates)
 FUNNEL_TILT = 5               # degrees the funnels lean back
 
+# Cheap parts only (Sam's Studio prices, 28 Nov 2026: 8 x 16 plates $1.93-2.68 each, a red 4 x 10 plate $26,
+# a red 6 x 16 $9.65, black 1 x 8 bricks $0.29, 1 x 1 bricks $0.07-0.09). Walls use 2 x 4 and other small
+# bricks; plates stay at common sizes, and the bigger ones only in black, white or light grey.
+CHEAP = {
+    "brick": {(1, 2), (1, 3), (1, 4), (2, 2), (2, 3), (2, 4)},
+    "brick_red": {(1, 6), (1, 8)},                       # red 1 x 8 bricks are cheap ($0.16)
+    "plate": {(1, 2), (1, 3), (1, 4), (1, 6), (1, 8), (2, 2), (2, 3), (2, 4), (2, 6), (2, 8), (2, 10),
+              (4, 4), (4, 6), (4, 8)},
+    "plate_big": {(6, 6), (6, 8), (6, 10), (6, 12), (8, 8)},
+    "tile": {(1, 2), (1, 3), (1, 4), (1, 6), (1, 8), (2, 2), (2, 4)},
+}
+BIG_PLATE_COLOURS = {"black", "white", "lbg"}
+
+
+def cheap(kind, shape, colour):
+    if kind == "brick":
+        return shape in CHEAP["brick"] or (colour == "red" and shape in CHEAP["brick_red"])
+    if kind == "plate":
+        return shape in CHEAP["plate"] or (colour in BIG_PLATE_COLOURS and shape in CHEAP["plate_big"])
+    return shape in CHEAP["tile"]
+
 
 def build(p):
     s = float(p["scale"])
@@ -116,7 +142,7 @@ def build(p):
     FTOP, MTOP = zp(REAL["funnel_top"]), zp(REAL["mast_top"])
     LID0 = BOAT - 2                                   # first layer of the lift-off boat deck
     FL = LID0 - ROOM_HEIGHT                           # top of the cabin floor (minifigures stand here)
-    C = {k: p[k] for k in ("bottom", "hull", "upper", "deck", "funnel", "window", "mast", "floor")}
+    C = {k: p[k] for k in ("bottom", "hull", "upper", "deck", "funnel", "window", "mast", "floor", "hidden")}
 
     f_of = lambda x: (L - (x + 0.5)) / L                 # 0 at the bow, 1 at the stern
     row = lambda f: min(L - 1, max(0, int(round(L * (1 - f) - 0.5))))   # x row at a fraction from the bow
@@ -158,6 +184,8 @@ def build(p):
     walls = [voxel.ring(e, 2) if z < LID0 else voxel.ring(e) for z, e in enumerate(env)]   # 2 studs thick
 
     def colour(x, y, z):
+        if z < 2:
+            return C["hidden"]                           # keel floor: only seen from underneath
         if z < WL:
             return C["bottom"]
         if z < HT or f_of(x) < FORECASTLE_END:
@@ -203,11 +231,11 @@ def build(p):
     def band(x, y, z):
         f = f_of(x)
         if HT <= z < HT + 3 and SUPER_FRONT <= f < B_END:
-            return lambda i: i % 2 == 0
+            return lambda i: i % 4 < 2                   # windows in pairs: 1 x 2 bricks, not 1 x 1s
         if BT <= z < BT + 3 and SUPER_FRONT <= f < BOAT_END:
-            return lambda i: i % 3 != 0
+            return lambda i: i % 6 < 4                   # promenade: wide openings, 1 x 4 black bricks
         if BOAT <= z < BOAT + 3 and SUPER_FRONT <= f < HOUSES[-1][1]:
-            return lambda i: i % 2 == 1
+            return lambda i: i % 4 >= 2
         return None
 
     for (x, y, z), v in cells.items():
@@ -259,7 +287,7 @@ def build(p):
     for (i, j) in foot:
         fcells[(i, j, fh)] = [C["hull"], "t"]
     funnel = Model("funnel", "Funnel")
-    fparts = voxel.pack({k: tuple(v) for k, v in fcells.items()})
+    fparts = voxel.pack({k: tuple(v) for k, v in fcells.items()}, allow=cheap)
     for (i, j) in sorted(hinge):
         funnel.add("6541", C["funnel"], ((i + 0.5) * STUD, (j + 0.5) * STUD, 3 * PLATE))
     voxel.add_parts(funnel, fparts)
@@ -304,7 +332,7 @@ def build(p):
     allcells = {k: tuple(v) for k, v in cells.items()}
     # brick courses: every wall layer starts at the same height all round the ship
     courses = set(range(2, HT, 3)) | {HT, BT, BOAT}
-    parts = voxel.pack(allcells, brick_z=courses)
+    parts = voxel.pack(allcells, brick_z=courses, allow=cheap)
     straight, joints_all = voxel.joints(parts, allcells)
 
     main = Model("titanic", META["title"])

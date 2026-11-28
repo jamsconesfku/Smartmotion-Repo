@@ -403,5 +403,12 @@
     "ids": [
       "LG-003"
     ]
+  },
+  {
+    "date": "2026-11-28",
+    "summary": "LEGO Titanic (LG-003) v3: cheaper parts after Sam's Studio prices for v2 ($735.92). No 8 x 16, 6 x 16 or 4 x 10 plates (the red 4 x 10 alone was $26); plates up to 6 x 12, big ones only in black, white or grey; walls of 2 x 4 and short bricks instead of black 1 x 8s; grey keel floor; windows in pairs instead of 1 x 1 bricks. 3,445 pieces (was 3,536), about 5% straight joints, all checks pass. New total to be checked in Studio.",
+    "ids": [
+      "LG-003"
+    ]
   }
 ]

@@ -53,7 +53,7 @@ def _place(owner, parts, colour, x0, y0, z, w, l, h, pid, turned):
     parts.append({"pid": pid, "colour": colour, "x": x0, "y": y0, "z": z, "w": w, "l": l, "h": h, "turned": turned})
 
 
-def _big_plates(cells, z, todo_xy, owner, parts):
+def _big_plates(cells, z, todo_xy, owner, parts, allow=None):
     """Floors and decks: lay the largest plates first. Even layers run along x, odd layers across,
     and odd layers are laid from the other side, so two plate layers cross each other's joints."""
     flip = z % 2 == 1
@@ -67,12 +67,18 @@ def _big_plates(cells, z, todo_xy, owner, parts):
                 continue
             x0, y0 = x, (y - l + 1 if flip else y)
             colour = cells[(x, y, z)][0]
+            if allow and not allow("plate", (min(w, l), max(w, l)), _base(colour)):
+                continue
             foot = [(x0 + dx, y0 + dy) for dx in range(w) for dy in range(l)]
             if any(cells.get((a, b, z)) != (colour, "p") or (a, b, z) in owner for a, b in foot):
                 continue
             if has_below and not any((a, b, z - 1) in owner for a, b in foot):
                 continue
             _place(owner, parts, colour, x0, y0, z, w, l, h, pid, turned)
+
+
+def _base(colour):
+    return colour[0] if isinstance(colour, tuple) else colour
 
 
 def _ends(w, l):
@@ -85,20 +91,19 @@ def _ends(w, l):
 
 
 def _aligned(foot, z, cells, owner, w, l):
-    """How many of a part's end edges would sit straight over a joint in the layer below
-    (a 'straight joint': the weak spot in a wall). 0 means every joint is staggered."""
+    """How many of a part's ends would sit straight over a joint in the layer below (a 'straight joint',
+    the weak spot in a wall). Each end counts once however wide the part is. 0 = all staggered."""
     fs = set(foot)
     n = 0
-    for a, b in foot:
-        o1 = owner.get((a, b, z - 1))
-        if o1 is None:
-            continue
-        for c in ((a + dx, b + dy) for dx, dy in _ends(w, l)):
+    for dx, dy in _ends(w, l):
+        for a, b in foot:
+            c = (a + dx, b + dy)
             if c in fs or (c[0], c[1], z) not in cells:
                 continue
-            o2 = owner.get((c[0], c[1], z - 1))
-            if o2 is not None and o2 != o1:
+            o1, o2 = owner.get((a, b, z - 1)), owner.get((c[0], c[1], z - 1))
+            if o1 is not None and o2 is not None and o1 != o2:
                 n += 1
+                break
     return n
 
 
@@ -123,14 +128,15 @@ def joints(parts, cells):
     return straight, total
 
 
-def _fill(cells, todo, owner, parts, stagger, max_brick, order=None, offsets=False, joint=24, brick_z=None):
+def _fill(cells, todo, owner, parts, stagger, max_brick, order=None, offsets=False, joint=24, brick_z=None,
+          allow=None):
     """Cover the cells in `todo` (layer by layer) with parts, adding to owner/parts."""
     by_z = {}
     for (x, y, z) in todo:
         by_z.setdefault(z, []).append((x, y))
     for z in sorted(by_z):
         if not offsets:
-            _big_plates(cells, z, by_z[z], owner, parts)
+            _big_plates(cells, z, by_z[z], owner, parts, allow)
         for x, y in sorted(by_z[z], key=order):
             if (x, y, z) in owner:
                 continue
@@ -141,6 +147,9 @@ def _fill(cells, todo, owner, parts, stagger, max_brick, order=None, offsets=Fal
             best, best_s = None, None
             for w, l, h, pid, turned in cands:
                 if max_brick and h == 3 and max(w, l) > max_brick:
+                    continue
+                if allow and (w, l) != (1, 1) and not allow(
+                        "tile" if kind == "t" else "brick" if h == 3 else "plate", (min(w, l), max(w, l)), _base(colour)):
                     continue
                 for ox in (range(w) if offsets else (0,)):
                     for oy in (range(l) if offsets else (0,)):
@@ -164,7 +173,7 @@ def _fill(cells, todo, owner, parts, stagger, max_brick, order=None, offsets=Fal
                         sup = {owner[(a, b, z - 1)] for a, b in foot if (a, b, z - 1) in owner}
                         sup |= {owner[(a, b, z + h)] for a, b in foot if (a, b, z + h) in owner}
                         al = _aligned(foot, z, cells, owner, w, l)
-                        score = (1 if sup else 0, w * l * h + stagger * min(len(sup), 3) - joint * al, max(w, l))
+                        score = (1 if sup else 0, h, w * l * h + stagger * min(len(sup), 3) - joint * al, max(w, l))
                         if best_s is None or score > best_s:
                             best, best_s = (x0, y0, w, l, h, pid, turned), score
             _place(owner, parts, colour, *best[:2], z, *best[2:])
@@ -180,15 +189,17 @@ def _owner(parts):
     return own
 
 
-def pack(cells, max_brick=None, stagger=8, repair=40, brick_z=None):
+def pack(cells, max_brick=None, stagger=8, repair=40, brick_z=None, allow=None):
     """cells: {(x, y, z): (colour, kind)}. Returns a list of parts
     {pid, colour, x, y, z, w, l, h, turned} (x, y, z = lowest corner cell; w along x, l along y).
     Parts left in small separate groups are lifted out with their neighbours and the patch is
     packed again in another order (up to `repair` times) until the whole shape is one piece.
-    brick_z: the layers where a brick may start (keeps every course of a wall in line); None = any."""
+    brick_z: the layers where a brick may start (keeps every course of a wall in line); None = any.
+    allow(kind, (short, long), colour) -> bool: which parts may be used ('brick', 'plate', 'tile'), e.g. to
+    leave out sizes and colours that are expensive on BrickLink. 1 x 1 parts are always allowed."""
     import random
     owner, parts = {}, []
-    _fill(cells, cells, owner, parts, stagger, max_brick, brick_z=brick_z)
+    _fill(cells, cells, owner, parts, stagger, max_brick, brick_z=brick_z, allow=allow)
     rnd = random.Random(1)
     for attempt in range(repair):
         groups = pieces(parts, owner)
@@ -210,7 +221,8 @@ def pack(cells, max_brick=None, stagger=8, repair=40, brick_z=None):
         parts = keep
         owner = _owner(parts)
         key = {c[:2]: rnd.random() for c in todo}
-        _fill(cells, todo, owner, parts, stagger, max_brick, order=lambda c: key[c], offsets=True, brick_z=brick_z)
+        _fill(cells, todo, owner, parts, stagger, max_brick, order=lambda c: key[c], offsets=True, brick_z=brick_z,
+              allow=allow)
     global last_owner
     last_owner = owner
     return parts
