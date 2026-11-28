@@ -31,13 +31,13 @@ Claude designs LEGO sets in code; Sam opens them in **BrickLink Studio** to chec
 - Technic bricks (1xN with holes) have their holes 10 LDU below the top, between the studs.
 - **120° symmetry on a square grid:** 15 studs along one grid is 12.99 studs across the other after turning 120° (15 × 0.866). Joins between modules turned 120° go at those points; a triangle of hinged sides (one pin or stud at each corner) is exact for any side length.
 - **Bent liftarms at 53.13°** (3-4-5 triangle) keep every hole on the grid: 3 across, 4 up per 5 holes.
-- Linear actuator 40918 (closed): bottom hole across the body 20 LDU below its axis, top pin hole 270 LDU along it through the flat end. Studio knows it as "Linear Actuator Large".
+- Use common parts with plain LDraw numbers. LDraw "shortcut" assemblies such as the linear actuator `40918-f1` did **not** open in Studio (Sam, 28 Nov 2026: the six legs were missing) and the half bush `32123b` showed as "?". v2 legs are beams and pins only.
 - Round parts can sit at any angle on one stud; square parts at 60° to each other need about 28 LDU between centres.
 
 ## Sets
 | ID | Set | Notes |
 |---|---|---|
-| LG-001 | SmartMotion 6-DOF motion simulator (`lego/sim-6dof`) | About 1:9, 565 pieces, from Sam's CAD (DOC-10). Six linear-actuator legs with swivel blocks; platform pose solved from the leg lengths. |
+| LG-001 | SmartMotion 6-DOF motion simulator (`lego/sim-6dof`) | About 1:9, 583 pieces, from Sam's CAD (DOC-10). Six beam-built actuator legs on swivel blocks; platform pose solved from the leg lengths. v2 after Sam opened v1 in Studio. |
 
 ## The simulator set (LG-001): measurements from the CAD (DOC-10)
 | Item | Real (mm) | Model |
@@ -46,11 +46,11 @@ Claude designs LEGO sets in code; Sam opens them in **BrickLink Studio** to chec
 | Base: short sides / spokes ("T ducts") | short side 604 long at 1,096 out; spoke from 340 to 1,046 | T-shaped corner modules, 15 studs out |
 | Centre box | hexagon, long faces 573 at 289 out, 410 high | panels and brick walls carried by the hub tongues |
 | Actuator pivots | base (±637, 783, 255) and turned 120°; platform (±50, 702, 1,143) | base pivots on long-side holes 2 and 20; platform pivots under the tower mounts |
-| Leg, pivot to pivot | 1,068 | 40918 closed plus swivel blocks: 273 LDU (983 mm at 1:9) |
+| Leg, pivot to pivot | 1,068 | 15L beam: 280 LDU (1,008 mm at 1:9), tube and motor beams alongside |
 | Platform floor | 802–860 high | floor triangle of 19 studs, deck plates and tiles |
 | Towers (act mounts) | tops 1,245, mounts 1,150–1,205 | navy walls with rounded corner posts, Technic plate mounts |
 | Front hoop | rises 328 from the front tower tops, top bar 613 wide | 53° bent liftarms and a 5L top bar |
 
 Not in the CAD and added from the rig specification: seat, stick (on the front column from the CAD), throttle, pedals.
 
-Ideas for v2: servo motors and belt covers on the actuators (the real ones have the motor beside the tube), the seventh motor (belt tensioner) on the back tower, gussets under the base mounts, a display stand with a nameplate.
+Ideas for later: belt covers on the actuators, the seventh motor (belt tensioner) on the back tower, gussets under the base mounts, a display stand with a nameplate.

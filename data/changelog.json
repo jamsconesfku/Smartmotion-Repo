@@ -353,5 +353,12 @@
       "LG-001",
       "DOC-10"
     ]
+  },
+  {
+    "date": "2026-11-28",
+    "summary": "LEGO simulator set v2 (LG-001): Sam opened v1 in BrickLink Studio and the actuator legs were missing, because Studio didn't recognise LEGO's motor-driven linear actuator. The legs are now built from ordinary Technic beams and pins (a long ram, a thicker tube and a black motor block, on swivel joints at both ends), so every part is a common one. 583 pieces, still one connected model with no overlaps.",
+    "ids": [
+      "LG-001"
+    ]
   }
 ]

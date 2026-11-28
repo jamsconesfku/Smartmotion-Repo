@@ -14,8 +14,8 @@ from lego.kit import Model, rz, rx, ry, axes, look, I3, STUD, PLATE, BRICK, BEAM
 META = {
     "title": "SmartMotion 6-DOF motion simulator",
     "category": "SmartMotion rigs",
-    "summary": "A Technic model of our own motion rig: the three-armed steel base, the centre box, six working "
-               "linear actuators and the aluminium platform with its three cowled towers, front hoop, seat and controls.",
+    "summary": "A Technic model of our own motion rig: the three-armed steel base, the centre box, six actuator legs "
+               "on swivel joints and the aluminium platform with its three cowled towers, front hoop, seat and controls.",
     "purpose": "A display model of the real simulator for the stand at events and the office, and a first "
                "test of designing LEGO sets for BrickLink Studio.",
     "scale": "About 1:9 (1 stud = 72 mm on the real rig)",
@@ -23,13 +23,15 @@ META = {
     "steps": [
         "Read Sam's CAD model (SIM DEMO 2026): 6 actuators, base pivots 1,010 mm from the centre, platform pivots "
         "704 mm out, legs 1,068 mm pivot to pivot, base ducts 120 mm square, platform floor 842 mm up.",
-        "Picked 1:9 so the LEGO large linear actuator (40918) is the right length for a leg, then rounded every "
-        "other size to whole studs.",
+        "Picked 1:9 so a 15-hole Technic beam is the right length for a leg (280 LDU pivot to pivot, 1,008 mm on "
+        "the real rig), then rounded every other size to whole studs.",
         "The rig is three-way symmetric (everything repeats every 120°) but LEGO is a square grid. The base is "
         "built as three identical corner modules turned 120° apart, joined by long side members and a centre hub. "
         "The joins are placed where the two grids meet to within 0.15 mm.",
-        "Each leg is a real linear actuator with a swivel block at both ends (a vertical axle plus a pin), like the "
-        "real rod-end bearings, so the platform can sit at any angle.",
+        "Each leg is built from ordinary Technic parts: a 15L beam as the ram, two beams beside it as the actuator "
+        "tube and a black 3L beam as the servo motor. A swivel block at each end (a vertical axle plus a pin) works "
+        "like the real rod-end bearings, so the legs can sit at any angle. v1 used LEGO's motor-driven linear "
+        "actuator, which Studio did not recognise; v2 uses only common parts.",
         "Worked out where the platform sits from the six leg lengths (the same maths the real rig's controller uses), "
         "so every leg meets its pivot exactly.",
         "Platform: a triangle of three identical floor sides joined by one stud at each corner (a triangle of hinged "
@@ -44,8 +46,8 @@ META = {
         "within 0.01 stud of a grid point after turning 120° (because 15 × 0.866 = 12.99). Joins go at those points.",
         "A Technic pin joint can sit at any angle; two pins in a row lock the angle. Use one pin where parts meet "
         "at an odd angle.",
-        "Linear actuator 40918 is 108 mm (13.5 studs) between its holes when closed. Its two end holes point different ways "
-        "(bottom across the body, top through the flat end), which decides how the swivel blocks go on.",
+"Stick to common parts with a plain LDraw number. Special assemblies (like the linear actuator, which LDraw stores "
+        "as a shortcut file) may not open in Studio. A fixed-length leg is fine for a display model.",
         "In Studio, each sub-model becomes its own little booklet section in the instructions. Building three "
         "identical corners or six identical legs once and placing them three or six times keeps the book short.",
     ],
@@ -54,8 +56,7 @@ META = {
         "Not yet opened in Studio here: the file was checked against the official LDraw parts library and for "
         "overlapping parts, but Studio's own stability check should be run before making instructions.",
         "The seat, stick, throttle and pedals are not in the CAD model; they are added from the rig specification.",
-        "The legs use the actuator fully closed, so the model is fixed at the rig's resting height (actuators can be "
-        "turned by hand to tilt it).",
+        "The legs are a fixed length, so the model stands at the rig's resting height and does not tilt.",
     ],
 }
 
@@ -232,7 +233,7 @@ def build(p):
     # Pair the pivots: base pivots on long side k (holes 2, 20) go to towers.
     # Long side k runs from corner k to corner k+1; its hole-2 end is near corner k.
     # On the real rig each pair on one long side goes to the tower above the middle of that side.
-    L_eff = math.hypot(270, 40)       # yaw-axle to yaw-axle distance, actuator closed
+    L_eff = LEG                       # swivel axle to swivel axle (the leg is pinned 20 LDU beside both)
 
     pairs = []
     for k in range(3):
@@ -559,7 +560,7 @@ def deck_and_fittings(plat, cp, cc, ct):
         zc += BRICK
         d.add("3941", 71, (9.5 * S, -1.5 * S, zc), I3)
     d.pin("4519", 0, (9.5 * S, -1.5 * S, zc + 14), axis="z")
-    d.add("32123b", 0, (9.5 * S, -1.5 * S, zc + 40), rx(90))
+    d.add("3713", 0, (9.5 * S, -1.5 * S, zc + 40), rx(90))
     for i in (8, 11):
         d.add("3040b", 0, (i * S, -80, z + BRICK), rz(180))
     d.add("3004", 72, (5 * S, 4.5 * S, z + BRICK), rz(90))
@@ -570,50 +571,44 @@ def deck_and_fittings(plat, cp, cc, ct):
     plat.step("Floor, seat and controls")
 
 
+LEG = 14 * S        # pivot to pivot: the end holes of a 15L beam
+
+
 def leg_models():
-    """Actuator with the top cross block fixed on it (one model, used six times)."""
-    leg = Model("leg-actuator", "Linear actuator leg")
-    leg.add("40918-f1", 72, (0, 0, 0), I3)                 # actuator, kit frame: axis +y
-    # top: 2L axle through the piston's axle hole (y=250) up into block B at z=+20
-    leg.pin("32062", 4, (0, 250, 10), axis="z")
-    # block B: axle hole along LA z, pin hole along LA x, pin hole at y=270
-    leg.add("6536", 72, (0, 250, 20), axes("x", (0, 0, 1), "y", (-1, 0, 0)))
-    leg.step("Actuator with its top swivel block")
+    """One actuator leg made from ordinary Technic parts (used six times).
+    Leg frame: y along the leg from the bottom pivot hole, x along the pivot pins, z = x cross y.
+    A 15L beam is the ram from pivot to pivot; a 9L beam beside it is the actuator tube, a black 3L
+    beam the servo motor on the side, like the real ball-screw actuators."""
+    leg = Model("leg-actuator", "Actuator leg")
+    leg.beam(15, 71, (0, 0, 0), (0, 1, 0), "x")              # ram, pivot hole to pivot hole
+    leg.beam(9, 72, (-S, 0, 0), (0, 1, 0), "x")              # tube
+    leg.beam(3, 0, (-2 * S, S, 0), (0, 1, 0), "x")           # motor
+    for y in (1, 3):
+        leg.pin("6558", 1, (-S, y * S, 0), axis="x")         # 3L pins through motor, tube and ram
+    leg.beam(7, 72, (S, 2 * S, 0), (0, 1, 0), "x")           # tube, other side
+    for y in (5, 7):
+        leg.pin("6558", 1, (0, y * S, 0), axis="x")          # 3L pins through tube, ram, tube
+    leg.step("Actuator leg")
     return leg
 
 
 def place_leg(main, leg, gb, gt):
-    """Place one leg between base yaw point gb and platform yaw point gt (block centres)."""
+    """Place one leg between base yaw point gb and platform yaw point gt (swivel block centres)."""
     D = gt - gb
-    h = np.cross([0, 0, 1.0], D); h /= np.linalg.norm(h)        # hinge axis (horizontal)
-    zb = np.cross([0, 0, 1.0], h)                                # block offset direction
-    # the swivel blocks' second lobe sits at -20 zb from the axle: keep it on the outside, away from the towers
+    h = np.cross([0, 0, 1.0], D); h /= np.linalg.norm(h)        # pivot pin axis (horizontal)
+    zb = np.cross([0, 0, 1.0], h)                                # direction of the swivel block's second lobe
     mid = (gb + gt) / 2
-    if (zb[:2] @ mid[:2]) > 0:
+    if (zb[:2] @ mid[:2]) > 0:                                   # keep the lobes on the outside
         h, zb = -h, -zb
-    # Solve LA axis u (unit, perpendicular to h) with  D = 270 u + 40 (h x u)
-    Dn = D / np.linalg.norm(D)
-    alpha = math.atan2(40, 270)
-    # rotate Dn about h by -alpha
-    def rot_about(v, k, a):
-        k = k / np.linalg.norm(k)
-        return v * math.cos(a) + np.cross(k, v) * math.sin(a) + k * (k @ v) * (1 - math.cos(a))
-    u = rot_about(Dn, h, -alpha)
-    if np.linalg.norm(270 * u + 40 * np.cross(h, u) - D) > 1e-3:
-        u = rot_about(Dn, h, alpha)
+    u = D / np.linalg.norm(D)
     lz = np.cross(h, u)
-    # LA frame: kit x -> h, kit y -> u, kit z -> lz.  A pin hole = O + 20h - 20 lz ; G_b = A pin + 20 zb
-    Rla = np.column_stack([h, u, lz])
-    O = gb - 20 * zb - 30 * h + 20 * lz
-    main.place(leg, O, Rla)
-    # bottom block A on the yaw axle: axle hole vertical, pin hole axis h, pin hole offset -20 zb... (block centre = gb)
+    O = gb - 20 * zb - 20 * h                                    # bottom pivot hole of the leg
+    main.place(leg, O, np.column_stack([h, u, lz]))
+    # bottom swivel: cross block on a vertical axle in the base mount, 2L pin into the leg
     main.add("6536", 72, gb, axes("x", (0, 0, 1), "y", h))
-    main.pin("6558", 1, O + 20 * h - 20 * lz, axis=h)            # 3L pin: actuator bottom eye -> half bush -> block A
-    main.add("32123b", 71, O + 15 * h - 20 * lz, axes("y", h, "z", lz))
-    main.pin("3705", 0, gb - np.array([0, 0, 30]), axis="z")      # 4L yaw axle down into the mount
-    # top block C: pin hole at C pin = O + 20h + 270u + 20lz, yaw axle centre gt
-    cpin = O + 30 * h + 270 * u + 20 * lz
-    main.pin("6558", 1, cpin - 10 * h, axis=h)                    # 3L pin: block B -> half bush -> block C
-    main.add("32123b", 71, cpin - 15 * h, axes("y", h, "z", lz))
+    main.pin("2780", 0, O + 10 * h, axis=h)
+    main.pin("3705", 0, gb - np.array([0, 0, 30]), axis="z")      # 4L axle down into the base mount
+    # top swivel: 2L pin from the leg into the cross block, 2L axle up into the tower mount plate
+    main.pin("2780", 0, O + LEG * u + 10 * h, axis=h)
     main.add("6536", 72, gt, axes("x", (0, 0, 1), "y", h))
     main.pin("32062", 4, gt + np.array([0, 0, 10]), axis="z")     # 2L yaw axle up into the tower mount plate
