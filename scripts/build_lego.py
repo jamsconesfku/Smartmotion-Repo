@@ -14,7 +14,8 @@ lego/<slug>/<version>/:
   preview.png, view-*.png, stage-*.png   pictures
   view.bin.gz          light 3D mesh for the dashboard (gzip)
   <slug>-<v>.zip       all of the above with a README
-and adds or updates the set in data/lego.json.
+and adds or updates the set in data/lego.json. Only the newest version is kept: older
+version folders are deleted and remembered as one line each in the set's "history".
 Needs the LDraw library (downloaded to ~/ldraw on first use), numpy, scipy and
 Playwright (pre-installed) for the pictures.
 """
@@ -150,11 +151,12 @@ def main():
         entry = {"id": f"LG-{(max(nums) + 1) if nums else 1:03d}", "slug": a.slug, "status": "ready_for_studio",
                  "notes": "", "build_log": [], "versions": []}
         db.append(entry)
+    # Only the newest version of a set is kept (Sam, 28 Nov 2026): older ones live on as a line in "history".
+    nums = [int(v["v"][1:]) for v in entry["versions"] + entry.get("history", []) if v["v"][1:].isdigit()]
     if a.same and entry["versions"]:
         ver = entry["versions"][-1]["v"]
-        entry["versions"] = entry["versions"][:-1]
     else:
-        ver = f"v{len(entry['versions']) + 1}"
+        ver = f"v{max(nums, default=0) + 1}"
     outdir = os.path.join(ROOT, "lego", a.slug, ver)
     if os.path.isdir(outdir):
         shutil.rmtree(outdir)
@@ -240,8 +242,18 @@ CHECK BEFORE BUILDING
         "info": info,
         "top_parts": [{"name": r["name"], "ldraw": r["ldraw"], "colour": r["colour_name"], "qty": r["qty"]} for r in rows[:12]],
     }
-    entry["versions"].append(vrec)
+    hist = [h for h in entry.get("history", []) if h["v"] != ver]
+    for old_v in entry["versions"]:
+        if old_v["v"] != ver and not any(h["v"] == old_v["v"] for h in hist):
+            hist.append({"v": old_v["v"], "date": old_v["date"], "changes": old_v.get("changes", "")})
+    hist.append({"v": ver, "date": today, "changes": vrec["changes"]})
+    entry["history"] = sorted(hist, key=lambda h: int(h["v"][1:]))
+    entry["versions"] = [vrec]
     entry["current"] = ver
+    for d_ in os.listdir(os.path.join(ROOT, "lego", a.slug)):
+        full = os.path.join(ROOT, "lego", a.slug, d_)
+        if os.path.isdir(full) and d_ != ver and d_[:1] == "v" and d_[1:].isdigit():
+            shutil.rmtree(full)
     for k in ("title", "category", "summary", "purpose", "scale", "source", "steps", "learning", "assumptions"):
         if k in mod.META:
             entry[k] = mod.META[k]

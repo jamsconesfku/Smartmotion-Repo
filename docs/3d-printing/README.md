@@ -6,7 +6,7 @@ Sam designs and prints parts for the simulator and personal projects on an **Any
 1. Sam asks for a design in a Claude Code chat (what it's for, measurements, material), or uploads his own STL/STEP files.
 2. Claude writes the design as parametric CadQuery code in `designs/<slug>/model.py` and builds it with `scripts/build_design.py <slug>`.
 3. The build makes STL (print) + STEP (edit) files, a preview picture, a 3D view, a size check against both printers, a filament estimate and a download ZIP. It also adds or updates the entry in `data/designs.json`.
-4. Sam prints it and reports back. The status and print log are updated, and changes become a new version (v2, v3…). Old versions are kept.
+4. Sam prints it and reports back. The status and print log are updated, and changes become a new version (v2, v3…). Only the newest version's files are kept; earlier versions are listed in the model's `history`.
 
 ## Files
 - `designs/<slug>/model.py`: current source. `META` holds the title, category, print settings, design steps, lessons and assumptions. `PARAMS` holds the measurements that can be changed. `build(p)` returns the parts.

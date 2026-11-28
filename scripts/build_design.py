@@ -86,7 +86,9 @@ def main():
     reg_path = ROOT / "data" / "designs.json"
     reg = json.loads(reg_path.read_text()) if reg_path.exists() else []
     entry = next((e for e in reg if e["slug"] == a.slug), None)
-    version = a.version or (f"v{len(entry['versions']) + 1}" if entry else "v1")
+    # Only the newest version of a model is kept (Sam, 28 Nov 2026): older ones become a line in "history".
+    nums = [int(v["v"][1:]) for v in (entry["versions"] + entry.get("history", []) if entry else []) if v["v"][1:].isdigit()]
+    version = a.version or f"v{max(nums, default=0) + 1}"
     outdir = ROOT / "designs" / a.slug / version
     if outdir.exists():
         shutil.rmtree(outdir)
@@ -159,8 +161,17 @@ def main():
                  "notes": "", "print_log": [], "versions": []}
         reg.append(entry)
     entry.update(shared)
-    entry["versions"] = [v for v in entry["versions"] if v["v"] != version] + [vrec]
+    hist = [h for h in entry.get("history", []) if h["v"] != version]
+    for old_v in entry["versions"]:
+        if old_v["v"] != version and not any(h["v"] == old_v["v"] for h in hist):
+            hist.append({"v": old_v["v"], "date": old_v["date"], "changes": old_v.get("changes", "")})
+    hist.append({"v": version, "date": today, "changes": vrec["changes"]})
+    entry["history"] = sorted(hist, key=lambda h: int(h["v"][1:]))
+    entry["versions"] = [vrec]
     entry["current"] = version
+    for old_dir in (ROOT / "designs" / a.slug).iterdir():
+        if old_dir.is_dir() and old_dir.name != version and old_dir.name[:1] == "v" and old_dir.name[1:].isdigit():
+            shutil.rmtree(old_dir)
     entry["updated"] = today
     reg_path.write_text(json.dumps(reg, ensure_ascii=False, indent=2) + "\n")
 

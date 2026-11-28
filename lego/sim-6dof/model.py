@@ -64,7 +64,7 @@ PARAMS = {
     "base_colour": {"value": "dark_bluish_grey", "unit": "", "label": "Base frame colour"},
     "platform_colour": {"value": "light_bluish_grey", "unit": "", "label": "Platform frame colour"},
     "cowl_colour": {"value": "dark_blue", "unit": "", "label": "Cowling colour"},
-    "trim_colour": {"value": "orange", "unit": "", "label": "Trim colour"},
+    "trim_colour": {"value": "orange", "unit": "", "label": "Trim colour (centre box)"},
 }
 
 # ---------------------------------------------------------------------------
@@ -351,7 +351,7 @@ def plates_along(m, color, x0, x1, z_top, y=0.0, tiles=False):
         x += n
 
 
-TOWER_STEPS = {2: 5, 3: 5, 4: 4, 5: 3, 6: 2}      # wall height in bricks by stud (counted from the corner)
+TOWER_STEPS = {2: 5, 3: 5, 4: 5, 5: 5, 6: 4}      # wall height in bricks by stud (counted from the corner)
 COURSE_TOP = [Z_MEM + 24, Z_MEM + 48, Z_MEM + 72, Z_MEM + 104, Z_MEM + 128]   # plate layer between course 3 and 4
 
 
@@ -361,8 +361,6 @@ def platform_member(cp, cc, ct, front=False):
     m = Model("platform-side-front" if front else "platform-side",
               "Platform front side" if front else "Platform side (one of two)")
     steps = dict(TOWER_STEPS)
-    if front:
-        steps.update({4: 5, 5: 5})        # the front hoop stands on studs 2..5
     # floor member: Technic bricks under studs 2..19, top layer studs 0..17 (plates where the towers stand,
     # tiles where the floor deck rests)
     bricks_along(m, cp, 2, 11, BRICK, technic=True)
@@ -383,7 +381,7 @@ def platform_member(cp, cc, ct, front=False):
                 m.add("6141", cc, (x * S, 0, z), I3)
             z += BRICK
             m.add("3062b", cc, (x * S, 0, z), I3)
-        m.add("98138", ct, (x * S, 0, z + PLATE), I3)
+        m.add("98138", cp, (x * S, 0, z + PLATE), I3)        # aluminium-grey cap, level with the tower tops
 
     round_post(0, Z_MEM)        # corner post (on the stud the next member pivots on)
     round_post(1, Z_MEM)
@@ -396,21 +394,19 @@ def platform_member(cp, cc, ct, front=False):
                 technic = hoop and course == 4
                 bricks_along(m, cc, min(row), max(row), COURSE_TOP[course], technic=technic)
             if course == 2:
-                # Technic plate 2x4 across the wall, sticking out 3 studs: one actuator hangs under its outer hole
+                # actuator mount: Technic plate 2x4 across the wall, sticking out 3 studs, a smooth 2x3 tile on top
+                # and a 2x2 plate with a pin underneath; the actuator's swivel block turns on that pin
                 m.add("3709b", cp, ((mount_x + 0.5) * S, -1.5 * S, COURSE_TOP[2] + PLATE), rz(90))
-                m.add("3069b", ct, ((mount_x + 0.5) * S, -1 * S, COURSE_TOP[2] + 2 * PLATE), I3)
-                for dx in (0, 1):
-                    for dy in (-2, -3):
-                        m.add("98138", ct, ((mount_x + dx) * S, dy * S, COURSE_TOP[2] + 2 * PLATE), I3)
+                m.add("26603", cp, ((mount_x + 0.5) * S, -2 * S, COURSE_TOP[2] + 2 * PLATE), rz(90))
+                m.add("2476a", cp, ((mount_x + 0.5) * S, -2.5 * S, COURSE_TOP[2]), I3)
                 rest = [x for x in xs if steps[dist[x]] > 3 and x not in (mount_x, mount_x + 1)]
                 if rest:
                     plates_along(m, cc, min(rest), max(rest), COURSE_TOP[2] + PLATE)
+        full = [x for x in xs if steps[dist[x]] == 5]
+        plates_along(m, cp, min(full), max(full), COURSE_TOP[4] + PLATE, tiles=True)   # smooth aluminium-grey top
         for x in xs:
-            h = steps[dist[x]]
-            if hoop and h == 5:
-                continue
-            top = COURSE_TOP[h - 1] + (PLATE if h == 3 and x not in (mount_x, mount_x + 1) else 0)
-            m.add("3070b", ct if h == 5 else cc, (x * S, 0, top + PLATE), I3)
+            if steps[dist[x]] == 4:                    # slope down towards the middle of the side
+                m.add("54200", cc, (x * S, 0, COURSE_TOP[3]), rz(90) if x < 10 else rz(-90))
 
     wall([2, 3, 4, 5, 6], 2, hoop=front)
     wall([13, 14, 15, 16, 17], 16, hoop=front)
@@ -441,7 +437,7 @@ def hoop_side(m, cp, ct):
             m.pin("2780", 0, bend + dirv * i * S + np.array([0, -S / 2, 0]), axis="y")
     # top bar between the two extension tops (bent-arm hole 5)
     top_l = np.array([1.5 * S + 3 * S + 0.6 * 5 * S, yo, zh + 0.8 * 5 * S])
-    m.beam(5, ct, top_l, (1, 0, 0), "y")
+    m.beam(5, cp, top_l, (1, 0, 0), "y")
     for x in (top_l[0], top_l[0] + 4 * S):
         m.pin("2780", 0, (x, yo - S / 2, top_l[2]), axis="y")
     m.step("Front hoop")
@@ -461,9 +457,9 @@ def platform(cp, cc, ct):
     for k in range(3):
         # corner k has member k (starting there) and member k-1 (ending there)
         o, Rk = edge_frame(k)
-        p_start = o + Rk @ np.array([2.5 * S, -2.5 * S, Z_MOUNT - 10])
+        p_start = o + Rk @ np.array([2.5 * S, -2.5 * S, Z_MOUNT - 18])
         o2, R2 = edge_frame((k - 1) % 3)
-        p_end = o2 + R2 @ np.array([16.5 * S, -2.5 * S, Z_MOUNT - 10])
+        p_end = o2 + R2 @ np.array([16.5 * S, -2.5 * S, Z_MOUNT - 18])
         pivots.append((p_start, p_end))
     # base long side k is at angle 330 + 120k; tower at corner j is at angle 90 + 120 j -> j = (k + 2) % 3
     pivots = [pivots[(k + 2) % 3] for k in range(3)]
@@ -547,12 +543,12 @@ def deck_and_fittings(plat, cp, cc, ct):
     head = {(i, j) for i in range(8, 12) for j in range(8, 10)}
     fill(d, head, 0, z + 8 * BRICK, BRICKS, along="x")
     fill(d, back - head, 0, z + 7 * BRICK + PLATE, TILES)
-    fill(d, head, ct, z + 8 * BRICK + PLATE, TILES)
+    fill(d, head, 0, z + 8 * BRICK + PLATE, TILES)
     d.step("Seat")
     # storage box behind the seat (the CAD's "back storage")
     for c in range(5):
         fill(d, box, cc, z + BRICK * (c + 1), BRICKS, along="x" if c % 2 else "y")
-    fill(d, box, ct, z + 5 * BRICK + PLATE, TILES)
+    fill(d, box, cp, z + 5 * BRICK + PLATE, TILES)
     d.step("Storage box")
     # control column with the stick, pedals, throttle
     zc = z
@@ -609,6 +605,7 @@ def place_leg(main, leg, gb, gt):
     main.pin("2780", 0, O + 10 * h, axis=h)
     main.pin("3705", 0, gb - np.array([0, 0, 30]), axis="z")      # 4L axle down into the base mount
     # top swivel: 2L pin from the leg into the cross block, 2L axle up into the tower mount plate
-    main.pin("2780", 0, O + LEG * u + 10 * h, axis=h)
-    main.add("6536", 72, gt, axes("x", (0, 0, 1), "y", h))
-    main.pin("32062", 4, gt + np.array([0, 0, 10]), axis="z")     # 2L yaw axle up into the tower mount plate
+    # top swivel: cross block turning on the pin under the tower mount (pin hole up), axle-pin into the leg
+    cb_ = gt - 20 * zb                                           # the block's axle hole
+    main.add("6536", 72, cb_, axes("x", h, "y", (0, 0, 1)))
+    main.pin("43093", 1, cb_ - 10 * h, axis=-h)                 # axle end in the block, pin end in the leg

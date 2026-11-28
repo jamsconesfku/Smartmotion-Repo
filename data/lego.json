@@ -9,54 +9,59 @@
     "date": "2026-11-28",
     "version": "v1",
     "note": "Sam opened v1 in Studio: the base looks fantastic and the seat is good, but the six linear actuators were missing (Studio did not recognise the part) and a few parts showed as '?'. Fixed in v2: legs made from ordinary Technic beams and pins, no special or motorised parts."
+   },
+   {
+    "date": "2026-11-28",
+    "version": "v2",
+    "note": "Sam opened v2 in Studio: the legs are there now. Asked for a smoother, simpler top (some orange pieces didn't look good) and to keep only the newest version of every model. Done in v3."
    }
   ],
   "versions": [
    {
-    "v": "v1",
+    "v": "v3",
     "date": "2026-11-28",
-    "changes": "First version",
-    "mpd": "lego/sim-6dof/v1/sim-6dof-v1.mpd",
-    "zip": "lego/sim-6dof/v1/sim-6dof-v1.zip",
-    "parts_csv": "lego/sim-6dof/v1/parts.csv",
-    "xml": "lego/sim-6dof/v1/bricklink.xml",
-    "preview": "lego/sim-6dof/v1/preview.png",
+    "changes": "Smoother, simpler top: the actuator mounts are flat grey tiles (the swivel blocks now turn on a pin under each mount, so nothing pokes through), level light-grey tower tops with a small slope at the inner end, grey caps on the corner posts, no orange on the platform. Only the newest version is kept from now on.",
+    "mpd": "lego/sim-6dof/v3/sim-6dof-v3.mpd",
+    "zip": "lego/sim-6dof/v3/sim-6dof-v3.zip",
+    "parts_csv": "lego/sim-6dof/v3/parts.csv",
+    "xml": "lego/sim-6dof/v3/bricklink.xml",
+    "preview": "lego/sim-6dof/v3/preview.png",
     "views": [
-     "lego/sim-6dof/v1/view-front.png",
-     "lego/sim-6dof/v1/view-side.png",
-     "lego/sim-6dof/v1/view-back.png",
-     "lego/sim-6dof/v1/view-top.png"
+     "lego/sim-6dof/v3/view-front.png",
+     "lego/sim-6dof/v3/view-side.png",
+     "lego/sim-6dof/v3/view-back.png",
+     "lego/sim-6dof/v3/view-top.png"
     ],
-    "view": "lego/sim-6dof/v1/view.bin.gz",
+    "view": "lego/sim-6dof/v3/view.bin.gz",
     "stages": [
      {
       "title": "The three base corners",
-      "img": "lego/sim-6dof/v1/stage-1.png",
+      "img": "lego/sim-6dof/v3/stage-1.png",
       "parts": 139
      },
      {
       "title": "Long sides join the corners",
-      "img": "lego/sim-6dof/v1/stage-2.png",
+      "img": "lego/sim-6dof/v3/stage-2.png",
       "parts": 221
      },
      {
       "title": "Platform",
-      "img": "lego/sim-6dof/v1/stage-3.png",
-      "parts": 499
+      "img": "lego/sim-6dof/v3/stage-3.png",
+      "parts": 483
      },
      {
       "title": "Six actuators",
-      "img": "lego/sim-6dof/v1/stage-4.png",
-      "parts": 565
+      "img": "lego/sim-6dof/v3/stage-4.png",
+      "parts": 561
      }
     ],
-    "source": "lego/sim-6dof/v1/model.py",
-    "pieces": 565,
-    "lines": 73,
+    "source": "lego/sim-6dof/v3/model.py",
+    "pieces": 561,
+    "lines": 70,
     "colours": [
      {
       "name": "Black",
-      "qty": 171,
+      "qty": 184,
       "hex": "#1B2A34"
      },
      {
@@ -66,228 +71,38 @@
      },
      {
       "name": "Dark Blue",
-      "qty": 103,
+      "qty": 107,
       "hex": "#19325A"
      },
      {
       "name": "Light Bluish Grey",
-      "qty": 65,
+      "qty": 85,
       "hex": "#969696"
      },
      {
-      "name": "Orange",
-      "qty": 50,
-      "hex": "#D67923"
-     },
-     {
       "name": "Blue",
-      "qty": 30,
+      "qty": 48,
       "hex": "#1E5AA8"
      },
      {
-      "name": "Red",
-      "qty": 12,
-      "hex": "#B40000"
-     }
-    ],
-    "size": {
-     "studs": [
-      32.7,
-      31.0,
-      23.2
-     ],
-     "cm": [
-      26.1,
-      24.8,
-      18.6
-     ]
-    },
-    "triangles": 236150,
-    "checks": {
-     "overlaps": 0,
-     "loose": 0,
-     "pieces": 1,
-     "missing": [],
-     "moved": []
-    },
-    "info": {
-     "closure_ldu": -0.385,
-     "pose": [
-      -0.0,
-      0.0,
-      224.38,
-      -0.0,
-      -0.0,
-      0.058
-     ],
-     "leg_error_ldu": 0.0
-    },
-    "top_parts": [
-     {
-      "name": "Technic Pin with Friction and Slots",
-      "ldraw": "2780",
-      "colour": "Black",
-      "qty": 130
-     },
-     {
-      "name": "Brick  1 x  1 Round with Hollow Stud",
-      "ldraw": "3062b",
-      "colour": "Dark Blue",
-      "qty": 30
-     },
-     {
-      "name": "Technic Pin Long with Friction and Slot",
-      "ldraw": "6558",
-      "colour": "Blue",
-      "qty": 30
-     },
-     {
-      "name": "Tile  1 x  1 Round with Groove",
-      "ldraw": "98138",
-      "colour": "Orange",
-      "qty": 30
-     },
-     {
-      "name": "Technic Beam  3",
-      "ldraw": "32523",
-      "colour": "Dark Bluish Grey",
-      "qty": 21
-     },
-     {
-      "name": "Brick  1 x  4",
-      "ldraw": "3010",
-      "colour": "Dark Blue",
-      "qty": 20
-     },
-     {
-      "name": "Technic Cross Block 1 x 2 (Axle/Pin)",
-      "ldraw": "6536",
-      "colour": "Dark Bluish Grey",
-      "qty": 18
-     },
-     {
-      "name": "Technic Beam  7",
-      "ldraw": "32524",
-      "colour": "Dark Bluish Grey",
-      "qty": 15
-     },
-     {
-      "name": "Tile  1 x  1 with Groove",
-      "ldraw": "3070b",
-      "colour": "Dark Blue",
-      "qty": 14
-     },
-     {
-      "name": "Brick  2 x  6",
-      "ldraw": "2456",
-      "colour": "Black",
-      "qty": 13
-     },
-     {
-      "name": "Brick  1 x  1",
-      "ldraw": "3005",
-      "colour": "Dark Blue",
-      "qty": 12
-     },
-     {
-      "name": "Technic Axle  2 Notched",
-      "ldraw": "32062",
-      "colour": "Red",
-      "qty": 12
-     }
-    ]
-   },
-   {
-    "v": "v2",
-    "date": "2026-11-28",
-    "changes": "Legs rebuilt from ordinary Technic beams and pins (Studio did not recognise LEGO's linear actuator in v1, and the half bushes showed as '?'): a 15L ram, two tube beams and a black motor beam on swivel blocks at both ends.",
-    "mpd": "lego/sim-6dof/v2/sim-6dof-v2.mpd",
-    "zip": "lego/sim-6dof/v2/sim-6dof-v2.zip",
-    "parts_csv": "lego/sim-6dof/v2/parts.csv",
-    "xml": "lego/sim-6dof/v2/bricklink.xml",
-    "preview": "lego/sim-6dof/v2/preview.png",
-    "views": [
-     "lego/sim-6dof/v2/view-front.png",
-     "lego/sim-6dof/v2/view-side.png",
-     "lego/sim-6dof/v2/view-back.png",
-     "lego/sim-6dof/v2/view-top.png"
-    ],
-    "view": "lego/sim-6dof/v2/view.bin.gz",
-    "stages": [
-     {
-      "title": "The three base corners",
-      "img": "lego/sim-6dof/v2/stage-1.png",
-      "parts": 139
-     },
-     {
-      "title": "Long sides join the corners",
-      "img": "lego/sim-6dof/v2/stage-2.png",
-      "parts": 221
-     },
-     {
-      "title": "Platform",
-      "img": "lego/sim-6dof/v2/stage-3.png",
-      "parts": 499
-     },
-     {
-      "title": "Six actuators",
-      "img": "lego/sim-6dof/v2/stage-4.png",
-      "parts": 583
-     }
-    ],
-    "source": "lego/sim-6dof/v2/model.py",
-    "pieces": 583,
-    "lines": 73,
-    "colours": [
-     {
-      "name": "Black",
-      "qty": 189,
-      "hex": "#1B2A34"
-     },
-     {
-      "name": "Dark Bluish Grey",
-      "qty": 134,
-      "hex": "#646464"
-     },
-     {
-      "name": "Dark Blue",
-      "qty": 103,
-      "hex": "#19325A"
-     },
-     {
-      "name": "Light Bluish Grey",
-      "qty": 59,
-      "hex": "#969696"
-     },
-     {
       "name": "Orange",
-      "qty": 50,
+      "qty": 3,
       "hex": "#D67923"
-     },
-     {
-      "name": "Blue",
-      "qty": 42,
-      "hex": "#1E5AA8"
-     },
-     {
-      "name": "Red",
-      "qty": 6,
-      "hex": "#B40000"
      }
     ],
     "size": {
      "studs": [
       33.0,
       32.0,
-      23.6
+      24.0
      ],
      "cm": [
       26.4,
       25.6,
-      18.9
+      19.2
      ]
     },
-    "triangles": 280750,
+    "triangles": 279296,
     "checks": {
      "overlaps": 0,
      "loose": 0,
@@ -300,9 +115,9 @@
      "pose": [
       -0.0,
       -0.0,
-      232.11,
-      0.0,
+      240.11,
       -0.0,
+      0.0,
       0.058
      ],
      "leg_error_ldu": 0.0
@@ -312,7 +127,7 @@
       "name": "Technic Pin with Friction and Slots",
       "ldraw": "2780",
       "colour": "Black",
-      "qty": 142
+      "qty": 136
      },
      {
       "name": "Technic Pin Long with Friction and Slot",
@@ -327,10 +142,16 @@
       "qty": 30
      },
      {
-      "name": "Tile  1 x  1 Round with Groove",
-      "ldraw": "98138",
-      "colour": "Orange",
-      "qty": 30
+      "name": "Brick  1 x  4",
+      "ldraw": "3010",
+      "colour": "Dark Blue",
+      "qty": 28
+     },
+     {
+      "name": "Brick  1 x  1",
+      "ldraw": "3005",
+      "colour": "Dark Blue",
+      "qty": 24
      },
      {
       "name": "Technic Beam  3",
@@ -345,22 +166,10 @@
       "qty": 21
      },
      {
-      "name": "Brick  1 x  4",
-      "ldraw": "3010",
-      "colour": "Dark Blue",
-      "qty": 20
-     },
-     {
       "name": "Technic Beam  9",
       "ldraw": "40490",
       "colour": "Dark Bluish Grey",
       "qty": 15
-     },
-     {
-      "name": "Tile  1 x  1 with Groove",
-      "ldraw": "3070b",
-      "colour": "Dark Blue",
-      "qty": 14
      },
      {
       "name": "Brick  2 x  6",
@@ -369,21 +178,27 @@
       "qty": 13
      },
      {
-      "name": "Brick  1 x  1",
-      "ldraw": "3005",
-      "colour": "Dark Blue",
-      "qty": 12
-     },
-     {
       "name": "Technic Cross Block 1 x 2 (Axle/Pin)",
       "ldraw": "6536",
       "colour": "Dark Bluish Grey",
       "qty": 12
+     },
+     {
+      "name": "Brick  1 x  4",
+      "ldraw": "3010",
+      "colour": "Dark Bluish Grey",
+      "qty": 9
+     },
+     {
+      "name": "Tile  1 x  1 with Groove",
+      "ldraw": "3070b",
+      "colour": "Dark Bluish Grey",
+      "qty": 9
      }
     ]
    }
   ],
-  "current": "v2",
+  "current": "v3",
   "title": "SmartMotion 6-DOF motion simulator",
   "category": "SmartMotion rigs",
   "summary": "A Technic model of our own motion rig: the three-armed steel base, the centre box, six actuator legs on swivel joints and the aluminium platform with its three cowled towers, front hoop, seat and controls.",
@@ -434,9 +249,26 @@
     "key": "trim_colour",
     "value": "orange",
     "unit": "",
-    "label": "Trim colour"
+    "label": "Trim colour (centre box)"
    }
   ],
-  "updated": "2026-11-28"
+  "updated": "2026-11-28",
+  "history": [
+   {
+    "v": "v1",
+    "date": "2026-11-28",
+    "changes": "First version"
+   },
+   {
+    "v": "v2",
+    "date": "2026-11-28",
+    "changes": "Legs rebuilt from ordinary Technic beams and pins (Studio did not recognise LEGO's linear actuator in v1, and the half bushes showed as '?'): a 15L ram, two tube beams and a black motor beam on swivel blocks at both ends."
+   },
+   {
+    "v": "v3",
+    "date": "2026-11-28",
+    "changes": "Smoother, simpler top: the actuator mounts are flat grey tiles (the swivel blocks now turn on a pin under each mount, so nothing pokes through), level light-grey tower tops with a small slope at the inner end, grey caps on the corner posts, no orange on the platform. Only the newest version is kept from now on."
+   }
+  ]
  }
 ]

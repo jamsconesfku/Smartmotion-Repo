@@ -941,8 +941,7 @@ function renderDesign(){
     <div class="card"><h2 class="sub" style="margin-top:0">Lessons from this model</h2>
       <ul class="lessons">${(d.learning || []).map(l => `<li>${terms(esc(l))}</li>`).join("")}</ul></div>
     <div class="card"><h2 class="sub" style="margin-top:0">Versions and print log</h2>
-      <ul class="lessons">${[...d.versions].reverse().map(x => `<li><small>${esc(x.v)} · ${esc(longDate(x.date))}${x.v === d.current ? " · current" : ""}</small>${esc(x.changes || "")}
-        ${x.v !== d.current ? ` <a href="${ROOT + esc(x.zip)}" download>Download ${esc(x.v)}</a>` : ""}</li>`).join("")}
+      <ul class="lessons">${[...(d.history || d.versions)].reverse().map(x => `<li><small>${esc(x.v)} · ${esc(longDate(x.date))}${x.v === d.current ? " · current" : ""}</small>${esc(x.changes || "")}</li>`).join("")}
       ${(d.print_log || []).slice().reverse().map(l => `<li><small>Printed · ${esc(longDate(l.date))}${l.version ? " · " + esc(l.version) : ""}</small>${terms(esc(l.note))}</li>`).join("")}</ul>
       ${d.notes ? `<p class="s">${terms(esc(d.notes))}</p>` : ""}
       <p class="s">Printed it? Tell Claude how it went ("lid too tight", "printed fine in PETG") and it's logged here, or turned into the next version.</p></div>
@@ -1039,7 +1038,7 @@ Photos or sketches: [attach them if you have any].`;
       <ul class="lessons">
         <li>"Printed the button box, fits perfectly" → marked <b>Printed</b> and logged.</li>
         <li>"Lid is too tight, holes 0.5 mm small" → marked <b>Needs changes</b>, then a v2 with the fix.</li>
-        <li>"Make the hook 20 mm longer" → a new version straight away, old ones kept.</li>
+        <li>"Make the hook 20 mm longer" → a new version straight away. Only the newest version's files are kept; the list of changes stays.</li>
       </ul></div>
     <div class="card"><h2 class="sub" style="margin-top:0">Your own designs</h2>
       <p class="s" style="color:var(--ink);margin-top:0">Send your STL or STEP files (and a photo of the print, if you have one) in the chat. Claude files them in the library with a preview, 3D view, size check and notes, and can suggest improvements.</p>
@@ -1147,11 +1146,10 @@ function renderSet(){
     <div class="card"><h2 class="sub" style="margin-top:0">Lessons from this set</h2>
       <ul class="lessons">${(d.learning || []).map(l => `<li>${terms(esc(l))}</li>`).join("")}</ul></div>
     <div class="card"><h2 class="sub" style="margin-top:0">Things you can change</h2>
-      <p class="s" style="margin-top:0">Tell Claude, for example: "${esc(d.title)}: make the cowlings red" or "make it bigger". You get a new version, and the old one is kept.</p>
+      <p class="s" style="margin-top:0">Tell Claude, for example: "${esc(d.title)}: make the cowlings red" or "make it bigger". You get a new version straight away. Only the newest files are kept; the list of changes below stays.</p>
       <table class="ptable"><tbody>${(d.params || []).map(p => `<tr><th scope="row">${esc(p.label)}</th><td>${esc(String(p.value).replace(/_/g, " "))}</td></tr>`).join("")}</tbody></table></div>
     <div class="card"><h2 class="sub" style="margin-top:0">Versions and build log</h2>
-      <ul class="lessons">${[...d.versions].reverse().map(x => `<li><small>${esc(x.v)} · ${esc(longDate(x.date))}${x.v === d.current ? " · current" : ""}</small>${esc(x.changes || "")}
-        ${x.v !== d.current ? ` <a href="${ROOT + esc(x.mpd)}" download>Studio file ${esc(x.v)}</a>` : ""}</li>`).join("")}
+      <ul class="lessons">${[...(d.history || d.versions)].reverse().map(x => `<li><small>${esc(x.v)} · ${esc(longDate(x.date))}${x.v === d.current ? " · current" : ""}</small>${esc(x.changes || "")}</li>`).join("")}
       ${(d.build_log || []).slice().reverse().map(l => `<li><small>${esc(longDate(l.date))}${l.version ? " · " + esc(l.version) : ""}</small>${terms(esc(l.note))}</li>`).join("")}</ul>
       ${d.notes ? `<p class="s">${terms(esc(d.notes))}</p>` : ""}
       <p class="s">Opened it in Studio or built it? Tell Claude how it went ("Studio flagged the hoop", "built it, legs are wobbly") and it's logged here or fixed in the next version.</p></div>
@@ -1252,7 +1250,7 @@ Must have: [moving parts, a stand, a nameplate, a piece limit...].`;
     <div class="card"><h2 class="sub" style="margin-top:0">3. Try it and report back</h2>
       <ul class="lessons">
         <li>"Opened the simulator in Studio, it flags two pins on the hoop" → fixed in the next version.</li>
-        <li>"Make the cowlings red and the base black" → a new version straight away, old ones kept.</li>
+        <li>"Make the cowlings red and the base black" → a new version straight away, replacing the old one.</li>
         <li>"Built it, the platform sags" → logged on the set's page, and a stronger version made.</li>
       </ul></div>
     <div class="card"><h2 class="sub" style="margin-top:0">Good ideas for sets</h2>

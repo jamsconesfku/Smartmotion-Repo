@@ -6,11 +6,11 @@ Claude designs LEGO sets in code; Sam opens them in **BrickLink Studio** to chec
 1. Sam asks for a set in a Claude Code chat (what it is, scale or size, style, colours) and sends what he has: a CAD file, photos, drawings.
 2. Claude writes the set as Python in `lego/<slug>/model.py` using the kit in `scripts/lego/` and builds it with `python3 scripts/build_lego.py <slug>`.
 3. The build makes the Studio file (LDraw `.mpd` with sub-models and steps), a parts list, a BrickLink wanted list, pictures, build-stage pictures and a light 3D view, checks the model, and adds or updates the set in `data/lego.json`.
-4. Sam imports the `.mpd` into Studio (File › Import › Import LDraw file), runs Studio's stability check, makes the instructions, and reports back. Changes become a new version (v2, v3…); old versions are kept.
+4. Sam imports the `.mpd` into Studio (File › Import › Import LDraw file), runs Studio's stability check, makes the instructions, and reports back. Changes become a new version (v2, v3…) that replaces the old one: only the newest version's files are kept, and each earlier version is one line in the set's `history`.
 
 ## Files
 - `lego/<slug>/model.py`: the design. `META` (title, category, summary, purpose, scale, source, steps, learning, assumptions), `PARAMS` (things Sam can ask to change, e.g. colours) and `build(p)` returning a `kit.Model`. The build also reads `build.info` (a dict of design numbers worth showing) if `build()` sets it.
-- `lego/<slug>/<version>/`: frozen output for each version: `<slug>-<v>.mpd`, `parts.csv`, `bricklink.xml`, `preview.png`, `view-front|side|back|top.png`, `stage-N.png`, `view.bin.gz`, the ZIP, `model.py`, `README.txt`.
+- `lego/<slug>/<version>/`: the output of the newest version (older folders are deleted): `<slug>-<v>.mpd`, `parts.csv`, `bricklink.xml`, `preview.png`, `view-front|side|back|top.png`, `stage-N.png`, `view.bin.gz`, the ZIP, `model.py`, `README.txt`.
 - `data/lego.json`: the library the dashboard reads. `status` is one of `idea`, `designing`, `ready_for_studio`, `in_studio`, `instructions_done`, `built`, `needs_changes`, `archived`, plus `notes` and `build_log` entries (`{date, version, note}`).
 - `scripts/lego/ldraw.py`: reads the official LDraw parts library (downloaded to `~/ldraw` on first use, about 600 MB; not in the repo).
 - `scripts/lego/kit.py`: the authoring kit. Frame: x right, y back (away from you), z up, in LDU (1 stud = 20, 1 plate = 8, 1 brick = 24). `Model.add(part, colour, pos, rot)`, `place(submodel, pos, rot)`, `step(note)`, helpers `beam()`, `pin()`, `axes()`, `rx/ry/rz`.
@@ -37,7 +37,7 @@ Claude designs LEGO sets in code; Sam opens them in **BrickLink Studio** to chec
 ## Sets
 | ID | Set | Notes |
 |---|---|---|
-| LG-001 | SmartMotion 6-DOF motion simulator (`lego/sim-6dof`) | About 1:9, 583 pieces, from Sam's CAD (DOC-10). Six beam-built actuator legs on swivel blocks; platform pose solved from the leg lengths. v2 after Sam opened v1 in Studio. |
+| LG-001 | SmartMotion 6-DOF motion simulator (`lego/sim-6dof`) | About 1:9, 561 pieces, from Sam's CAD (DOC-10). Six beam-built actuator legs on swivel blocks; platform pose solved from the leg lengths. v3: smooth grey tower tops and mounts after Sam's Studio check of v2. |
 
 ## The simulator set (LG-001): measurements from the CAD (DOC-10)
 | Item | Real (mm) | Model |
@@ -48,7 +48,7 @@ Claude designs LEGO sets in code; Sam opens them in **BrickLink Studio** to chec
 | Actuator pivots | base (±637, 783, 255) and turned 120°; platform (±50, 702, 1,143) | base pivots on long-side holes 2 and 20; platform pivots under the tower mounts |
 | Leg, pivot to pivot | 1,068 | 15L beam: 280 LDU (1,008 mm at 1:9), tube and motor beams alongside |
 | Platform floor | 802–860 high | floor triangle of 19 studs, deck plates and tiles |
-| Towers (act mounts) | tops 1,245, mounts 1,150–1,205 | navy walls with rounded corner posts, Technic plate mounts |
+| Towers (act mounts) | tops 1,245, mounts 1,150–1,205 | navy walls with rounded corner posts and light grey tops; Technic plate mounts with a 2x3 tile on top and a pin-down plate underneath for the swivel block |
 | Front hoop | rises 328 from the front tower tops, top bar 613 wide | 53° bent liftarms and a 5L top bar |
 
 Not in the CAD and added from the rig specification: seat, stick (on the front column from the CAD), throttle, pedals.
