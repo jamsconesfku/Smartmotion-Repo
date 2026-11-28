@@ -3,3 +3,4 @@ build/
 godot/.godot/
 motion/.godot/
 motion/assets/version.txt
+__pycache__/

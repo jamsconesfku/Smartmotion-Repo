@@ -8,3 +8,4 @@ Expected here (see `data/documents.json`):
 - `SmartMotion_Launch_Checklist.pdf`
 - `SmartMotion_Operations_Manual.pdf`
 - `SmartMotion_Inspection_and_Insurance_Emails.pdf`
+- `lego/SIM_DEMO_2026.zip` (DOC-10): Sam's CAD model of the simulator (Shapr3D STEP), used for the LEGO set LG-001

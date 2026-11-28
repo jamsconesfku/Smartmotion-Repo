@@ -1,0 +1,56 @@
+# LEGO design (BrickLink Studio sets)
+
+Claude designs LEGO sets in code; Sam opens them in **BrickLink Studio** to check them, make the building instructions and buy the parts. Everything lives in the **LEGO Design** workspace of the SmartMotion Dashboard (switch at the top of the menu, or add `#lego` to the dashboard link).
+
+## How it works
+1. Sam asks for a set in a Claude Code chat (what it is, scale or size, style, colours) and sends what he has: a CAD file, photos, drawings.
+2. Claude writes the set as Python in `lego/<slug>/model.py` using the kit in `scripts/lego/` and builds it with `python3 scripts/build_lego.py <slug>`.
+3. The build makes the Studio file (LDraw `.mpd` with sub-models and steps), a parts list, a BrickLink wanted list, pictures, build-stage pictures and a light 3D view, checks the model, and adds or updates the set in `data/lego.json`.
+4. Sam imports the `.mpd` into Studio (File › Import › Import LDraw file), runs Studio's stability check, makes the instructions, and reports back. Changes become a new version (v2, v3…); old versions are kept.
+
+## Files
+- `lego/<slug>/model.py`: the design. `META` (title, category, summary, purpose, scale, source, steps, learning, assumptions), `PARAMS` (things Sam can ask to change, e.g. colours) and `build(p)` returning a `kit.Model`. The build also reads `build.info` (a dict of design numbers worth showing) if `build()` sets it.
+- `lego/<slug>/<version>/`: frozen output for each version: `<slug>-<v>.mpd`, `parts.csv`, `bricklink.xml`, `preview.png`, `view-front|side|back|top.png`, `stage-N.png`, `view.bin.gz`, the ZIP, `model.py`, `README.txt`.
+- `data/lego.json`: the library the dashboard reads. `status` is one of `idea`, `designing`, `ready_for_studio`, `in_studio`, `instructions_done`, `built`, `needs_changes`, `archived`, plus `notes` and `build_log` entries (`{date, version, note}`).
+- `scripts/lego/ldraw.py`: reads the official LDraw parts library (downloaded to `~/ldraw` on first use, about 600 MB; not in the repo).
+- `scripts/lego/kit.py`: the authoring kit. Frame: x right, y back (away from you), z up, in LDU (1 stud = 20, 1 plate = 8, 1 brick = 24). `Model.add(part, colour, pos, rot)`, `place(submodel, pos, rot)`, `step(note)`, helpers `beam()`, `pin()`, `axes()`, `rx/ry/rz`.
+- `scripts/lego/check.py`: checks part numbers, overlapping parts, loose parts and that the model is one piece.
+- `scripts/lego/render.js`: pictures with three.js in headless Chromium.
+- `scripts/lego/template_model.py`: a small starter set to copy for a new one.
+
+## Making a new set quickly
+1. `mkdir lego/<slug> && cp scripts/lego/template_model.py lego/<slug>/model.py`, then edit `META`, `PARAMS` and `build()`.
+2. Iterate with `python3 scripts/build_lego.py <slug> --check` (no files written) until it reports 0 overlaps, 0 loose parts and 1 piece. Look at the pictures: build once, open `lego/<slug>/v1/preview.png` and the views. Use `--same` to rebuild the current version in place while still working on it.
+3. Build sub-models for anything repeated (legs, corners, wheels): Studio explains each once.
+4. Put a `step()` after every logical stage; the main model's steps become the dashboard's build-stage pictures.
+5. Check part numbers with `ldraw.header("<part>.dat")`: avoid titles starting `~Moved` (use the new number) and check where a part's holes are (render it with a pin through each hole) before relying on it.
+
+## Kit tips learned so far
+- Technic beams in LDraw lie flat with holes vertical and length along the kit's y axis; pins and axles lie along x. Thick straight beams only come in odd lengths (1, 3, 5 … 15) plus 2.
+- Bricks and plates have their origin at the top face; studs (4 LDU) are ignored by the overlap check.
+- Technic bricks (1xN with holes) have their holes 10 LDU below the top, between the studs.
+- **120° symmetry on a square grid:** 15 studs along one grid is 12.99 studs across the other after turning 120° (15 × 0.866). Joins between modules turned 120° go at those points; a triangle of hinged sides (one pin or stud at each corner) is exact for any side length.
+- **Bent liftarms at 53.13°** (3-4-5 triangle) keep every hole on the grid: 3 across, 4 up per 5 holes.
+- Linear actuator 40918 (closed): bottom hole across the body 20 LDU below its axis, top pin hole 270 LDU along it through the flat end. Studio knows it as "Linear Actuator Large".
+- Round parts can sit at any angle on one stud; square parts at 60° to each other need about 28 LDU between centres.
+
+## Sets
+| ID | Set | Notes |
+|---|---|---|
+| LG-001 | SmartMotion 6-DOF motion simulator (`lego/sim-6dof`) | About 1:9, 565 pieces, from Sam's CAD (DOC-10). Six linear-actuator legs with swivel blocks; platform pose solved from the leg lengths. |
+
+## The simulator set (LG-001): measurements from the CAD (DOC-10)
+| Item | Real (mm) | Model |
+|---|---|---|
+| Base: long ducts | 120 × 120, 1,700 long, centre line 779 from the middle | 2-layer Technic beams, 22 studs between joins |
+| Base: short sides / spokes ("T ducts") | short side 604 long at 1,096 out; spoke from 340 to 1,046 | T-shaped corner modules, 15 studs out |
+| Centre box | hexagon, long faces 573 at 289 out, 410 high | panels and brick walls carried by the hub tongues |
+| Actuator pivots | base (±637, 783, 255) and turned 120°; platform (±50, 702, 1,143) | base pivots on long-side holes 2 and 20; platform pivots under the tower mounts |
+| Leg, pivot to pivot | 1,068 | 40918 closed plus swivel blocks: 273 LDU (983 mm at 1:9) |
+| Platform floor | 802–860 high | floor triangle of 19 studs, deck plates and tiles |
+| Towers (act mounts) | tops 1,245, mounts 1,150–1,205 | navy walls with rounded corner posts, Technic plate mounts |
+| Front hoop | rises 328 from the front tower tops, top bar 613 wide | 53° bent liftarms and a 5L top bar |
+
+Not in the CAD and added from the rig specification: seat, stick (on the front column from the CAD), throttle, pedals.
+
+Ideas for v2: servo motors and belt covers on the actuators (the real ones have the motor beside the tube), the seventh motor (belt tensioner) on the back tower, gussets under the base mounts, a display stand with a nameplate.

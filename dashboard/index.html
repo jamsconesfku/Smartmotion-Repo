@@ -245,8 +245,9 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.005em;text-wrap:balance;ma
 a.btn-primary{text-decoration:none}
 .btn-primary:active{transform:translateY(2px);box-shadow:0 1px 0 #a83200}
 .btn-primary svg{width:18px;height:18px}
-.ws{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:6px max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));background:var(--surface-2);border-radius:12px}
-.ws button{border:0;background:transparent;border-radius:9px;padding:8px 4px;font:600 13.5px var(--f-body);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.ws{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:6px max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));background:var(--surface-2);border-radius:12px}
+.ws button{border:0;background:transparent;border-radius:9px;padding:8px 4px;font:600 13px var(--f-body);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;min-width:0}
+.ws button span{overflow:hidden;text-overflow:ellipsis}
 .ws button svg{width:16px;height:16px}
 .ws button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(2,2,47,.12)}
 .ws button[aria-pressed="true"] svg{color:var(--accent)}
@@ -294,9 +295,23 @@ a.btn-primary{text-decoration:none}
 .warnbox b{color:var(--amber-ink)}
 .warnbox ul{margin:6px 0 0;padding-left:18px}
 .fit{display:inline-flex;align-items:center;gap:4px}
+.lg-gal{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.lg-gal figure{margin:0;background:radial-gradient(circle at 50% 40%,var(--surface),var(--surface-2));border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.lg-gal img{width:100%;aspect-ratio:4/3;object-fit:contain;display:block}
+.lg-gal figcaption{font-size:12.5px;color:var(--muted);padding:6px 10px 8px}
+.lg-gal figcaption b{color:var(--ink);font-weight:600}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.2);vertical-align:-1px;margin-right:6px}
+.okline{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;padding:6px 0;border-bottom:1px solid var(--line)}
+.okline:last-child{border-bottom:0}
+.okline .tick{flex:none}
+.steps-n{counter-reset:st;list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps-n li{counter-increment:st;display:grid;grid-template-columns:30px 1fr;gap:10px;font-size:15px}
+.steps-n li::before{content:counter(st);width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font:italic 800 15px/26px var(--f-display);text-align:center}
+.steps-n li b{display:block}
 .tmpl{background:var(--surface-2);border-radius:12px;padding:14px;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 @media (min-width:1024px){
-  .ws{margin:0 0 8px}
+  .ws{margin:0 0 8px;grid-template-columns:1fr}
+  .ws button{justify-content:flex-start;padding:8px 10px}
   .pd-top{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr)}
   .viewer{height:440px}
 }
@@ -424,7 +439,7 @@ a.btn-primary{text-decoration:none}
 const REPO = "https://github.com/jamsconesfku/Smartmotion-Repo/blob/main/";
 const DATA = "../data/";
 const ROOT = "../";
-const FILES = ["tasks","contacts","licences","documents","decisions","milestones","changelog","glossary","designs"];
+const FILES = ["tasks","contacts","licences","documents","decisions","milestones","changelog","glossary","designs","lego"];
 
 const STATUS = {
   todo:{label:"Not started", chip:"c-todo"},
@@ -460,6 +475,9 @@ const ICON = {
   updates: I('<circle cx="10" cy="10" r="7.5"/><path d="M10 6v4l2.5 1.5"/>'),
   games: I('<path d="M10 2.2l1.5 4.9 5.5 3.1v1.6l-5.5-1.6-.5 3.6 2 1.6v1.4L10 16l-3 .8v-1.4l2-1.6-.5-3.6L3 11.8v-1.6l5.5-3.1z"/>'),
   jargon: I('<path d="M2.5 4.5A1.5 1.5 0 014 3h6v14H4a1.5 1.5 0 01-1.5-1.5zM17.5 4.5A1.5 1.5 0 0016 3h-6v14h6a1.5 1.5 0 001.5-1.5z"/>'),
+  sets: I('<path d="M2.5 9.5h15v7h-15z"/><path d="M4.5 9.5V7.5h3v2M12.5 9.5V7.5h3v2"/>'),
+  studio: I('<path d="M3 4.5h5.5A1.5 1.5 0 0110 6v11a1.5 1.5 0 00-1.5-1.5H3zM17 4.5h-5.5A1.5 1.5 0 0010 6v11a1.5 1.5 0 011.5-1.5H17z"/><path d="M5 8h3M5 11h3M12 8h3M12 11h3"/>'),
+  legoask: I('<path d="M4 4.5h12a1 1 0 011 1v7a1 1 0 01-1 1H9l-4 3v-3H4a1 1 0 01-1-1v-7a1 1 0 011-1z"/><path d="M7 10.5h6v-2H7zM8 8.5v-1M12 8.5v-1"/>'),
 };
 
 let D = {};
@@ -572,6 +590,7 @@ async function load(){
   renderHero(); renderWeek(); renderGates(); renderNav();
   if (location.hash === "#sky-barrage"){ show("games"); openGame(); }
   else if (location.hash === "#print-design") show("library");
+  else if (location.hash === "#lego") show("sets");
   else show(view);
 }
 
@@ -646,18 +665,23 @@ const VIEWS = [
   {k:"learn", l:"Learn & tips", g:"Printing & Design", ws:"print", sub:"Design rules that work on the Kobra 3, plus the lessons from every model in the library."},
   {k:"request", l:"Ask for a design", g:"Printing & Design", ws:"print", sub:"How to ask Claude to design something new or change a model, and what you get back."},
   {k:"design", l:"Model", g:"Printing & Design", ws:"print", hidden:true, sub:""},
+  {k:"sets", l:"LEGO sets", g:"LEGO Design", ws:"lego", c:() => D.lego.length, sub:"LEGO models of our rigs and anything else you ask for, made to open in BrickLink Studio. Tap a set for its 3D view, the Studio file, the parts list and how it goes together."},
+  {k:"studio", l:"Using Studio", g:"LEGO Design", ws:"lego", sub:"How to open a set in BrickLink Studio, check it, turn it into building instructions and buy the parts."},
+  {k:"legoask", l:"Ask for a set", g:"LEGO Design", ws:"lego", sub:"How to ask Claude for a new LEGO set or a change to one, and what you get back."},
+  {k:"set", l:"Set", g:"LEGO Design", ws:"lego", hidden:true, sub:""},
 ];
 VIEWS.forEach(v => { v.ws = v.ws || "plan"; });
-const WS = [{k:"plan", l:"Launch plan", home:"overview"}, {k:"print", l:"Print & Design", home:"library"}];
+const WS = [{k:"plan", l:"Launch plan", home:"overview"}, {k:"print", l:"Print & Design", home:"library"}, {k:"lego", l:"LEGO Design", home:"sets"}];
+const WS_ICON = {plan:"plan", print:"library", lego:"sets"};
 const wsOf = k => (VIEWS.find(v => v.k === k) || VIEWS[0]).ws;
 let view = "overview";
 function renderNav(){
   let h = "", lastG = "";
   const ws = wsOf(view);
-  $("#ws").innerHTML = WS.map(w => `<button type="button" data-ws="${w.k}" aria-pressed="${w.k===ws}">${ICON[w.k === "plan" ? "plan" : "library"]}${esc(w.l)}</button>`).join("");
+  $("#ws").innerHTML = WS.map(w => `<button type="button" data-ws="${w.k}" aria-pressed="${w.k===ws}">${ICON[WS_ICON[w.k]]}<span>${esc(w.l)}</span></button>`).join("");
   VIEWS.filter(v => v.ws === ws && !v.hidden).forEach(v => {
     if (v.g !== lastG){ h += `<div class="nav-label">${esc(v.g)}</div>`; lastG = v.g; }
-    const on = v.k === view || (view === "design" && v.k === "library");
+    const on = v.k === view || (view === "design" && v.k === "library") || (view === "set" && v.k === "sets");
     h += `<button type="button" data-go="${v.k}"${on?' aria-current="page"':""}>${ICON[v.k]}<span>${esc(v.l)}</span>${v.c?`<span class="n">${v.c()}</span>`:""}</button>`;
   });
   $("#nav").innerHTML = h;
@@ -669,10 +693,10 @@ function show(k, keepScroll){
   const v = VIEWS.find(x => x.k === k) || VIEWS[0];
   $("#view-overview").hidden = k !== "overview";
   $("#view-other").hidden = k === "overview";
-  if (k !== "design") stopViewer();
+  if (k !== "design" && k !== "set") stopViewer();
   if (k !== "overview"){
     $("#view-title").textContent = v.l; $("#view-sub").textContent = v.sub;
-    $(".view-h").hidden = k === "design";
+    $(".view-h").hidden = k === "design" || k === "set";
     renderPanel();
   }
   renderNav();
@@ -1026,12 +1050,229 @@ Photos or sketches: [attach them if you have any].`;
   </div>`;
 }
 
+/* LEGO Design: sets for BrickLink Studio (data/lego.json, files in lego/<slug>/<version>/) */
+const LSTATUS = {
+  idea:["Idea","c-parked"], designing:["Being designed","c-in_progress"], ready_for_studio:["Ready for Studio","c-soon"],
+  in_studio:["In Studio","c-in_progress"], instructions_done:["Instructions made","c-done"], built:["Built","c-done"],
+  needs_changes:["Needs changes","c-waiting"], archived:["Archived","c-parked"],
+};
+const lchip = s => { const [l, c] = LSTATUS[s] || [s, "c-todo"]; return `<span class="chip ${c}">${esc(l)}</span>`; };
+const LF = {cat:"", q:""};
+let curSet = null;
+const lcur = d => d.versions.find(v => v.v === d.current) || d.versions[d.versions.length - 1];
+const studs = v => `${Math.round(v.size.studs[0])} × ${Math.round(v.size.studs[1])} studs, ${Math.round(v.size.cm[2])} cm tall`;
+function renderSets(){
+  const ls = D.lego;
+  const cats = [...new Set(ls.map(d => d.category))].sort();
+  const q = LF.q.trim().toLowerCase();
+  const list = ls.filter(d => (!LF.cat || d.category === LF.cat) && (!q || [d.title, d.summary, d.category, d.id].join(" ").toLowerCase().includes(q)))
+    .sort((a,b) => b.updated.localeCompare(a.updated) || a.title.localeCompare(b.title));
+  const pieces = ls.reduce((n, d) => n + lcur(d).pieces, 0);
+  const n = s => ls.filter(d => d.status === s).length;
+  return `<div class="pl-stats">
+      <div><b>${ls.length}</b><span>Sets</span></div><div><b>${pieces.toLocaleString("en-GB")}</b><span>Pieces in all</span></div>
+      <div><b>${n("ready_for_studio") + n("in_studio")}</b><span>Ready or in Studio</span></div><div><b>${n("instructions_done") + n("built")}</b><span>Instructions made or built</span></div></div>
+    ${cats.length > 1 || ls.length > 6 ? `<div class="pl-filters">
+      <button type="button" class="chipbtn" data-lcat="" aria-pressed="${!LF.cat}">All</button>
+      ${cats.map(c => `<button type="button" class="chipbtn" data-lcat="${esc(c)}" aria-pressed="${LF.cat===c}">${esc(c)}</button>`).join("")}
+      <input id="ls-q" type="search" placeholder="Search sets" value="${esc(LF.q)}" aria-label="Search sets"></div>` : ""}
+    <div class="pcards">${list.map(d => { const v = lcur(d);
+      return `<button type="button" class="pcard" data-set="${esc(d.id)}">
+        <div class="img"><img src="${imgSrc(v.preview)}" alt="${esc(d.title)} preview" loading="lazy"></div>
+        <div class="b"><b>${esc(d.title)}</b>
+          <div class="meta">${lchip(d.status)}<span>${esc(d.category)}</span><span>· ${esc(v.v)}</span></div>
+          <div class="meta"><span>${v.pieces.toLocaleString("en-GB")} pieces · ${esc(studs(v))}</span></div>
+        </div></button>`; }).join("")}
+      <button type="button" class="pcard add" data-go="legoask">${ICON.legoask.replace("<svg", '<svg width="28" height="28"')}<b>Ask for a new set</b>Describe it, send photos or a CAD file, and it appears here ready for Studio.</button>
+    </div>
+    ${list.length ? "" : `<div class="empty">No sets match. Clear the search or pick "All".</div>`}`;
+}
+function bindSets(){
+  document.querySelectorAll("[data-lcat]").forEach(b => b.onclick = () => { LF.cat = b.dataset.lcat; renderPanel(); });
+  const qi = $("#ls-q"); if (!qi) return;
+  qi.oninput = e => { LF.q = e.target.value; const p = qi.selectionStart; renderPanel(); const n = $("#ls-q"); n.focus(); n.setSelectionRange(p,p); };
+}
+function renderSet(){
+  const d = D.lego.find(x => x.id === curSet);
+  if (!d) return `<div class="empty">That set isn't in the library any more.</div>`;
+  const v = lcur(d), c = v.checks || {};
+  const viewNames = {"view-front":"From the front", "view-side":"From the side", "view-back":"From behind", "view-top":"From above"};
+  const checks = [
+    [!(c.missing || []).length && !(c.moved || []).length, "Every part number is a real LEGO part in the official LDraw library, so Studio recognises it."],
+    [!c.overlaps, c.overlaps ? `${c.overlaps} places where two parts overlap: ask Claude to fix them.` : "No parts overlap each other."],
+    [!c.loose, c.loose ? `${c.loose} parts are not touching anything.` : "Every part touches the parts it joins."],
+    [c.pieces === 1, c.pieces === 1 ? "The whole model is one connected piece." : `The model falls into ${c.pieces} separate pieces.`],
+  ];
+  return `<button type="button" class="pd-back" data-go="sets">‹ All sets</button>
+  <div class="pd-top">
+    <div class="viewer" id="lviewer" data-view="${esc(v.view)}" data-preview="${esc(v.preview)}">
+      <div class="vload">Loading 3D view…</div>
+      <div class="vbtns"><button type="button" data-vreset>Reset view</button></div>
+      <div class="vhint">Drag to turn · pinch or scroll to zoom · grid squares are 4 studs</div>
+    </div>
+    <div class="pd-side">
+      <div class="meta" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${lchip(d.status)}<span class="chip c-todo">${esc(d.category)}</span><span style="color:var(--muted);font-size:13px">${esc(d.id)} · ${esc(v.v)} · ${esc(longDate(v.date))}</span></div>
+      <h2>${esc(d.title)}</h2>
+      <p style="margin:0">${terms(esc(d.summary))}</p>
+      ${d.purpose ? `<p style="margin:0;color:var(--muted)">${terms(esc(d.purpose))}</p>` : ""}
+      <div class="dlrow"><a class="btn-primary" href="${ROOT + esc(v.mpd)}" download>${ICON.paperwork}Studio file (${esc(v.v)})</a></div>
+      <div class="dlnote">Open it in ${terms("BrickLink Studio")}: File › Import › Import LDraw file. ${v.pieces.toLocaleString("en-GB")} pieces, ${v.lines} different part and colour combinations. <button type="button" class="linkbtn" data-go="studio">How to use it in Studio</button></div>
+      <div class="btns"><a href="${ROOT + esc(v.zip)}" download>Everything (ZIP)</a><a href="${ROOT + esc(v.parts_csv)}" download>Parts list (spreadsheet)</a><a href="${ROOT + esc(v.xml)}" download>BrickLink ${terms("wanted list")}</a></div>
+      ${d.assumptions && d.assumptions.length ? `<div class="warnbox"><b>Check before building</b><ul>${d.assumptions.map(a => `<li>${terms(esc(a))}</li>`).join("")}</ul></div>` : ""}
+    </div>
+  </div>
+  <div class="cards two">
+    <div class="card"><h2 class="sub" style="margin-top:0">Pictures</h2>
+      <div class="lg-gal">${(v.views || []).map(p => `<figure><a href="${imgSrc(p)}" target="_blank" rel="noopener"><img src="${imgSrc(p)}" alt="${esc(viewNames[p.split("/").pop().replace(".png","")] || "View")}" loading="lazy"></a><figcaption>${esc(viewNames[p.split("/").pop().replace(".png","")] || "")}</figcaption></figure>`).join("")}</div></div>
+    <div class="card"><h2 class="sub" style="margin-top:0">How it goes together</h2>
+      <p class="s" style="margin-top:0">The main stages. Studio splits each into small numbered steps, and each ${terms("sub-model")} (a corner, a leg, a tower) gets its own section in the booklet.</p>
+      <div class="lg-gal">${(v.stages || []).map((st, i) => `<figure><img src="${imgSrc(st.img)}" alt="Stage ${i + 1}" loading="lazy"><figcaption><b>${i + 1}. ${esc(st.title)}</b> · ${st.parts} pieces</figcaption></figure>`).join("")}</div></div>
+    <div class="card"><h2 class="sub" style="margin-top:0">Size and parts</h2>
+      <table class="ptable"><tbody>
+        <tr><th scope="row">Size</th><td>${v.size.cm.map(n => Math.round(n)).join(" × ")} cm (${esc(studs(v))})</td></tr>
+        ${d.scale ? `<tr><th scope="row">Scale</th><td>${esc(d.scale)}</td></tr>` : ""}
+        <tr><th scope="row">Pieces</th><td class="num">${v.pieces.toLocaleString("en-GB")}</td></tr>
+        <tr><th scope="row">Colours</th><td>${(v.colours || []).map(col => `<div><span class="swatch" style="background:${esc(col.hex)}"></span>${esc(col.name)} · ${col.qty}</div>`).join("")}</td></tr>
+      </tbody></table>
+      <h2 class="sub">Most-used parts</h2>
+      <div class="tablewrap"><table class="ptable"><thead><tr><th>Part</th><th>Colour</th><th>Qty</th></tr></thead><tbody>
+        ${(v.top_parts || []).map(p => `<tr><td>${esc(p.name)} <small style="color:var(--muted)">${esc(p.ldraw)}</small></td><td>${esc(p.colour)}</td><td class="num">${p.qty}</td></tr>`).join("")}
+      </tbody></table></div>
+      <p class="s">The full list is in the parts list download. Studio can also price it and order it from BrickLink sellers.</p></div>
+    <div class="card"><h2 class="sub" style="margin-top:0">Checks</h2>
+      ${checks.map(([ok, t]) => `<div class="okline"><span class="tick ${ok ? "done" : ""}" aria-label="${ok ? "Passed" : "Not passed"}">${ok ? "✓" : "!"}</span><span>${esc(t)}</span></div>`).join("")}
+      <p class="s">These checks catch most mistakes, but only Studio's stability check (and building it) proves every joint holds.</p></div>
+    <div class="card"><h2 class="sub" style="margin-top:0">How it was designed</h2>
+      <ol class="steps">${(d.steps || []).map(st => `<li>${terms(esc(st))}</li>`).join("")}</ol></div>
+    <div class="card"><h2 class="sub" style="margin-top:0">Lessons from this set</h2>
+      <ul class="lessons">${(d.learning || []).map(l => `<li>${terms(esc(l))}</li>`).join("")}</ul></div>
+    <div class="card"><h2 class="sub" style="margin-top:0">Things you can change</h2>
+      <p class="s" style="margin-top:0">Tell Claude, for example: "${esc(d.title)}: make the cowlings red" or "make it bigger". You get a new version, and the old one is kept.</p>
+      <table class="ptable"><tbody>${(d.params || []).map(p => `<tr><th scope="row">${esc(p.label)}</th><td>${esc(String(p.value).replace(/_/g, " "))}</td></tr>`).join("")}</tbody></table></div>
+    <div class="card"><h2 class="sub" style="margin-top:0">Versions and build log</h2>
+      <ul class="lessons">${[...d.versions].reverse().map(x => `<li><small>${esc(x.v)} · ${esc(longDate(x.date))}${x.v === d.current ? " · current" : ""}</small>${esc(x.changes || "")}
+        ${x.v !== d.current ? ` <a href="${ROOT + esc(x.mpd)}" download>Studio file ${esc(x.v)}</a>` : ""}</li>`).join("")}
+      ${(d.build_log || []).slice().reverse().map(l => `<li><small>${esc(longDate(l.date))}${l.version ? " · " + esc(l.version) : ""}</small>${terms(esc(l.note))}</li>`).join("")}</ul>
+      ${d.notes ? `<p class="s">${terms(esc(d.notes))}</p>` : ""}
+      <p class="s">Opened it in Studio or built it? Tell Claude how it went ("Studio flagged the hoop", "built it, legs are wobbly") and it's logged here or fixed in the next version.</p></div>
+  </div>`;
+}
+async function startLegoViewer(){
+  const host = $("#lviewer"); if (!host) return;
+  const token = {}; VW = {token};
+  const fallback = () => { if (VW && VW.token === token){ host.querySelector(".vload").innerHTML = `<img class="fallback" src="${imgSrc(host.dataset.preview)}" alt="Set preview">`; host.querySelector(".vhint").textContent = "3D view unavailable here: showing a picture instead"; } };
+  try {
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js");
+    await loadScript("https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js");
+    let buf = await fetch(ROOT + host.dataset.view).then(r => { if (!r.ok) throw new Error("mesh"); return r.arrayBuffer(); });
+    const head = new Uint8Array(buf, 0, 2);
+    if (head[0] === 0x1f && head[1] === 0x8b){
+      if (!window.DecompressionStream) throw new Error("gzip");
+      buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    }
+    if (!VW || VW.token !== token) return;
+    const dv = new DataView(buf), n = dv.getUint32(4, true), sc = dv.getFloat32(8, true);
+    const qv = new Int16Array(buf, 12, n * 9), c8 = new Uint8Array(buf, 12 + n * 18, n * 3);
+    const pos = new Float32Array(n * 9), col = new Float32Array(n * 9);
+    for (let i = 0; i < n * 9; i++) pos[i] = qv[i] * sc;
+    const lin = new Float32Array(256); for (let i = 0; i < 256; i++) lin[i] = Math.pow(i / 255, 2.2);
+    for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) for (let j = 0; j < 3; j++) col[i * 9 + k * 3 + j] = lin[c8[i * 3 + j]];
+    const T = window.THREE;
+    const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(pos, 3)); g.setAttribute("color", new T.BufferAttribute(col, 3)); g.computeVertexNormals();
+    const r = new T.WebGLRenderer({antialias:true, alpha:true});
+    r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.setClearColor(0x000000, 0); r.outputEncoding = T.sRGBEncoding;
+    host.querySelector(".vload").remove(); host.prepend(r.domElement);
+    const scene = new T.Scene(), group = new T.Group(); group.rotation.x = -Math.PI / 2; scene.add(group);
+    group.add(new T.Mesh(g, new T.MeshStandardMaterial({vertexColors:true, roughness:.45, metalness:0, side:T.DoubleSide})));
+    const box = new T.Box3().setFromObject(group), size = box.getSize(new T.Vector3()), ctr = box.getCenter(new T.Vector3());
+    group.position.set(-ctr.x, -box.min.y, -ctr.z);
+    const grid = new T.GridHelper(Math.ceil(Math.max(size.x, size.z) / 80 + 2) * 80, Math.ceil(Math.max(size.x, size.z) / 80 + 2), 0x8a8fb8, 0xc3c6dc); grid.material.transparent = true; grid.material.opacity = .45; scene.add(grid);
+    scene.add(new T.HemisphereLight(0xffffff, 0x50566e, .8));
+    const sun = new T.DirectionalLight(0xffffff, .75); sun.position.set(-1, 2, 1.4); scene.add(sun);
+    const R = Math.max(size.x, size.y, size.z);
+    const cam = new T.PerspectiveCamera(32, 1, 1, R * 40);
+    const ctl = new T.OrbitControls(cam, r.domElement); ctl.enableDamping = true; ctl.autoRotate = true; ctl.autoRotateSpeed = 1.0;
+    ctl.addEventListener("start", () => { ctl.autoRotate = false; });
+    const home = () => { const rad = Math.hypot(size.x, size.y, size.z) / 2, dist = rad / Math.sin(16 * Math.PI / 180) * 0.9;
+      ctl.target.set(0, size.y * 0.42, 0); cam.position.set(0, size.y * 0.42, 0).addScaledVector(new T.Vector3(1, .7, 1.3).normalize(), dist); ctl.update(); };
+    const fit = () => { const w = host.clientWidth, h = host.clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+    fit(); home();
+    const ro = window.ResizeObserver ? new ResizeObserver(fit) : null; if (ro) ro.observe(host);
+    const loop = () => { if (!VW || VW.token !== token) return; ctl.update(); r.render(scene, cam); VW.raf = requestAnimationFrame(loop); };
+    Object.assign(VW, {r, ro, home, ctl}); loop();
+  } catch(err){ fallback(); }
+}
+function renderStudio(){
+  const steps = [
+    ["Install Studio", `It's free from BrickLink (bricklink.com › Studio), for Windows and Mac. It's LEGO's own design program, with every real part and colour.`],
+    ["Open the set", `Download the set's <b>Studio file</b> (the .mpd file). In Studio: <b>File › Import › Import LDraw file</b> and pick it. The model appears built, with its ${terms("sub-model")}s (corners, legs, towers) listed on the left.`],
+    ["Check it", `Click <b>Instructions</b> at the top. Studio checks the model for parts that don't connect or would fall off (the <b>stability check</b>) and marks them. Tell Claude what it flags, or nudge small things yourself.`],
+    ["Make the instructions", `Still in Instructions, Studio has already split the build into the steps from the file. Go through the pages, move parts between steps if a step is too busy, and add sub-model call-outs. Then <b>Export</b> to a PDF booklet.`],
+    ["Make nice pictures", `The <b>Render</b> button makes photo-real pictures of the set, good for the website, social media or a box design.`],
+    ["Buy the parts", `<b>File › Export as › BrickLink XML</b> (or the <b>wanted list</b> download on the set's page) gives a shopping list you can upload to BrickLink and fill from sellers in one go. Studio shows the price too.`],
+    ["Send changes back", `If you change the model in Studio, save it and also do <b>File › Export as › LDraw</b>. Send that file in a Claude chat and it's added to the set's page as a new version.`],
+  ];
+  return `<div class="cards two">
+    <div class="card"><h2 class="sub" style="margin-top:0">From file to booklet</h2>
+      <ol class="steps-n">${steps.map(([t, x]) => `<li><span><b>${esc(t)}</b>${x}</span></li>`).join("")}</ol></div>
+    <div class="card"><h2 class="sub" style="margin-top:0">What's in each set's download</h2>
+      <ul class="lessons">
+        <li><small>Studio file (.mpd)</small>The model in the ${terms("LDraw")} format Studio opens. Each part has its real part number and colour, the build is already split into steps and sub-models.</li>
+        <li><small>Parts list</small>A spreadsheet of every part with its LDraw and BrickLink numbers, colour and quantity.</li>
+        <li><small>BrickLink wanted list</small>Upload at bricklink.com (Want › Upload) to buy the parts. Studio's own export is the most exact, so use that if you have Studio open.</li>
+        <li><small>Pictures and 3D view</small>Shown on the set's page, so you can look round it before opening Studio.</li>
+      </ul>
+      <h2 class="sub">Good to know</h2>
+      <ul class="lessons">
+        <li>Sets are designed by Claude in code and checked against the official LEGO parts library, but Claude can't open Studio itself. Studio's stability check and building the real thing are the final test.</li>
+        <li>${terms("Technic")} sets (beams, pins, axles) are best for machines and frames; ordinary bricks are best for smooth bodywork. Most of our sets mix both.</li>
+        <li>Selling a LEGO-based kit under our own name is fine for our own designs, but we can't use the LEGO name or logo on it.</li>
+      </ul></div>
+  </div>`;
+}
+function renderLegoAsk(){
+  const tmpl = `Make me a LEGO set of [what it is] for BrickLink Studio.
+Reference: [photos, drawings, a CAD file (STEP/STL), or a link].
+Size or scale: [e.g. about 30 cm long, or minifigure scale, or 1:10].
+Style: [display model / playable / mostly Technic / mostly bricks].
+Colours: [e.g. SmartMotion navy and orange].
+Must have: [moving parts, a stand, a nameplate, a piece limit...].`;
+  return `<div class="cards two">
+    <div class="card"><h2 class="sub" style="margin-top:0">1. Tell Claude what you want</h2>
+      <p class="s" style="color:var(--ink);margin-top:0">In a Claude Code chat on this project, describe the set. A CAD file or a few photos with one or two measurements make the biggest difference: the simulator set was copied straight from your CAD model.</p>
+      <div class="tmpl" id="ltmpl">${esc(tmpl)}</div>
+      <div class="btns"><button type="button" class="btn-primary" data-copy="ltmpl" style="font-size:16px">Copy template</button></div></div>
+    <div class="card"><h2 class="sub" style="margin-top:0">2. What you get back</h2>
+      <ul class="lessons">
+        <li>A new set on the <b>LEGO sets</b> page with a 3D view you can spin and pictures from every side.</li>
+        <li>The Studio file, split into steps and ${terms("sub-model")}s ready for instructions, plus a parts list and a BrickLink ${terms("wanted list")}.</li>
+        <li>Checks: every part is a real part, nothing overlaps, nothing is left floating.</li>
+        <li>How it was designed, the lessons it taught, and what you can change.</li>
+      </ul></div>
+    <div class="card"><h2 class="sub" style="margin-top:0">3. Try it and report back</h2>
+      <ul class="lessons">
+        <li>"Opened the simulator in Studio, it flags two pins on the hoop" → fixed in the next version.</li>
+        <li>"Make the cowlings red and the base black" → a new version straight away, old ones kept.</li>
+        <li>"Built it, the platform sags" → logged on the set's page, and a stronger version made.</li>
+      </ul></div>
+    <div class="card"><h2 class="sub" style="margin-top:0">Good ideas for sets</h2>
+      <ul class="lessons">
+        <li>Our motion simulator (done), the racing setup, the trailer or event stand, a mini version as a gift-shop kit.</li>
+        <li>Aircraft and cars from our games (as our own designs, not real brands, if we ever sell them).</li>
+        <li>Very big or very smooth curved shapes take more parts and more rounds of checking; boxy machines and frames are quick.</li>
+      </ul></div>
+  </div>`;
+}
+
 function renderPanel(){
   const R = {jobs:renderJobs, contacts:renderContacts, software:renderSoftware, paperwork:renderPaperwork, decisions:renderDecisions, updates:renderUpdates, jargon:renderJargon, games:renderGames,
-    library:renderLibrary, design:renderDesign, learn:renderLearn, request:renderRequest};
+    library:renderLibrary, design:renderDesign, learn:renderLearn, request:renderRequest,
+    sets:renderSets, set:renderSet, studio:renderStudio, legoask:renderLegoAsk};
   $("#panel").innerHTML = R[view]();
   if (view === "library") bindLibrary();
   if (view === "design") startViewer();
+  if (view === "sets") bindSets();
+  if (view === "set") startLegoViewer();
   if (view !== "jobs") return;
   document.querySelectorAll("[data-show]").forEach(b => b.onclick = () => { F.show = b.dataset.show; put("filters",F); renderPanel(); });
   ["area","owner","group"].forEach(k => $("#f-"+k).onchange = e => { F[k] = e.target.value; put("filters",F); renderPanel(); });
@@ -1045,6 +1286,8 @@ document.addEventListener("click", e => {
   if (term){ e.preventDefault(); e.stopPropagation(); showTerm(term.dataset.term); return; }
   const wsb = e.target.closest("[data-ws]");
   if (wsb){ e.preventDefault(); show(WS.find(w => w.k === wsb.dataset.ws).home); return; }
+  const lz = e.target.closest("[data-set]");
+  if (lz){ e.preventDefault(); curSet = lz.dataset.set; show("set"); return; }
   const dz = e.target.closest("[data-design]");
   if (dz){ e.preventDefault(); openDesign(dz.dataset.design); return; }
   const cp = e.target.closest("[data-copy]");

@@ -106,5 +106,18 @@
     ],
     "notes": "Sam, 18 Nov 2026 (sent without a note). The same as DOC-08 except: the GROUND pose listens to the X-Plane source's GROUND values only and has sway-in-roll off (as in the games profile), the X-Plane source's auto connect and forward UDP are off, and the M4S output is on COM9. Filters, limits and rig gain are unchanged from DOC-08. The live readings saved with it show two actuators at about +190 mm, past the 150 mm half stroke.",
     "updated": "2026-11-18"
+  },
+  {
+    "id": "DOC-10",
+    "title": "Sam's CAD model of the simulator, SIM DEMO 2026 (Shapr3D STEP export, 9 Nov 2026)",
+    "format": "STEP (AP242) in a ZIP, 45 MB unzipped",
+    "area": "Engineering",
+    "status": "in_repo",
+    "path": "docs/source/lego/SIM_DEMO_2026.zip",
+    "links": [
+      "docs/lego/README.md"
+    ],
+    "notes": "Sam, 28 Nov 2026, for the LEGO model of the simulator. The whole rig: steel base (ducts, centre box, actuator mounts), six ball-screw actuators with servo motors and belt covers, the aluminium platform (floor, towers, cowlings, back storage, front hoop) and the seventh motor for the belt tensioner. Measurements taken from it are in docs/lego/README.md.",
+    "updated": "2026-11-28"
   }
 ]

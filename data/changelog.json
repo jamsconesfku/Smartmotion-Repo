@@ -345,5 +345,13 @@
     "ids": [
       "LIC-16"
     ]
+  },
+  {
+    "date": "2026-11-28",
+    "summary": "New LEGO Design section on the dashboard (switch at the top of the menu): sets designed by Claude for BrickLink Studio, each with a 3D view, pictures, the Studio file, a parts list, a BrickLink wanted list and a step-by-step how-to for turning it into building instructions. First set: LG-001, a 565-piece Technic model of our 6-DOF simulator at about 1:9, copied from Sam's CAD model (DOC-10), with six working linear actuators. Not yet opened in Studio: run its stability check first.",
+    "ids": [
+      "LG-001",
+      "DOC-10"
+    ]
   }
 ]

@@ -60,6 +60,25 @@ if (existsSync(designsDir)) {
   }
 }
 
+// 3b. LEGO sets: the Studio file, downloads, pictures and the 3D view of every version (not model.py).
+const legoKeep = (name) => [".png", ".mpd", ".zip", ".csv", ".xml"].includes(extname(name)) || name === "view.bin.gz";
+const legoDir = join(root, "lego");
+if (existsSync(legoDir)) {
+  for (const slug of readdirSync(legoDir)) {
+    const sdir = join(legoDir, slug);
+    if (!statSync(sdir).isDirectory()) continue;
+    for (const ver of readdirSync(sdir)) {
+      const vdir = join(sdir, ver);
+      if (!statSync(vdir).isDirectory()) continue;
+      for (const f of readdirSync(vdir)) {
+        if (!legoKeep(f)) continue;
+        mkdirSync(join(dist, "lego", slug, ver), { recursive: true });
+        cpSync(join(vdir, f), join(dist, "lego", slug, ver, f));
+      }
+    }
+  }
+}
+
 // 4. Every file the library points at must exist, or a model page would have broken downloads.
 const designs = JSON.parse(readFileSync(join(dist, "data", "designs.json"), "utf8"));
 let files = 0;
@@ -68,5 +87,11 @@ for (const d of designs) for (const v of d.versions) {
   for (const f of need) { files++; if (!existsSync(join(dist, f))) fail(`${d.id} ${v.v} refers to ${f} but it is missing`); }
 }
 
+const lego = existsSync(join(dist, "data", "lego.json")) ? JSON.parse(readFileSync(join(dist, "data", "lego.json"), "utf8")) : [];
+for (const d of lego) for (const v of d.versions) {
+  const need = [v.preview, v.view, v.zip, v.mpd, v.parts_csv, v.xml, ...(v.views || []), ...(v.stages || []).map((s) => s.img)];
+  for (const f of need) { files++; if (!existsSync(join(dist, f))) fail(`${d.id} ${v.v} refers to ${f} but it is missing`); }
+}
+
 const size = (dir) => readdirSync(dir, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? size(join(dir, e.name)) : statSync(join(dir, e.name)).size), 0);
-console.log(`Version ${version}${commit ? " (" + commit + ")" : ""}. Built dist/ (${(size(dist) / 1048576).toFixed(1)} MB): ${designs.length} models, ${files} model files checked.`);
+console.log(`Version ${version}${commit ? " (" + commit + ")" : ""}. Built dist/ (${(size(dist) / 1048576).toFixed(1)} MB): ${designs.length} models, ${lego.length} LEGO sets, ${files} files checked.`);

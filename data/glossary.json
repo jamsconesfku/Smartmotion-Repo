@@ -186,5 +186,25 @@
   {
     "term": "Dataref",
     "meaning": "X-Plane's name for one piece of live flight data, such as the aircraft's pitch angle. FlyPT Mover asks for datarefs by name, and our game now answers those requests."
+  },
+  {
+    "term": "BrickLink Studio",
+    "meaning": "Free LEGO design software from BrickLink (owned by the LEGO Group). It has every real LEGO part and colour, checks that a model holds together, makes step-by-step building instructions and works out what the parts cost."
+  },
+  {
+    "term": "LDraw",
+    "meaning": "The long-standing open file format and parts library for LEGO models. Our sets are written as LDraw files (.mpd), which BrickLink Studio opens."
+  },
+  {
+    "term": "Sub-model",
+    "meaning": "A section of a LEGO model that is built on its own and then added, such as one corner of the base or one leg. Studio gives each its own part of the instructions, so a part built six times is only explained once."
+  },
+  {
+    "term": "Wanted list",
+    "meaning": "A shopping list of LEGO parts in BrickLink's format. Upload it at bricklink.com and sellers can fill the whole list."
+  },
+  {
+    "term": "Technic",
+    "meaning": "LEGO's engineering range: beams with holes, pins, axles, gears and actuators instead of studded bricks. Good for frames and moving parts."
   }
 ]

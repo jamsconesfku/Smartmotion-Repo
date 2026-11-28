@@ -6,9 +6,10 @@ This repo is the **single source of truth**: Markdown knowledge base in `docs/`,
 
 ## Layout
 - `docs/brief.md` — the original kickoff brief (historical; don't edit status here)
-- `docs/{business,compliance,operations,product,3d-printing,marketing}/` — topic docs
+- `docs/{business,compliance,operations,product,3d-printing,marketing,lego}/` — topic docs
 - `docs/source/` — original PDFs/files, unchanged
-- `data/` — `tasks`, `contacts`, `licences`, `documents`, `decisions`, `milestones`, `changelog`, `glossary` (.json)
+- `data/` — `tasks`, `contacts`, `licences`, `documents`, `decisions`, `milestones`, `changelog`, `glossary`, `designs` (3D prints), `lego` (LEGO sets) (.json)
+- `lego/` — LEGO sets for BrickLink Studio (see LEGO Design below)
 - `dashboard/index.html` — single file, no build step, fetches `../data/*.json`
 - `dashboard/games/` — games that open full-screen over the dashboard (see `docs/games/`)
 - `godot/` — the native Windows game (Godot project); `motion/` — SmartMotion Motion, our motion software for the rig; `dashboard/fly/` — the old browser version (kept in the repo, not published)
@@ -45,6 +46,13 @@ This repo is the **single source of truth**: Markdown knowledge base in `docs/`,
 - Sam's own uploads: put the files in `designs/<slug>/<version>/`, add a `data/designs.json` entry by hand (`origin: "Sam"`), and make a preview with the render script.
 - Print feedback: update `status` and add to `print_log` in `data/designs.json`. Write lessons in plain English; the section is also for learning.
 - Deploying designs: the site build copies each version's `preview.png`, `view.json`, ZIP, STL and STEP from `designs/`. Commit those outputs with `data/designs.json`; `model.py` and `README.txt` stay in the repo only.
+
+## LEGO Design (BrickLink Studio sets)
+- Sets are Python in `lego/<slug>/model.py` (`META`, `PARAMS`, `build(p)` returning a `kit.Model`) using `scripts/lego/` (`kit.py` authoring, `ldraw.py` parts library, `check.py`, `render.js`). Start from `scripts/lego/template_model.py`. Notes, kit tips and the simulator measurements: `docs/lego/README.md`.
+- Build: `python3 scripts/build_lego.py <slug>` (next version), `--same` (rebuild the current version), `--check` (checks only). Needs the LDraw library in `~/ldraw` (downloaded automatically from library.ldraw.org on first use), numpy, scipy, Playwright. Outputs in `lego/<slug>/<v>/` (Studio `.mpd`, parts CSV, BrickLink XML, pictures, `view.bin.gz`, ZIP) and the entry in `data/lego.json` (`LG-nnn`; status `idea|designing|ready_for_studio|in_studio|instructions_done|built|needs_changes|archived`; `build_log` for Sam's reports).
+- Before publishing a set: the build must report 0 overlaps, 0 loose parts and 1 piece, and look at `preview.png` and the views. Say plainly that Claude can't open Studio: Sam runs Studio's stability check.
+- Kit frame: x right, y back, z up, LDU (stud 20, plate 8, brick 24). Use sub-models for repeated parts and `step()` for each stage (they become Studio's instruction sections and the dashboard's stage pictures). Never use parts whose LDraw title starts `~Moved`.
+- Don't put the LEGO name or logo on anything we might sell; our sets are our own designs.
 
 ## SmartMotion Flight, browser version (`dashboard/fly/`, no longer published)
 - The first version of the game. Since v1.7.1 the website doesn't serve it (the build no longer copies `fly/` or `vendor/`); the Games tile gives the Windows download instead. The code stays in the repo because `flightmodel.js` is the reference for the physics: keep it in step with `flight_model.gd` and run `node scripts/test-flight.mjs` after changing it. Notes: `docs/games/smartmotion-flight.md`.
