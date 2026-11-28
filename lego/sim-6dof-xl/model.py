@@ -1,4 +1,6 @@
 """SmartMotion 6-DOF motion simulator, large LEGO model (about 1:3, three times the size of LG-001).
+v3 (Sam, 28 Nov 2026): base proportions and the whole platform redone from the CAD; the platform frame is built
+from Technic beams like the real aluminium tubes.
 
 Copied from Sam's CAD model "SIM DEMO 2026" (DOC-10). Built with scripts/lego/kit.py; every part is checked
 stud by stud and pin by pin by scripts/lego/check.py.
@@ -7,6 +9,7 @@ Kit frame: x right, y back (the rider faces -y), z up, LDU (1 stud = 20). Inside
 half-stud coordinates, so whole-number points are the corners between four studs (where Technic plate holes are).
 """
 import math
+from functools import lru_cache
 import numpy as np
 
 from lego.kit import Model, rz, rx, ry, axes, I3, C, STUD, PLATE, BRICK
@@ -19,51 +22,52 @@ META = {
     "title": "SmartMotion 6-DOF simulator, large model",
     "category": "SmartMotion rigs",
     "section": "sim",
-    "summary": "A big, detailed model of our motion rig at about 1:3: box-section steel base with bolted corner nodes, "
-               "the full-height centre box, gussets under every actuator, six round actuators with servo motors and "
-               "belt plates, and the platform with tapered towers, front hoop, bucket seat, storage box and controls.",
+    "summary": "A big, detailed model of our motion rig at about 1:3, laid out from Sam's CAD: the steel base with "
+               "its centre box, six round actuators with servo motors, and the aluminium platform frame built from "
+               "light grey Technic beams: a hexagon floor frame, six legs leaning out to three tower tops with "
+               "sloped cowls, and the front hoop, so it looks like a hexagon from the front and from above.",
     "purpose": "A centrepiece for the stand at events and the office, and the detailed sister of the small model (LG-001).",
     "scale": "About 1:3 (1 stud = 24 mm on the real rig)",
     "source": "docs/source/lego/SIM_DEMO_2026.zip (DOC-10)",
     "steps": [
-        "Scaled Sam's CAD model to 1:3. The base ducts (120 mm box section) become 4-stud ducts 4 bricks high, "
-        "built from Technic plates with holes at the bottom (so the corners can be pinned) and bricks above, with "
-        "smooth tiled tops.",
-        "The base is three identical corner modules turned 120° apart, joined to three long sides at round corner "
-        "nodes. Each node is a single pin through both parts, placed where the two grids meet to within 0.3 LDU "
-        "(about 0.1 mm), plus a centre hub where the three spokes meet inside the centre box.",
-        "The centre box is built from the three corner modules: each one carries one long wall across the hub and one "
-        "short wall above its spoke, so the six walls make the real hexagon.",
-        "Each actuator is a round tube of 2x2 round bricks threaded on a long axle, a black servo motor block and a "
-        "belt plate at the bottom, and a bare steel rod to a swivel block at the top. The rod slides through the "
-        "swivel, so every leg is exactly the length it needs to be.",
-        "The platform is a triangle of three floor sides joined by one stud at each corner (so it comes out exactly "
-        "60°), with the floor on four Technic-brick joists, tapered tower walls with 45° slopes, the actuator mounts, the "
-        "front hoop on 53° bent liftarms, the storage box and the controls.",
-        "The bucket seat stands on a dark grey pedestal and is shaped with curved slopes: a rounded front edge on the "
-        "cushion, rounded side bolsters, shoulder wings that sweep down to the front, rounded shoulders and headrest.",
-        "Review (v2): bare studs on the floor sides, inside the centre box, on the gussets and on the stick and "
-        "throttle tops were covered with tiles, and the tower plates at the actuator mounts now reach the slope.",
+        "Measured every tube in Sam's CAD model and scaled it to 1:3.",
+        "Base: three corner modules (short side and spoke) turned 120° apart, joined to three long sides at round "
+        "corner nodes, with the same proportions as the real steel frame: short sides 24 studs between nodes at 45 "
+        "studs out, long sides 66 studs. The base ducts (120 mm box section) are 4-stud ducts of Technic plates, "
+        "bricks and tiles.",
+        "Platform frame: every aluminium tube is two Technic beams pinned together. The bottom is a hexagon (beams "
+        "20 and 19 holes long, hinged at the corners on axles, so the shape closes exactly), with three floor rails, "
+        "a spine and a pedal V under the front tongue.",
+        "Six legs lean out from the hexagon corners to the three tower tops, like the real up-beams. They join the "
+        "frame and the tower tops through cross blocks on upright axles, so each leg can lean at its true angle.",
+        "The front hoop stands on the two front legs: two sloped beams and a top bar. Seen from the front, the legs "
+        "and the hoop make the same hexagon as the CAD model.",
+        "Each tower top is a small light grey deck with the two actuator mounts underneath; a navy cowl hangs below "
+        "it with its sloped face following the legs. The back tower carries the seventh motor.",
+        "The floor has the CAD's shape (hexagon, front tongue for the stick column, back side wings), pinned to the "
+        "frame through Technic plates. The bucket seat, stick, throttle and pedals are added from the rig "
+        "specification.",
         "Every brick was checked to sit squarely on studs, every pin and axle to go into real holes, and the whole "
         "model to hold together as one piece.",
     ],
     "learning": [
-        "At this size the 120° joins are easiest as one pin through stacked plates at the corner, hidden under a "
-        "round node (a 4x4 round brick turns to any angle).",
-        "A rod sliding through a cross block gives any leg length, so the platform can sit at the real height "
-        "instead of whatever length a beam happens to be.",
-        "Bond every layer: plates or bricks in one layer should cross the joints of the layer below, or the model "
-        "comes apart in rows.",
-        "Curved slopes (2x1 11477, 2x2 15068, 4x1 61678) are high at one end and curve down to the other; they give "
-        "a seat or a cowling its rounded edges without any special parts.",
+        "Two beams pinned together make a good square tube; stagger their joints so no joint lines up.",
+        "A cross block (6536) on an upright axle turns a sideways pin into an upright one, so beams at any angle can "
+        "join a flat frame or a deck.",
+        "A frame of beams hinged at the corners closes exactly for any lengths (the hinged-triangle rule); "
+        "Pythagorean triangles such as 5-12-13 put both ends of a sloping beam on the grid.",
+        "At the base, the 120° joins are easiest as one pin through stacked plates at the corner, hidden under a "
+        "round node.",
+        "Curved slopes give the seat its rounded edges without any special parts.",
     ],
     "assumptions": [
-        "Colours are a guess: the CAD model has no paint colours.",
-        "Big model: about 75 cm across and 55 cm tall, around 3,350 pieces. It has not been built yet; run Studio's "
-        "stability check before making instructions.",
-        "The actuators are fixed at the real rig's resting height (the rods slide through their top swivels, so "
-        "the platform could be set at other heights by hand).",
-        "The seat, stick, throttle and pedals are not in the CAD model; they are added from the rig specification.",
+        "Colours are a guess: the CAD model has no paint colours (light grey for the aluminium, navy cowls).",
+        "Big model: about 77 cm across and 60 cm tall, around 4,200 pieces. It has not been built yet; run Studio's "
+        "stability check before making instructions. The hinged corners of the beam frame rely on the floor and "
+        "the tower tops to keep them square.",
+        "The legs are fixed at the real rig's resting height (the rods slide through their top swivels).",
+        "The seat, stick, throttle and pedals are not in the CAD model; they are added from the rig specification. "
+        "The seat is 19 studs wide, so it sits half a stud right of the middle.",
     ],
 }
 
@@ -145,7 +149,7 @@ B_TOP = [48, 72, 96]                 # tops of the three brick courses
 D_TOP = 104                          # top of the duct tiles
 
 # base geometry (studs): long sides join the corner modules at (+-PX, QY) on the corner module's grid
-PX, QY = 14, -41
+PX, QY = 12, -45
 SPOKE_END = -15                      # spokes stop at the centre box's short wall
 BOX_LONG = 12                        # long walls of the centre box (wall row), studs from the centre
 BOX_HALF = 10                        # half length of the long walls
@@ -383,180 +387,323 @@ def long_side(cb, ct, length, pivots_x):
 
 
 # ===========================================================================
-# PLATFORM (its own frame: origin at the middle of the floor triangle, z = 0 under the floor sides)
-SIDE = 57                          # studs between the corner pivots of the floor triangle
-R_C = SIDE * S / math.sqrt(3)
-Z_MEM = 32                         # top of the floor sides (Technic bricks 24 + plates 8)
-Z_FLOOR = Z_MEM + 2 * PLATE        # top of the floor tiles
-TOWER_C = 13                       # tower height in brick courses
-PLATEAU = 6                        # studs of full-height wall next to each corner
-MOUNT_C = 10                       # the actuator mount plate sits on top of this course
-MOUNT_X = 3                        # first stud of the mount plate, counted from the corner
-
-
-def pcorner(k):
-    a = math.radians(90 + 120 * k)
-    return np.array([R_C * math.cos(a), R_C * math.sin(a), 0.0])
-
-
-def pframe(k):
-    """Floor side k runs from corner k to corner k+1. Its grid: stud centres at whole x (corner pivot at x = 0 on
-    the inner row), rows at y = -0.5 (outer) and +0.5 (inner, pointing into the triangle)."""
-    c0, c1 = pcorner(k), pcorner((k + 1) % 3)
-    e = (c1 - c0) / np.linalg.norm(c1 - c0)
-    n = np.cross([0, 0, 1.0], e)
-    origin = c0 - n * 0.5 * S                 # so the pivot stud (x = 0, y = +0.5) sits exactly on the corner
-    return origin, np.column_stack([e, n, [0, 0, 1.0]])
-
-
-def row_fill(m, kinds, color, x0, x1, y, z_top, stagger=0):
-    """1-wide row of pieces covering studs x0..x1 (whole-number centres) on row y."""
-    sizes = sorted([k[1] for k in kinds if k[0] == 1], reverse=True)
-    x = x0
-    first = True
-    while x <= x1:
-        n = x1 - x + 1
-        L = next(L for L in sizes if L <= n)
-        if first and stagger and stagger < n:
-            L = next(L_ for L_ in sizes if L_ <= stagger)
-        first = False
-        m.add(kinds[(1, L)], color, ((x + (L - 1) / 2) * S, y * S, z_top), I3)
-        x += L
-
-
-def twin_fill(m, kinds, color, x0, x1, z_top):
-    """2-wide pieces covering studs x0..x1 on both rows of a floor side."""
-    sizes = sorted([k[1] for k in kinds if k[0] == 2], reverse=True)
-    x = x0
-    while x <= x1:
-        n = x1 - x + 1
-        if n == 1:
-            m.add(kinds[(1, 2)], color, (x * S, 0, z_top), rz(90))
-            break
-        L = next(L for L in sizes if L <= n and n - L != 1)
-        m.add(kinds[(2, L)], color, ((x + (L - 1) / 2) * S, 0, z_top), I3)
-        x += L
-
-
+# PLATFORM: the CAD's aluminium frame ("Aluminium Platform 2026"), built from light grey Technic beams two beams
+# thick (pinned together, like square tubes). Its own frame: origin at the middle of the floor hexagon, z = 0 under
+# the bottom frame. On the floor grid whole-number points are Technic hole points (between studs).
+HX, HY = 10, 17                    # front and back bottom beams: x = -10..10 at y = -17 and y = +17
+A_LEN, D_LEN = 19, 20              # the cut-corner (A) and side (D) bottom beams, holes apart
+LZ = 10                            # hole height of the bottom frame's lower layer (the upper layer is 20 higher)
+F0 = 40                            # top of the bottom frame: the floor starts here
+FLOOR_TOP = F0 + 3 * PLATE         # Technic plates, plates, tiles
+LEG_N = 20                         # the six tower legs, holes apart
+TOP_W = {"front": 10, "back": 11}  # tower tops: studs between the two legs' top axles
+HOOP_N, BAR_N = 16, 20             # front hoop: sloped beams and top bar, holes apart
+MOUNT_Y = 4                        # actuator mounts: studs out from the tower top's inner edge
+BEAM_LEN = (15, 13, 11, 9, 7, 5, 3, 2, 1)
 TBRICKS = {(1, 16): "3703", (1, 14): "32018", (1, 12): "3895", (1, 10): "2730", (1, 8): "3702", (1, 6): "3894",
            (1, 4): "3701", (1, 2): "3700", (1, 1): "6541"}
 
 
-def floor_side(cp, cc, ct, front=False):
-    m = Model("xl-platform-side-front" if front else "xl-platform-side",
-              "Platform front side" if front else "Platform side (one of two)")
-    # Technic bricks on both rows; the inner row reaches the far corner pivot, the outer row stops 2 short
-    row_fill(m, TBRICKS, cp, 2, SIDE, 0.5, BRICK)
-    row_fill(m, TBRICKS, cp, 2, SIDE - 2, -0.5, BRICK, stagger=6)
-    # top layer: the inner row starts on the pivot stud of the previous side (x = 0); from x = 4 on, 2-wide plates
-    # (and 2-wide tiles where the floor rests) tie both rows together; both rows stop 2 short of the far corner
-    m.add("3710", cp, (1.5 * S, 0.5 * S, Z_MEM), I3)
-    m.add("3023b", cp, (2.5 * S, -0.5 * S, Z_MEM), I3)
-    if front:
-        twin_fill(m, PLATES, cp, 4, SIDE - 2, Z_MEM)
-    else:
-        mid0, mid1 = PLATEAU + TOWER_C + 2, SIDE - PLATEAU - TOWER_C - 3
-        twin_fill(m, PLATES, cp, 4, mid0 - 1, Z_MEM)
-        twin_fill(m, TILES, cp, mid0, mid1, Z_MEM)
-        twin_fill(m, PLATES, cp, mid1 + 1, SIDE - 2, Z_MEM)
-    m.step("Floor side")
-    # corner post on the pivot stud
-    z = Z_MEM
-    for c in range(TOWER_C):
-        z += BRICK
-        m.add("3062b", cc, (0, 0.5 * S, z), I3)
-    m.add("98138", cp, (0, 0.5 * S, z + PLATE), I3)
-    # tower walls on the outer row at both ends: a plateau, then a 45° staircase of slopes down to the floor
-    for end in (0, 1):
-        sgn = 1 if end == 0 else -1
-        x_of = (lambda d: d) if end == 0 else (lambda d: SIDE - d)
-        z = Z_MEM
-        for c in range(1, TOWER_C + 1):
-            dmax = PLATEAU + (TOWER_C - c)                 # last stud of this course, counted from the corner
-            d0 = 2
-            bricks_to = dmax - 2 if c < TOWER_C else dmax
-            lo, hi = sorted((x_of(d0), x_of(bricks_to)))
-            technic = front and c == TOWER_C
-            if c == MOUNT_C + 1:
-                z += PLATE                                  # the mount plate layer
-            z += BRICK
-            row_fill(m, TBRICKS if technic else BRICKS, cc, lo, hi, -0.5, z, stagger=3 if c % 2 and not technic else 0)
-            if c < TOWER_C:
-                hx = x_of(dmax - 1)                          # high (stud) end of the slope
-                m.add("3040b", cc, (hx * S, -0.5 * S, z), rz(90) if end == 0 else rz(-90))
-            if c == MOUNT_C:
-                # actuator mount: Technic plate 2x4 across the wall, sticking out 3 studs, tile on top, and a plate
-                # with a pin underneath; the actuator's swivel block turns on that pin
-                mx = x_of(MOUNT_X) + (0.5 if end == 0 else -0.5)
-                m.add("3709b", cp, (mx * S, -2 * S, z + PLATE), rz(90))
-                m.add("26603", cp, (mx * S, -2.5 * S, z + 2 * PLATE), rz(90))
-                m.add("2476a", cp, (mx * S, -3 * S, z), I3)
-                # the rest of the wall at the mount layer: plates
-                xs = [x_of(d) for d in range(2, dmax) if d not in (MOUNT_X, MOUNT_X + 1)]   # up to the slope's stud
-                for xx in xs:
-                    m.add("3024", cc, (xx * S, -0.5 * S, z + PLATE), I3)
-        # plateau top
-        lo, hi = sorted((x_of(2), x_of(PLATEAU)))
-        row_fill(m, TILES, cp, lo, hi, -0.5, z + PLATE)
-    m.step("Tower walls and actuator mounts")
-    # tiles on the bare studs of the side's top (on the front side only beside the towers: the floor covers the rest)
-    reach = 2 + PLATEAU + TOWER_C
-    cap(m, cp, lambda pid, q: abs(q[2] - Z_MEM) < 1 and 1.5 * S < q[0] < (SIDE - 1.5) * S and (
-        not front or (q[1] < 0 and (q[0] < reach * S or q[0] > (SIDE - reach) * S))))
-    m.step("Tiles on the floor side")
-    if front:
-        hoop(m, cp, ct)
-    return m
+@lru_cache(maxsize=None)
+def beam_split(n):
+    """Fewest thick beams (fewest 1- and 2-hole ones) making a run of n holes."""
+    if n == 0:
+        return ()
+    best = None
+    for L in BEAM_LEN:
+        if L <= n:
+            r = beam_split(n - L)
+            if r is None:
+                continue
+            c = (L,) + r
+            if best is None or (len(c), c.count(1), c.count(2)) < (len(best), best.count(1), best.count(2)):
+                best = c
+    return best
 
 
-def hoop(m, cp, ct):
-    """Front hoop ("J" beams): bent 53° liftarms on the front tower tops, 15L beams up the slope, a top bar."""
-    zt = Z_MEM + PLATE + TOWER_C * BRICK                    # top of the Technic bricks on the plateau
-    zh = zt - 10                                            # their hole height
-    yo = -1.5 * S                                           # outside face of the wall
-    tops = []
-    for end in (0, 1):
-        sx = 1 if end == 0 else -1
-        x0 = (2.5 if end == 0 else SIDE - 2.5) * S          # axle-hole end of the bent liftarm
-        m.add("32348", cp, (x0, yo, zh), axes("y", (sx, 0, 0), "z", (0, sx, 0)))
-        for i in (1, 2):
-            m.pin("2780", 0, (x0 + sx * i * S, -S, zh), axis="y")            # into the wall's Technic bricks
-        bend = np.array([x0 + sx * 3 * S, yo, zh])
-        d = np.array([sx * 0.6, 0, 0.8])
-        m.beam(15, cp, bend + d * S + np.array([0, -S, 0]), d, "y")
-        for i in (1, 2):
-            m.pin("2780", 0, bend + d * i * S + np.array([0, -S / 2, 0]), axis="y")
-        tops.append(bend + d * 15 * S + np.array([0, -S, 0]))
-    gap = int(round((tops[1][0] - tops[0][0]) / S))
-    zb = tops[0][2]
-    y1, y2 = yo, yo + S                                 # two layers behind the slope beams
-    xl = tops[0][0]
-    m.beam(15, cp, (xl, y1, zb), (1, 0, 0), "y")                      # holes 0..14
-    m.beam(gap - 15, cp, (xl + 16 * S, y1, zb), (1, 0, 0), "y")        # holes 16..gap
-    m.beam(15, cp, (xl + 7 * S, y2, zb), (1, 0, 0), "y")              # holes 7..21, ties the two together
-    for i in (7, 8, 20, 21):
-        m.pin("2780", 0, (xl + i * S, (y1 + y2) / 2, zb), axis="y")
-    for x in (xl, xl + gap * S):
-        m.pin("2780", 0, (x, (y1 + yo - S) / 2, zb), axis="y")          # to the slope beams' top holes
+def member(m, color, p0, u, axis, n, layers, skip=(), every=2):
+    """A beam 'tube': layers of thick beams along u from hole 0 at p0 (LDU) to hole n, holes along `axis`.
+    layers: (offset, first hole, last hole); a layer sits offset * 20 LDU along `axis`. Joints are staggered
+    between layers and the layers are pinned together (skipping holes in `skip`). Returns hole(i, offset)."""
+    p0, u, ax = np.asarray(p0, float), np.asarray(u, float), np.asarray(axis, float)
+    u, ax = u / np.linalg.norm(u), ax / np.linalg.norm(ax)
+    hole = lambda i, off=0: p0 + u * i * S + ax * off * S
+    joints = []
+    for off, a0, a1 in layers:
+        cnt = a1 - a0 + 1
+        for f in (None, 7, 5, 9, 3, 11, 13, 2, 1):
+            if f is not None and f >= cnt:
+                continue
+            pieces = beam_split(cnt) if f is None else (f,) + beam_split(cnt - f)
+            js, k = set(), a0
+            for L in pieces[:-1]:
+                k += L
+                js.add(k - 0.5)
+            if not any(js & J for J in joints):
+                break
+        joints.append(js)
+        k = a0
+        for L in pieces:
+            m.beam(L, color, hole(k, off), u, ax)
+            k += L
+    for (o1, a0, a1), (o2, b0, b1), j1, j2 in zip(layers, layers[1:], joints, joints[1:]):
+        lo, hi = max(a0, b0), min(a1, b1)
+        for i in range(lo, hi + 1):
+            if i in skip:
+                continue
+            if (i - lo) % every == 0 or i == hi or any(abs(i - x) < 1 for x in j1 | j2):
+                m.pin("2780", 0, hole(i, (o1 + o2) / 2), axis=ax)
+    return hole
+
+
+def apex(P, Q, a, b, side):
+    """The point a from P and b from Q, on the left (side 1) or right (-1) of P -> Q."""
+    d = Q - P
+    L = np.linalg.norm(d)
+    x = (L * L + a * a - b * b) / (2 * L)
+    h = math.sqrt(a * a - x * x)
+    e = d / L
+    return P + e * x + np.array([-e[1], e[0]]) * h * side
+
+
+def hexagon():
+    V0, V1 = np.array([-HX, -HY], float), np.array([HX, -HY], float)
+    V3, V4 = np.array([HX, HY], float), np.array([-HX, HY], float)
+    V2 = apex(V1, V3, A_LEN, D_LEN, -1)
+    V5 = V2 * np.array([-1.0, 1.0])
+    return [V0, V1, V2, V3, V4, V5]
+
+
+def v3(p, z=0.0):
+    return np.array([p[0], p[1], z], float)
+
+
+def inside(pt, poly):
+    x, y = pt
+    c = False
+    for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            c = not c
+    return c
+
+
+def seg_dist(p, a, b):
+    p, a, b = (np.asarray(v, float) for v in (p, a, b))
+    t = np.clip((p - a) @ (b - a) / max((b - a) @ (b - a), 1e-9), 0, 1)
+    return float(np.linalg.norm(p - a - t * (b - a)))
+
+
+def platform(cp, cc, ct):
+    m = Model("xl-platform", "Motion platform")
+    V = hexagon()
+    up = np.array([0, 0, 1.0])
+    # ---- bottom frame: the hexagon, floor rails, the spine and pedal V under the front tongue
+    fr = Model("xl-platform-frame", "Platform bottom frame")
+    floor_holes = set()
+    sides = [(0, 1, "D"), (1, 2, "A"), (2, 3, "D"), (3, 4, "A"), (4, 5, "D"), (5, 0, "A")]
+    for a, b, kind in sides:
+        d = V[b] - V[a]
+        n = int(round(np.linalg.norm(d)))
+        assert abs(np.linalg.norm(d) - n) < 0.02, (a, b, np.linalg.norm(d))
+        u = v3(d / np.linalg.norm(d))
+        skip = set()
+        if (a, b) in ((0, 1), (3, 4)):                      # front and back beams: pins up into the floor
+            for i in range(n + 1):
+                x = V[a][0] + d[0] / n * i
+                if abs(x) <= 7 and int(round(x)) % 2:
+                    skip.add(i)
+                    floor_holes.add((int(round(x)), int(round(V[a][1]))))
+        layers = [(0, 2, n - 2), (1, 0, n)] if kind == "D" else [(0, 0, n), (1, 2, n - 2)]
+        member(fr, cp, v3(V[a] * S, LZ), u, up, n, layers, skip)
+    for x in (-8, 0, 8):                                     # floor rails
+        skip = {i for i in range(31) if (i - 15) % 2}
+        member(fr, cp, (x * S, -15 * S, LZ), (0, 1, 0), up, 30, [(0, 0, 30), (1, 0, 30)], skip)
+        floor_holes |= {(x, i - 15) for i in skip}
+    skip = {i for i in range(13) if i % 2 == 0}              # spine under the front tongue, y = -19..-31
+    member(fr, cp, (0, -19 * S, LZ), (0, -1, 0), up, 12, [(0, 0, 12), (1, 0, 12)], skip)
+    floor_holes |= {(0, -19 - i) for i in skip}
+    for sx in (1, -1):                                       # the pedal V (5-12-13 triangle: both ends on the grid)
+        member(fr, cp, (6 * sx * S, -19 * S, LZ), (-5 * sx, -12, 0), up, 13, [(0, 0, 13), (1, 0, 13)], {0, 13})
+        floor_holes |= {(6 * sx, -19), (sx, -31)}
+    for x, y in floor_holes:
+        fr.pin("2780", 0, (x * S, y * S, 28), axis="z")      # through both layers and the floor's Technic plate
+    for p in V:
+        fr.pin("4519", 71, v3(p * S, 30), axis="z")          # corner axle: both beams and the leg's swivel block
+    fr.step("Bottom frame")
+    m.place(fr)
+    m.step("Bottom frame")
+    # ---- the six legs, leaning out to the three tower tops
+    def outward(i):
+        j = {0: 1, 1: 0, 2: 3, 3: 2, 4: 5, 5: 4}[i]           # the other end of this corner's D beam
+        e = (V[i] - V[j]) / np.linalg.norm(V[i] - V[j])
+        n = np.array([-e[1], e[0]])
+        if n @ (V[i] + V[j]) < 0:
+            n = -n
+        return e, n
+    towers = [("front", 2, 1), ("back", 4, 3), ("front", 0, 5)]     # clockwise, so the tower's y points outwards
+    cosines = {}
+    for kind, a, b in towers:
+        ea, _ = outward(a)
+        eb, _ = outward(b)
+        lo, hi = 0.15, 0.8
+        for _ in range(60):
+            c = (lo + hi) / 2
+            dist = np.linalg.norm(V[a] + LEG_N * c * ea - V[b] - LEG_N * c * eb)
+            lo, hi = (c, hi) if dist > TOP_W[kind] else (lo, c)
+        cosines[a] = cosines[b] = (lo + hi) / 2
+    tops = {}
+    for i in range(6):
+        e, nrm = outward(i)
+        e3, n3 = v3(e), v3(nrm)
+        rot = axes("x", up, "y", np.cross(e3, up))
+        m.add("6536", 72, v3(V[i] * S, 50), rot)                       # swivel block on the corner axle
+        c = cosines[i]
+        s = math.sqrt(1 - c * c)
+        B = v3((V[i] - e) * S, 50)
+        dirv = c * e3 + s * up
+        member(m, cp, B, dirv, n3, LEG_N, [(1, 0, LEG_N), (2, 0, LEG_N)], {0, LEG_N})
+        m.pin("6558", 0, B + n3 * S, axis=n3)
+        T_pin = B + dirv * LEG_N * S
+        T_ax = T_pin + e3 * S
+        m.add("6536", 72, T_ax, rot)
+        if i in (0, 1):
+            m.pin("32073", 71, T_pin, axis=n3)                           # also through the hoop
+        else:
+            m.pin("6558", 0, T_pin + n3 * S, axis=n3)
+        tops[i] = (T_pin, T_ax, e3, n3)
+    m.step("Legs")
+    # ---- front hoop on the two front legs
+    T_l, T_r = tops[0][0], tops[1][0]
+    n3 = tops[1][3]
+    cphi = (T_r[0] / S - BAR_N / 2) / HOOP_N
+    sphi = math.sqrt(1 - cphi * cphi)
+    jt = {}
+    for i, T in ((0, T_l), (1, T_r)):
+        e3 = tops[i][2]
+        dj = -cphi * e3 + sphi * up
+        member(m, cp, T, dj, n3, HOOP_N, [(-1, 0, HOOP_N), (-2, 0, HOOP_N)], {0, HOOP_N})
+        jt[i] = T + dj * HOOP_N * S
+    member(m, cp, jt[0], (1, 0, 0), n3, BAR_N, [(-3, 0, BAR_N), (-4, 0, BAR_N)], {0, BAR_N})
+    for i in (0, 1):
+        m.pin("3705", 71, jt[i] - n3 * 2.5 * S, axis=n3)
     m.step("Front hoop")
-    return gap
+    # ---- tower tops, cowls and actuator mounts (each tower on its own grid: x from leg a's top axle to leg b's)
+    pivots = []
+    for kind, a, b in towers:
+        d = TOP_W[kind]
+        Ta, Tb = tops[a][1], tops[b][1]
+        xh = (Tb - Ta)[:2] / np.linalg.norm((Tb - Ta)[:2])
+        yh = np.array([-xh[1], xh[0]])
+        assert yh @ Ta[:2] > 0
+        zT = Ta[2]
+        loc = lambda p: np.array([(p[:2] - Ta[:2]) @ xh, (p[:2] - Ta[:2]) @ yh]) / S
+        ea_l = np.array([tops[a][2][:2] @ xh, tops[a][2][:2] @ yh])
+        eb_l = np.array([tops[b][2][:2] @ xh, tops[b][2][:2] @ yh])
+        t = tower(kind, d, cp, cc, ct, zT, ea_l, eb_l,
+                  [(loc(tops[i][0]), loc(v3((V[i] - tops[i][2][:2]) * S))) for i in (a, b)])
+        ang = math.degrees(math.atan2(xh[1], xh[0]))
+        m.place(t, (Ta[0], Ta[1], zT + 10), rz(ang))
+        ps = []
+        for px in t.info["pivots"]:
+            g = Ta[:2] + (xh * px + yh * MOUNT_Y) * S
+            ps.append(np.array([g[0], g[1], zT + 10 - 68]))   # middle of the swivel block on the mount's pin
+        pivots.append(ps)
+    m.step("Tower tops, cowls and actuator mounts")
+    # ---- floor, seat and controls
+    m.place(floor_deck(cp, cc, ct, V, floor_holes, fr, outward))
+    m.step("Floor, seat and controls")
+    return m, pivots
 
 
-def _sq(c, ang, half):
-    co, si = math.cos(ang), math.sin(ang)
-    return [np.array([c[0] + co * dx - si * dy, c[1] + si * dx + co * dy]) for dx, dy in
-            ((-half, -half), (half, -half), (half, half), (-half, half))]
-
-
-def _hit(p, q):
-    for poly in (p, q):
-        for i in range(4):
-            e = poly[(i + 1) % 4] - poly[i]
-            n = np.array([-e[1], e[0]])
-            a = [n @ v for v in p]; b = [n @ v for v in q]
-            if max(a) <= min(b) + 1e-6 or max(b) <= min(a) + 1e-6:
-                return False
-    return True
+def tower(kind, d, cp, cc, ct, zT, ea, eb, legs):
+    """Tower top (light grey deck on the two leg-top axles), the cowl hanging under it and the two actuator
+    mounts. Local frame: x from leg a's top axle (0, 0) to leg b's (d, 0), y outwards, z = 0 under the deck."""
+    t = Model(f"xl-tower-{kind}", f"{'Front' if kind == 'front' else 'Back'} tower top and cowl")
+    # deck: Technic plates at both axles, plates, a crossing layer and tiles
+    poly = [(-2, -1), (d + 2, -1), (d + 2, 0), (d / 2 + 3.6, 6), (d / 2 - 3.6, 6), (-2, 0)]
+    deck = {(i, j) for i in range(-3, d + 3) for j in range(-1, 6) if inside((i + 0.5, j + 0.5), poly)}
+    motor = {(int(round(d / 2)) + a, 2 + b) for a in (-1, 0) for b in (-1, 0)} if kind == "back" else set()
+    for _ in range(6):                          # drop deck cells that would not be tied in
+        dk = Model("deck")
+        used = set()
+        for x0 in (0, d):
+            dk.add("3709b", cp, (x0 * S, 0, PLATE), I3)
+            used |= {(x0 + k, j) for k in (-2, -1, 0, 1) for j in (-1, 0)}
+        fill(dk, deck - used, PLATES, cp, PLATE, "y")
+        used = set()
+        for x0, lo in ((0, -1), (d, d - 4)):
+            dk.add("32001", cp, ((lo + 3) * S, 0, 2 * PLATE), I3)
+            used |= {(lo + k, j) for k in range(6) for j in (-1, 0)}
+        fill(dk, deck - used, PLATES, cp, 2 * PLATE, "x")
+        fill(dk, deck - motor, TILES, cp, 3 * PLATE, "x")
+        if motor:
+            fill(dk, motor, PLATES, cp, 3 * PLATE, "x")
+        rep = _check.connections(dk)
+        if rep["pieces"] == 1:
+            break
+        comp = rep["component"]
+        main_c = comp[0]
+        placed = list(dk.walk())
+        for i, c in enumerate(comp):
+            if c != main_c:
+                x, y = placed[i][2][:2] / S
+                deck -= {(int(math.floor(x + dx)), int(math.floor(y + dy))) for dx in (-0.4, 0.4) for dy in (-0.4, 0.4)}
+    t.items += dk.items
+    for x0 in (0, d):
+        t.pin("32062", 0, (x0 * S, 0, -4), axis="z")           # axle: leg-top swivel block into the deck
+    t.step("Tower top")
+    # actuator mounts: two bricks and a plate with a pin underneath; the actuator's swivel hangs on the pin
+    pivots = [int(round(d / 2 - 2.2)), int(round(d / 2 + 2.2))]
+    for px in pivots:
+        t.add("3003", cp, (px * S, MOUNT_Y * S, 0), I3)
+        t.add("3003", cp, (px * S, MOUNT_Y * S, -BRICK), I3)
+        t.add("2476a", cp, (px * S, MOUNT_Y * S, -2 * BRICK), I3)
+    t.step("Actuator mounts")
+    # cowl: a hollow wedge of bricks hanging under the deck, its sloped inner face along the legs
+    (ta, ba), (tb, bb) = legs
+    z_leg_top, z_leg_bot = -10, 50 - (zT + 10)
+    def y_in(z):
+        f = (z - z_leg_top) / (z_leg_bot - z_leg_top)
+        return ((ta[1] + tb[1]) / 2) * (1 - f) + ((ba[1] + bb[1]) / 2) * f
+    def sd(q, origin, e, sign):
+        return sign * (e[0] * (q[1] - origin[1]) - e[1] * (q[0] - origin[0]))
+    mid = (d / 2, 1.0)
+    sa = 1 if sd(mid, (0, 0), ea, 1) > 0 else -1
+    sb = 1 if sd(mid, (d, 0), eb, 1) > 0 else -1
+    k = 0
+    above = deck
+    while (zT + 10) - BRICK * (k + 1) >= FLOOR_TOP:
+        top = -BRICK * k
+        yi = y_in(top - 12)
+        R = set()
+        for i in range(-25, d + 25):
+            for j in range(-14, 2):
+                q = (i + 0.5, j + 0.5)
+                if q[1] >= yi and sd(q, (0, 0), ea, sa) >= 1 and sd(q, (d, 0), eb, sb) >= 1:
+                    R.add((i, j))
+        ringc = {c for c in R if c[1] + 0.5 < yi + 2 or c[1] == 1
+                 or sd((c[0] + .5, c[1] + .5), (0, 0), ea, sa) < 3 or sd((c[0] + .5, c[1] + .5), (d, 0), eb, sb) < 3}
+        while ringc:                       # every brick has to hang from the course above it
+            trial = fill(Model("trial"), ringc, BRICKS, cc, top, "x" if k % 2 else "y")
+            bad = [set(b) for _, b in trial if not set(b) & above]
+            if not bad:
+                break
+            for b in bad:
+                ringc -= b
+        if ringc:
+            fill(t, ringc, BRICKS, cc, top, "x" if k % 2 else "y")
+        above = ringc
+        k += 1
+    cap(t, cc, lambda pid, q: q[2] < -4)
+    t.step("Cowl")
+    if kind == "back":                                         # the seventh motor (belt tensioner) on the back top
+        mx = int(round(d / 2))
+        for zz in (1, 2):
+            t.add("3003", 0, (mx * S, 2 * S, 3 * PLATE + BRICK * zz), I3)
+        t.add("14769", ct, (mx * S, 2 * S, 3 * PLATE + 2 * BRICK + PLATE), I3)
+        t.step("Seventh motor")
+    t.info = {"pivots": pivots}
+    return t
 
 
 def ring(x0, x1, y0, y1, t=2):
@@ -637,142 +784,116 @@ def seat(d, z, pedestal):
     d.step("Bucket seat")
 
 
-def deck(cp, cc, ct):
-    """Floor plates and tiles on the front side's grid (cell (i, j) = front-side stud x = i, row y = j + 0.5),
-    with the seat, storage box, stick column, throttle and pedals. Returns the model, placed by the caller."""
-    o1, R1 = pframe(1)
-    d = Model("xl-platform-deck", "Floor, seat and controls")
-    # side cells of the other two floor sides, as squares in the front side's frame (tile cells may carry the floor)
-    blocked, carry = [], []
-    for k in (0, 2):
-        o, Rk = pframe(k)
-        ang = math.atan2(Rk[1, 0], Rk[0, 0])
-        mid0, mid1 = PLATEAU + TOWER_C + 2, SIDE - PLATEAU - TOWER_C - 3
-        for x in range(0, SIDE + 1):
-            for y in (-0.5, 0.5):
-                c = o + Rk @ np.array([x * S, y * S, 0])
-                c = R1.T @ (c - o1)
-                sq = _sq(c[:2] / S, ang, 0.5)
-                (carry if (y == 0.5 and mid0 <= x <= mid1) else blocked).append(sq)
-    cells, inside_cells = set(), set()
-    for i in range(-2, SIDE + 3):
-        for j in range(-1, 52):
-            sq = _sq((i, j + 0.5), 0.0, 0.48)
-            if any(_hit(sq, b) for b in blocked):
-                continue
-            # inside the triangle (or on a tile cell of a side)
-            c = o1 + R1 @ np.array([i * S, (j + 0.5) * S, 0])
-            inside = all((c[:2] - pframe(k)[0][:2]) @ pframe(k)[1][:2, 1] >= 0.5 * S for k in (0, 2))
-            if inside and not any(_hit(sq, b) for b in carry):
-                inside_cells.add((i, j))
-            if inside or any(_hit(sq, b) for b in carry):
-                cells.add((i, j))
-    cells = {(i, j) for (i, j) in cells if 0 <= i <= SIDE}
-    # keep off the front side's own tower walls (outer row) and corner posts
-    wall_reach = 2 + PLATEAU + TOWER_C
-    cells -= {(i, -1) for i in range(0, wall_reach)} | {(i, -1) for i in range(SIDE - wall_reach + 1, SIDE + 1)}
-    cells -= {(0, 0), (1, 0), (0, -1), (SIDE, 0), (SIDE, -1), (SIDE - 1, 0)}
-    tongue = box(21, 37, -13, -1)
-    cells |= tongue
-    seat_pan = box(19, 38, 7, 26)
-    seat_back = box(19, 38, 26, 29)
-    sbox = box(23, 34, 30, 34)
-    column = box(27, 31, -8, -4)
-    pedals = {(24, -11), (24, -10), (33, -11), (33, -10)}
-    throttle = box(14, 16, 14, 16)
-    pedestal = box(21, 36, 9, 29)          # the seat stands on a pedestal 2 studs in from its edges
-    assert seat_pan | seat_back | sbox <= cells
-    used = pedestal | sbox | column | pedals | throttle
+def place_tplates(m, color, holes, cells, z_top, strips=()):
+    """Technic plates (2x4, 2x6, 2x8) on `cells` so that every point in `holes` is a plate hole: first the given
+    strips (axis, line, from, to), then one plate per remaining hole. Returns the cells they cover."""
+    used = set()
+    todo = set(holes)
+    for axis, fixed, a0, a1 in strips:
+        tplate_strip(m, color, axis, fixed, a0, a1, z_top, used)
+        todo -= {(k, fixed) if axis == "x" else (fixed, k) for k in range(a0 + 1, a1)}
     assert used <= cells, sorted(used - cells)[:6]
-    front = floor_side(cp, cc, ct, front=True)
-    from lego import check as _check
+    for h in sorted(todo, key=lambda p: (p[1], p[0])):
+        if h not in todo:
+            continue
+        best = None
+        for L in (8, 6, 4):
+            for along in ("x", "y"):
+                for k in range(1, L):
+                    if along == "x":
+                        x0, y = h[0] - k, h[1]
+                        block = {(x0 + a, y + b) for a in range(L) for b in (-1, 0)}
+                        hs = {(x0 + a, y) for a in range(1, L)}
+                    else:
+                        x, y0 = h[0], h[1] - k
+                        block = {(x + b, y0 + a) for a in range(L) for b in (-1, 0)}
+                        hs = {(x, y0 + a) for a in range(1, L)}
+                    if block <= cells and not block & used:
+                        score = (len(hs & todo), L)
+                        if best is None or score > best[0]:
+                            best = (score, along, block, hs, (x0 + L / 2, y) if along == "x" else (x, y0 + L / 2), L)
+        assert best, f"no Technic plate fits hole {h}"
+        _, along, block, hs, c, L = best
+        m.add(TPLATES[(2, L)], color, (c[0] * S, c[1] * S, z_top), I3 if along == "x" else rz(90))
+        used |= block
+        todo -= hs
+    return used
+
+
+def floor_deck(cp, cc, ct, V, holes, frame, outward):
+    """Floor plate (the CAD's shape: hexagon, front tongue, back ears), with the seat and controls."""
+    f = Model("xl-platform-floor", "Floor, seat and controls")
+    hexp = [tuple(p) for p in V]
+    tongue = [(-8, -16), (8, -16), (8, -31), (7, -32), (-7, -32), (-8, -31)]
+    ear_r = [(18.6, -1.0), (23.5, 8.0), (23.5, 16.5), (20.5, 19.5), (11.5, 19.5), (10, 17)]
+    ear_l = [(-x, y) for x, y in ear_r][::-1]
+    back = [(-8, 16), (8, 16), (8, 18), (-8, 18)]
+    cells = set()
+    for i in range(-26, 26):
+        for j in range(-34, 21):
+            q = (i + 0.5, j + 0.5)
+            if any(inside(q, P) for P in (hexp, tongue, ear_r, ear_l, back)):
+                cells.add((i, j))
+    # keep clear of the corner swivel blocks and the bottoms of the legs
+    for k in range(6):
+        e, n = outward(k)
+        segs = [(V[k] - e, V[k])] + [(V[k] - 1.3 * e + n * o, V[k] + 0.3 * e + n * o) for o in (1, 2)]
+        cells = {c for c in cells if all(seg_dist((c[0] + .5, c[1] + .5), a, b) >= 1.25 for a, b in segs)}
+    # seat (19 studs wide, so it sits half a stud right of the middle), stick column, pedals, throttle
+    SX, SY = -28, -14                       # the seat is drawn on its own old grid; this moves it onto the floor
+    pedestal = {(i + SX, j + SY) for i, j in box(21, 36, 9, 29)}
+    column = box(-2, 2, -27, -23)
+    pedals = {(-4, -15), (-4, -14), (5, -15), (5, -14)}
+    throttle = box(-14, -12, 0, 2)
+    used = pedestal | column | pedals | throttle
+    assert {(i + SX, j + SY) for i, j in box(19, 38, 7, 29)} <= cells
+    assert used <= cells, sorted(used - cells)[:6]
     for _ in range(8):
-        d.items = []
-        fill(d, cells, PLATES, cp, Z_MEM + PLATE, "y")
-        fill(d, cells - used, TILES, 71, Z_FLOOR, "x")
-        fill(d, used, PLATES, 71, Z_FLOOR, "x")
-        t = Model("deck-test")
-        t.place(front, (0, 0, 0), I3)
-        t.place(d, (-0.5 * S, 0, 0), I3)
+        f.items = []
+        strips = [("x", -HY, -8, 8), ("x", HY, -8, 8), ("y", 0, -30, -18)] + [("y", x, -16, 16) for x in (-8, 0, 8)]
+        tp = place_tplates(f, cp, holes, cells, F0 + PLATE, strips)
+        fill(f, cells - tp, PLATES, cp, F0 + PLATE, "x")
+        fill(f, cells, PLATES, cp, F0 + 2 * PLATE, "y")
+        fill(f, cells - used, TILES, 72, FLOOR_TOP, "x")
+        fill(f, used, PLATES, 72, FLOOR_TOP, "x")
+        t = Model("floor-test")
+        t.place(frame)
+        t.place(f)
         rep = _check.connections(t)
         loose = set()
         for x, y, z in rep["loose_positions"]:
             for dx in (-0.5, 0, 0.5):
                 for dy in (-0.5, 0, 0.5):
-                    c_ = (int(math.floor((x + 0.5 * S) / S + dx)), int(math.floor(y / S + dy)))
+                    c_ = (int(math.floor(x / S + dx)), int(math.floor(y / S + dy)))
                     if c_ in cells and c_ not in used:
                         loose.add(c_)
         if not loose and rep["pieces"] == 1:
             break
         cells -= loose
-    d.step("Floor plates and tiles")
-    # joists under the floor (the real floor has fore-and-aft beams): Technic bricks along y under the floor plates,
-    # from the front side back to 2 studs short of the side members
-    def reach(i):
-        j = 1
-        while all((i + di, j) in inside_cells and (i + di, j) in cells for di in (-2, -1, 0, 1, 2)):
-            j += 1
-        return j
-    sizes = sorted([k[1] for k in TBRICKS], reverse=True)
-    for pair in ((14, SIDE - 14), (28, SIDE - 28)):          # mirror pairs (cell i mirrors SIDE - i)
-        n = min(reach(i) for i in pair) - 1
-        n -= n % 2                                             # even lengths: no 1x1 ends
-        for i in pair:
-            y = 1
-            while y < n + 1:
-                L = next(L for L in sizes if L <= n + 1 - y)
-                d.add(TBRICKS[(1, L)], cp, ((i + 0.5) * S, (y + L / 2) * S, Z_MEM), rz(90))
-                y += L
-    d.step("Floor joists")
-    z = Z_FLOOR
-    seat(d, z, pedestal)
-    # storage box behind the seat (navy, grey lid)
-    bt = stack(d, ring(23, 34, 30, 34, 1), cc, z, 14)
-    fill(d, sbox, PLATES, cp, bt + PLATE, "x")
-    fill(d, sbox, TILES, cp, bt + 2 * PLATE, "y")
-    d.step("Storage box")
-    # stick column on the floor tongue: 4x4 round bricks, a round cap and the stick
+    f.step("Floor")
+    z = FLOOR_TOP
+    s = Model("xl-seat", "Bucket seat")
+    seat(s, 0, None)
+    f.place(s, (SX * S, SY * S, z), I3)
+    f.step("Bucket seat")
     zc = z
     for _ in range(12):
         zc += BRICK
-        d.add("87081", 72, (29 * S, -6 * S, zc), I3)
-    d.add("60474", 72, (29 * S, -6 * S, zc + PLATE), I3)
-    d.add("3941", 0, (29 * S, -6 * S, zc + PLATE + BRICK), I3)
-    d.add("15535", 0, (29 * S, -6 * S, zc + PLATE + BRICK + PLATE), I3)
-    d.pin("3706", 0, (29 * S, -6 * S, zc + PLATE + BRICK + 40), axis="z")
-    d.add("3713", 0, (29 * S, -6 * S, zc + PLATE + BRICK + 90), rx(90))
-    # pedals and throttle
-    for i in (24, 33):
-        d.add("3040b", 0, ((i + 0.5) * S, -10.5 * S, z + BRICK), rz(180))
-    tt = stack(d, throttle, 72, z, 3)
-    d.add("3941", 0, (15 * S, 15 * S, tt + BRICK), I3)
-    d.add("15535", 0, (15 * S, 15 * S, tt + BRICK + PLATE), I3)
-    d.pin("3705", 0, (15 * S, 15 * S, tt + BRICK + 30), axis="z")
-    d.add("3713", 25, (15 * S, 15 * S, tt + BRICK + 70), rx(90))
-    d.step("Stick, throttle and pedals")
-    return d
-
-
-def platform(cp, cc, ct):
-    m = Model("xl-platform", "Motion platform")
-    side = floor_side(cp, cc, ct)
-    front = floor_side(cp, cc, ct, front=True)
-    for k in range(3):
-        o, Rk = pframe(k)
-        m.place(front if k == 1 else side, o, Rk)
-    m.step("Floor triangle and towers")
-    o1, R1 = pframe(1)
-    m.place(deck(cp, cc, ct), o1 + R1 @ np.array([-0.5 * S, 0, 0]), R1)
-    m.step("Floor, seat and controls")
-    pivots = []
-    for k in range(3):
-        o, Rk = pframe(k)
-        p_start = o + Rk @ np.array([(MOUNT_X + 0.5) * S, -3 * S, 0])
-        o2, R2 = pframe((k - 1) % 3)
-        p_end = o2 + R2 @ np.array([(SIDE - MOUNT_X - 0.5) * S, -3 * S, 0])
-        zp = Z_MEM + MOUNT_C * BRICK - PLATE - 10                 # middle of the swivel block hanging on the pin
-        pivots.append((np.r_[p_start[:2], zp], np.r_[p_end[:2], zp]))
-    return m, pivots
+        f.add("87081", 72, (0, -25 * S, zc), I3)
+    f.add("60474", 72, (0, -25 * S, zc + PLATE), I3)
+    f.add("3941", 0, (0, -25 * S, zc + PLATE + BRICK), I3)
+    f.add("15535", 0, (0, -25 * S, zc + PLATE + BRICK + PLATE), I3)
+    f.pin("3706", 0, (0, -25 * S, zc + PLATE + BRICK + 40), axis="z")
+    f.add("3713", 0, (0, -25 * S, zc + PLATE + BRICK + 90), rx(90))
+    for i in (-4, 5):
+        f.add("3040b", 0, ((i + 0.5) * S, -14.5 * S, z + BRICK), rz(180))
+    tt = stack(f, throttle, 72, z, 3)
+    f.add("3941", 0, (-13 * S, 1 * S, tt + BRICK), I3)
+    f.add("15535", 0, (-13 * S, 1 * S, tt + BRICK + PLATE), I3)
+    f.pin("3705", 0, (-13 * S, 1 * S, tt + BRICK + 30), axis="z")
+    f.add("3713", 25, (-13 * S, 1 * S, tt + BRICK + 70), rx(90))
+    f.step("Stick, throttle and pedals")
+    return f
 
 
 # ===========================================================================
@@ -823,22 +944,30 @@ def place_leg(main, gb, gt, cb, ct):
         zm += BRICK
         main.add("3003", 0, OB + u * zm + v * 40, Rp)
     main.add("14769", ct, OB + u * (zm + PLATE) + v * 40, Rp)
-    # the rod: two axles joined by an axle joiner above the tube, running from the bottom block into the top block
+    # the rod: a long axle and one or two more, joined by axle joiners above the tube, from the bottom block
+    # into the top block
+    AX = (("3708", 240), ("23948", 220), ("3737", 200), ("60485", 180), ("3707", 160), ("44294", 140),
+          ("3706", 120), ("32073", 100), ("3705", 80))
     best = None
-    for a1, l1 in (("50450", 640), ("50451", 320)):
-        for a2, l2 in (("3708", 240), ("3737", 200), ("3707", 160), ("3706", 120), ("50451", 320)):
+    for first in (("50450", 640), ("50451", 320)):
+        for more in [(x,) for x in AX + (("50451", 320),)] + [(x, y) for x in AX for y in AX if x[1] >= y[1]]:
+            rod = (first,) + more
             for s0 in range(-8, -1):
-                end = s0 + l1 + l2
-                j = s0 + l1                              # joiner centre
-                # the rod runs right through the top block (sticking out up to a stud) and clear of the tube
-                if L + 11 <= end <= L + 30 and j - 20 > tube_top + 4 and j + 20 < L - 12:
-                    cand = (end - L, a1, l1, a2, l2, s0)
+                end = s0 + sum(l for _, l in rod)
+                joins = [s0 + sum(l for _, l in rod[:k]) for k in range(1, len(rod))]
+                # right through the top block (sticking out up to a stud), joiners clear of the tube and the block
+                if L + 11 <= end <= L + 30 and all(j - 20 > tube_top + 4 and j + 20 < L - 12 for j in joins) and \
+                        all(b_ - a_ >= 60 for a_, b_ in zip(joins, joins[1:])):
+                    cand = (len(rod), end - L, rod, s0)
                     best = cand if best is None or cand < best else best
-    assert best, f"no axle pair fits a leg of {L:.0f} LDU"
-    _, a1, l1, a2, l2, s0 = best
-    main.pin(a1, 71, OB + u * (s0 + l1 / 2), axis=u)
-    main.add("6538a", 0, OB + u * (s0 + l1), axes("y", u, "z", v))
-    main.pin(a2, 71, OB + u * (s0 + l1 + l2 / 2), axis=u)
+    assert best, f"no axles fit a leg of {L:.0f} LDU"
+    _, _, rod, s0 = best
+    z = s0
+    for k, (pid, l) in enumerate(rod):
+        if k:
+            main.add("6538a", 0, OB + u * z, axes("y", u, "z", v))
+        main.pin(pid, 71, OB + u * (z + l / 2), axis=u)
+        z += l
     return L
 
 
@@ -857,19 +986,21 @@ def build(p):
     Lb = float(np.linalg.norm(B0 - A0))
     ux = (B0 - A0) / Lb
     length = round(Lb)
-    pivots_x = (5, length - 5)
+    half = length // 2
+    pivots_x = (half - 26, length - half + 26)        # the real base pivots are 637 mm either side of the middle
     ls = long_side(cb, ct, length, pivots_x)
     ang = math.degrees(math.atan2(ux[1], ux[0]))
+    shift = ux * (Lb - length) / 2                    # share the closing gap between both corner nodes
     base_piv = []
     for k in range(3):
         Rk = R(120 * k)
-        pos = Rk @ np.array([A0[0] * S, A0[1] * S, 0.0])
+        pos = Rk @ np.array([(A0[0] + shift[0]) * S, (A0[1] + shift[1]) * S, 0.0])
         main.place(ls, pos, Rk @ rz(ang))
-        end = Rk @ np.array([B0[0] * S, B0[1] * S, 0.0])
-        for q in (pos, end):
-            main.pin("2780", 0, (q[0], q[1], 20), axis="z")
+        for q in (A0, B0):
+            w_ = Rk @ np.array([q[0] * S, q[1] * S, 0.0])
+            main.pin("2780", 0, (w_[0], w_[1], 20), axis="z")
         for px in pivots_x:
-            w_ = Rk @ np.array([(A0[0] + ux[0] * px) * S, (A0[1] + ux[1] * px) * S, 0.0])
+            w_ = Rk @ np.array([(A0[0] + shift[0] + ux[0] * px) * S, (A0[1] + shift[1] + ux[1] * px) * S, 0.0])
             base_piv.append(np.array([w_[0], w_[1], D_TOP + 4 * BRICK + 2 * PLATE + 10]))
     main.step("Long sides and corner nodes")
     plat, ppiv = platform(cp, cc, ct)
@@ -877,13 +1008,16 @@ def build(p):
     z_plat = 1143 * MM - ppiv[0][0][2]
     main.place(plat, (0, 0, z_plat), I3)
     main.step("Platform")
-    # pair base pivots with platform pivots: long side k (angle 330 + 120k) holds the pair for the tower above it
+    # each long side's pair of base pivots goes to the tower above it, left to left and right to right
     legs = []
     for k in range(3):
-        b_right, b_left = base_piv[2 * k], base_piv[2 * k + 1]
-        tj = (k + 2) % 3
-        t_left, t_right = ppiv[tj]
-        legs += [(b_right, t_right + np.array([0, 0, z_plat])), (b_left, t_left + np.array([0, 0, z_plat]))]
+        bp = base_piv[2 * k: 2 * k + 2]
+        mid = (bp[0] + bp[1])[:2] / 2
+        tw = min(ppiv, key=lambda ps: -((ps[0] + ps[1])[:2] @ mid))
+        tang = np.array([-mid[1], mid[0]])
+        bp = sorted(bp, key=lambda p: p[:2] @ tang)
+        tp = sorted(tw, key=lambda p: p[:2] @ tang)
+        legs += [(b, t + np.array([0, 0, z_plat])) for b, t in zip(bp, tp)]
     lens = [place_leg(main, b, t, cb, ct) for b, t in legs]
     main.step("Six actuators")
     build.info = {"closure_ldu": round((Lb - length) * S, 3), "platform_z": round(z_plat, 1),

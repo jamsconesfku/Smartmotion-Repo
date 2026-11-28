@@ -37,6 +37,9 @@ Claude designs LEGO sets in code; Sam opens them in **BrickLink Studio** to chec
 - **Bent liftarms at 53.13°** (3-4-5 triangle) keep every hole on the grid: 3 across, 4 up per 5 holes.
 - Use common parts with plain LDraw numbers. LDraw "shortcut" assemblies such as the linear actuator `40918-f1` did **not** open in Studio (Sam, 28 Nov 2026: the six legs were missing) and the half bush `32123b` showed as "?". v2 legs are beams and pins only.
 - Round parts can sit at any angle on one stud; square parts at 60° to each other need about 28 LDU between centres.
+- A frame of "tubes": `member()` in LG-002's model makes each tube from two Technic beams pinned together with staggered joints. Beams at any angle join a flat frame or a deck through a cross block (`6536`) on an upright axle: its sideways pin hole takes the beam's pin.
+- Flat beam frames hinged on one axle at each corner close exactly whatever the angles (LG-002's hexagon); a 5-12-13 or 3-4-5 triangle keeps both ends of a sloping beam on the grid so it can be pinned at both ends.
+- Build the sub-model's own frame as a proper turn (x along the part, y to its left); a frame with y to the right comes out mirrored.
 - Curved slopes (2x1 `11477`, 2x2 `15068`, 4x1 `61678`) are high at their local +y end and curve down towards -y; `11477` and `15068` have their origin at the bottom face, `61678` at the top. `curved()` in LG-002's model lays them along an edge.
 - `cap()` in LG-002's model tiles the bare studs a sub-model leaves showing (the review found about 300). Check the pictures for studs before publishing: a smooth model looks far more like the real thing.
 
@@ -57,7 +60,7 @@ For large shapes made of ordinary bricks (ships, buildings), describe the shape 
 | ID | Set | Notes |
 |---|---|---|
 | LG-003 | RMS Titanic, 1:200 (`lego/titanic`) | Other sets. 1.35 m long, 3,536 pieces, ordinary bricks, plates and tiles packed by `voxel.py`. Two-stud hull walls with staggered joints, crossed two-layer floor and decks, bulkheads; three minifigure cabins (16 plates headroom, studded floor, doorways) under a boat deck that lifts off in three sections; window rows of black bricks; four yellow funnels leaning back 5° on friction pins through Technic 1 x 1 bricks; masts on Technic axles; 16 lifeboats. v2: cabins, stronger walls, tilted yellow funnels (Sam, 28 Nov 2026). |
-| LG-002 | SmartMotion 6-DOF simulator, large model (`lego/sim-6dof-xl`) | About 1:3, 3,353 pieces, 72 x 63 x 56 cm. Box-section base on Technic-plate cores with round corner nodes, full centre box, sloped gussets, round actuators (2x2 round bricks on a sliding axle rod, servo motor, belt plate), tapered towers, floor on joists, bucket seat shaped with curved slopes. v2: review fixes (seat shape, joists, tiles over bare studs). |
+| LG-002 | SmartMotion 6-DOF simulator, large model (`lego/sim-6dof-xl`) | About 1:3, 4,197 pieces, about 77 x 66 x 60 cm, laid out tube by tube from the CAD. Base with the real proportions (box-section ducts, round corner nodes, centre box, gussets); platform frame of light grey Technic beams (two beams per tube): hexagon bottom frame, six legs leaning out to three tower tops, front hoop, navy cowls, floor in the CAD's shape; round actuators; bucket seat. v3: frame redone after Sam's review of v2. |
 | LG-001 | SmartMotion 6-DOF motion simulator (`lego/sim-6dof`) | About 1:9, 561 pieces, from Sam's CAD (DOC-10). Six beam-built actuator legs on swivel blocks; platform pose solved from the leg lengths. v3: smooth grey tower tops and mounts after Sam's Studio check of v2. |
 
 ## The simulator set (LG-001): measurements from the CAD (DOC-10)
