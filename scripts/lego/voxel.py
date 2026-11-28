@@ -5,6 +5,8 @@ A cell is one stud square and one plate high: (x, y, z) with x, y in studs and z
   's'  solid: a brick (3 plates) or a plate may cover it
   'p'  plate only (decks, floors, roofs: they have to reach over the walls below)
   't'  tile (smooth top, nothing above it)
+A colour may be a (colour, group) pair: parts never join cells of different groups, so a group can be a
+section that lifts off (it only sits on the studs below it).
 
 `pack()` fills the cells layer by layer with the cheapest common parts, longest first, and
 prefers a part that sits across two or more parts below it, so joints are staggered like a
@@ -73,7 +75,55 @@ def _big_plates(cells, z, todo_xy, owner, parts):
             _place(owner, parts, colour, x0, y0, z, w, l, h, pid, turned)
 
 
-def _fill(cells, todo, owner, parts, stagger, max_brick, order=None, offsets=False):
+def _ends(w, l):
+    """Directions of a part's ends: the joints that matter in a wall run across its length."""
+    if w > l:
+        return ((1, 0), (-1, 0))
+    if l > w:
+        return ((0, 1), (0, -1))
+    return ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+
+def _aligned(foot, z, cells, owner, w, l):
+    """How many of a part's end edges would sit straight over a joint in the layer below
+    (a 'straight joint': the weak spot in a wall). 0 means every joint is staggered."""
+    fs = set(foot)
+    n = 0
+    for a, b in foot:
+        o1 = owner.get((a, b, z - 1))
+        if o1 is None:
+            continue
+        for c in ((a + dx, b + dy) for dx, dy in _ends(w, l)):
+            if c in fs or (c[0], c[1], z) not in cells:
+                continue
+            o2 = owner.get((c[0], c[1], z - 1))
+            if o2 is not None and o2 != o1:
+                n += 1
+    return n
+
+
+def joints(parts, cells):
+    """Report on the bricks: (straight joint faces, all joint faces). A joint is where a brick's end meets
+    the next part in the same layer; it is straight when the layer below has a joint in the same place."""
+    own = _owner(parts)
+    straight = total = 0
+    for i, p in enumerate(parts):
+        if p["h"] != 3:
+            continue
+        foot = {(p["x"] + dx, p["y"] + dy) for dx in range(p["w"]) for dy in range(p["l"])}
+        for a, b in foot:
+            for c in ((a + dx, b + dy) for dx, dy in _ends(p["w"], p["l"])):
+                j = own.get((c[0], c[1], p["z"]))
+                if c in foot or j is None or j == i:
+                    continue
+                total += 1
+                o1, o2 = own.get((a, b, p["z"] - 1)), own.get((c[0], c[1], p["z"] - 1))
+                if o1 is not None and o2 is not None and o1 != o2:
+                    straight += 1
+    return straight, total
+
+
+def _fill(cells, todo, owner, parts, stagger, max_brick, order=None, offsets=False, joint=24, brick_z=None):
     """Cover the cells in `todo` (layer by layer) with parts, adding to owner/parts."""
     by_z = {}
     for (x, y, z) in todo:
@@ -86,7 +136,8 @@ def _fill(cells, todo, owner, parts, stagger, max_brick, order=None, offsets=Fal
                 continue
             colour, kind = cells[(x, y, z)]
             cands = SHAPES["tile"] if kind == "t" else (
-                SHAPES["plate"] if kind == "p" else SHAPES["brick"] + SHAPES["plate"])
+                SHAPES["plate"] if kind == "p" or (brick_z is not None and z not in brick_z)
+                else SHAPES["brick"] + SHAPES["plate"])
             best, best_s = None, None
             for w, l, h, pid, turned in cands:
                 if max_brick and h == 3 and max(w, l) > max_brick:
@@ -112,7 +163,8 @@ def _fill(cells, todo, owner, parts, stagger, max_brick, order=None, offsets=Fal
                         foot = [(x0 + dx, y0 + dy) for dx in range(w) for dy in range(l)]
                         sup = {owner[(a, b, z - 1)] for a, b in foot if (a, b, z - 1) in owner}
                         sup |= {owner[(a, b, z + h)] for a, b in foot if (a, b, z + h) in owner}
-                        score = (1 if sup else 0, w * l * h + stagger * min(len(sup), 3), max(w, l))
+                        al = _aligned(foot, z, cells, owner, w, l)
+                        score = (1 if sup else 0, w * l * h + stagger * min(len(sup), 3) - joint * al, max(w, l))
                         if best_s is None or score > best_s:
                             best, best_s = (x0, y0, w, l, h, pid, turned), score
             _place(owner, parts, colour, *best[:2], z, *best[2:])
@@ -128,14 +180,15 @@ def _owner(parts):
     return own
 
 
-def pack(cells, max_brick=None, stagger=8, repair=40):
+def pack(cells, max_brick=None, stagger=8, repair=40, brick_z=None):
     """cells: {(x, y, z): (colour, kind)}. Returns a list of parts
     {pid, colour, x, y, z, w, l, h, turned} (x, y, z = lowest corner cell; w along x, l along y).
     Parts left in small separate groups are lifted out with their neighbours and the patch is
-    packed again in another order (up to `repair` times) until the whole shape is one piece."""
+    packed again in another order (up to `repair` times) until the whole shape is one piece.
+    brick_z: the layers where a brick may start (keeps every course of a wall in line); None = any."""
     import random
     owner, parts = {}, []
-    _fill(cells, cells, owner, parts, stagger, max_brick)
+    _fill(cells, cells, owner, parts, stagger, max_brick, brick_z=brick_z)
     rnd = random.Random(1)
     for attempt in range(repair):
         groups = pieces(parts, owner)
@@ -157,7 +210,7 @@ def pack(cells, max_brick=None, stagger=8, repair=40):
         parts = keep
         owner = _owner(parts)
         key = {c[:2]: rnd.random() for c in todo}
-        _fill(cells, todo, owner, parts, stagger, max_brick, order=lambda c: key[c], offsets=True)
+        _fill(cells, todo, owner, parts, stagger, max_brick, order=lambda c: key[c], offsets=True, brick_z=brick_z)
     global last_owner
     last_owner = owner
     return parts
@@ -190,7 +243,8 @@ def add_parts(model, parts, origin=(0, 0, 0)):
         cx = ox + (p["x"] + p["w"] / 2) * STUD
         cy = oy + (p["y"] + p["l"] / 2) * STUD
         top = oz + (p["z"] + p["h"]) * PLATE
-        model.add(p["pid"], p["colour"], (cx, cy, top), rz(90) if p["turned"] else I3)
+        colour = p["colour"][0] if isinstance(p["colour"], tuple) else p["colour"]   # (colour, group) keys
+        model.add(p["pid"], colour, (cx, cy, top), rz(90) if p["turned"] else I3)
     return model
 
 

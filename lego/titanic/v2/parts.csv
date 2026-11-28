@@ -1,0 +1,139 @@
+LDraw part,BrickLink part,Name,Colour,LDraw colour,BrickLink colour,Qty
+3008,3008,Brick  1 x  8,Red,4,5,347
+3008,3008,Brick  1 x  8,Black,0,11,310
+3005,3005,Brick  1 x  1,White,15,1,257
+3005,3005,Brick  1 x  1,Black,0,11,247
+3004,3004,Brick  1 x  2,Black,0,11,146
+3023b,3023,Plate  1 x  2,White,15,1,135
+3024,3024,Plate  1 x  1,Black,0,11,104
+3005,3005,Brick  1 x  1,Red,4,5,77
+4162,4162,Tile  1 x  8,Tan,19,2,76
+3004,3004,Brick  1 x  2,Yellow,14,3,68
+3024,3024,Plate  1 x  1,Red,4,5,59
+4477,4477,Plate  1 x 10,Black,0,11,57
+4162,4162,Tile  1 x  8,White,15,1,50
+3009,3009,Brick  1 x  6,Black,0,11,49
+3010,3010,Brick  1 x  4,Red,4,5,49
+3023b,3023,Plate  1 x  2,Black,0,11,49
+69729,69729,Tile  2 x  6,Tan,19,2,45
+3623,3623,Plate  1 x  3,Black,0,11,44
+3004,3004,Brick  1 x  2,Red,4,5,41
+60479,60479,Plate  1 x 12,Black,0,11,41
+3010,3010,Brick  1 x  4,Black,0,11,40
+3460,3460,Plate  1 x  8,Black,0,11,39
+3008,3008,Brick  1 x  8,White,15,1,37
+69729,69729,Tile  2 x  6,White,15,1,37
+3010,3010,Brick  1 x  4,Yellow,14,3,36
+3024,3024,Plate  1 x  1,White,15,1,36
+3001,3001,Brick  2 x  4,Yellow,14,3,32
+3622,3622,Brick  1 x  3,Black,0,11,32
+3004,3004,Brick  1 x  2,White,15,1,31
+3009,3009,Brick  1 x  6,Red,4,5,31
+3623,3623,Plate  1 x  3,White,15,1,31
+92438,92438,Plate  8 x 16,Black,0,11,31
+4477,4477,Plate  1 x 10,Red,4,5,30
+3623,3623,Plate  1 x  3,Red,4,5,29
+3710,3710,Plate  1 x  4,Black,0,11,28
+92438,92438,Plate  8 x 16,White,15,1,28
+3460,3460,Plate  1 x  8,Red,4,5,27
+3666,3666,Plate  1 x  6,Black,0,11,27
+60479,60479,Plate  1 x 12,White,15,1,27
+4282,4282,Plate  2 x 16,Black,0,11,26
+3622,3622,Brick  1 x  3,Red,4,5,25
+3002,3002,Brick  2 x  3,Black,0,11,24
+3795,3795,Plate  2 x  6,White,15,1,24
+3070b,3070,Tile  1 x  1 with Groove,White,15,1,23
+60479,60479,Plate  1 x 12,Red,4,5,23
+92438,92438,Plate  8 x 16,Red,4,5,23
+3023b,3023,Plate  1 x  2,Red,4,5,22
+3070b,3070,Tile  1 x  1 with Groove,Tan,19,2,18
+63864,63864,Tile  1 x  3,Black,0,11,18
+3001,3001,Brick  2 x  4,Black,0,11,17
+4282,4282,Plate  2 x 16,White,15,1,17
+2431,2431,Tile  1 x  4 with Groove,Black,0,11,16
+2431,2431,Tile  1 x  4 with Groove,Tan,19,2,16
+3007,3007,Brick  2 x  8,Black,0,11,14
+3666,3666,Plate  1 x  6,Red,4,5,14
+3710,3710,Plate  1 x  4,Red,4,5,14
+3009,3009,Brick  1 x  6,White,15,1,11
+4477,4477,Plate  1 x 10,White,15,1,11
+63864,63864,Tile  1 x  3,White,15,1,11
+87079,87079,Tile  2 x  4,Tan,19,2,11
+3069b,3069,Tile  1 x  2 with Groove,Black,0,11,10
+3069b,3069,Tile  1 x  2 with Groove,White,15,1,10
+3069b,3069,Tile  1 x  2 with Groove,Tan,19,2,10
+63864,63864,Tile  1 x  3,Tan,19,2,10
+2456,2456,Brick  2 x  6,Black,0,11,9
+26603,26603,Tile  2 x  3,White,15,1,9
+26603,26603,Tile  2 x  3,Tan,19,2,9
+2780,2780,Technic Pin with Friction and Slots,Black,0,11,8
+3005,3005,Brick  1 x  1,Yellow,14,3,8
+3020,3020,Plate  2 x  4,White,15,1,8
+3832,3832,Plate  2 x 10,Black,0,11,8
+6541,6541,Technic Brick  1 x  1 with Hole,Yellow,14,3,8
+6541,6541,Technic Brick  1 x  1 with Hole,White,15,1,8
+3007,3007,Brick  2 x  8,Red,4,5,7
+6636,6636,Tile  1 x  6,White,15,1,7
+6636,6636,Tile  1 x  6,Tan,19,2,7
+3941,3941,Brick  2 x  2 Round without Reinforcement,Tan,19,2,6
+6636,6636,Tile  1 x  6,Black,0,11,6
+26603,26603,Tile  2 x  3,Black,0,11,5
+3027,3027,Plate  6 x 16,Tan,19,2,5
+3068b,3068,Tile  2 x  2 with Groove,Tan,19,2,5
+3666,3666,Plate  1 x  6,White,15,1,5
+4162,4162,Tile  1 x  8,Black,0,11,5
+92438,92438,Plate  8 x 16,Tan,19,2,5
+2456,2456,Brick  2 x  6,Red,4,5,4
+3002,3002,Brick  2 x  3,Yellow,14,3,4
+3021,3021,Plate  2 x  3,Black,0,11,4
+3029,3029,Plate  4 x 12,White,15,1,4
+3032,3032,Plate  4 x  6,White,15,1,4
+3068b,3068,Tile  2 x  2 with Groove,Black,0,11,4
+3070b,3070,Tile  1 x  1 with Groove,Black,0,11,4
+3460,3460,Plate  1 x  8,White,15,1,4
+2431,2431,Tile  1 x  4 with Groove,White,15,1,3
+2445,2445,Plate  2 x 12,Black,0,11,3
+3001,3001,Brick  2 x  4,Red,4,5,3
+3020,3020,Plate  2 x  4,Red,4,5,3
+3021,3021,Plate  2 x  3,Red,4,5,3
+3022,3022,Plate  2 x  2,Black,0,11,3
+3029,3029,Plate  4 x 12,Red,4,5,3
+3034,3034,Plate  2 x  8,White,15,1,3
+3795,3795,Plate  2 x  6,Black,0,11,3
+3832,3832,Plate  2 x 10,Red,4,5,3
+2445,2445,Plate  2 x 12,White,15,1,2
+3003,3003,Brick  2 x  2,Black,0,11,2
+3007,3007,Brick  2 x  8,White,15,1,2
+3010,3010,Brick  1 x  4,White,15,1,2
+3020,3020,Plate  2 x  4,Black,0,11,2
+3021,3021,Plate  2 x  3,White,15,1,2
+3027,3027,Plate  6 x 16,Black,0,11,2
+3027,3027,Plate  6 x 16,Red,4,5,2
+3027,3027,Plate  6 x 16,White,15,1,2
+3030,3030,Plate  4 x 10,Black,0,11,2
+3030,3030,Plate  4 x 10,White,15,1,2
+3032,3032,Plate  4 x  6,Black,0,11,2
+3034,3034,Plate  2 x  8,Black,0,11,2
+3034,3034,Plate  2 x  8,Red,4,5,2
+3035,3035,Plate  4 x  8,Red,4,5,2
+3707,3707,Technic Axle  8,Black,0,11,2
+3710,3710,Plate  1 x  4,White,15,1,2
+3713,3713,Technic Bush with Two Flanges,Black,0,11,2
+3832,3832,Plate  2 x 10,White,15,1,2
+4032a,4032,Plate  2 x  2 Round with Axlehole,Tan,19,2,2
+50451,50451,Technic Axle 16,Black,0,11,2
+59443,6538c,Technic Axle Joiner Inline Smooth,Black,0,11,2
+2456,2456,Brick  2 x  6,White,15,1,1
+3002,3002,Brick  2 x  3,White,15,1,1
+3003,3003,Brick  2 x  2,Red,4,5,1
+3003,3003,Brick  2 x  2,White,15,1,1
+3020,3020,Plate  2 x  4,Tan,19,2,1
+3029,3029,Plate  4 x 12,Black,0,11,1
+3029,3029,Plate  4 x 12,Tan,19,2,1
+3030,3030,Plate  4 x 10,Red,4,5,1
+3031,3031,Plate  4 x  4,Black,0,11,1
+3456,3456,Plate  6 x 14,Tan,19,2,1
+3622,3622,Brick  1 x  3,White,15,1,1
+3795,3795,Plate  2 x  6,Red,4,5,1
+41539,41539,Plate  8 x  8,Black,0,11,1
+87079,87079,Tile  2 x  4,White,15,1,1
