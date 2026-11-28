@@ -37,11 +37,13 @@ Claude designs LEGO sets in code; Sam opens them in **BrickLink Studio** to chec
 - **Bent liftarms at 53.13°** (3-4-5 triangle) keep every hole on the grid: 3 across, 4 up per 5 holes.
 - Use common parts with plain LDraw numbers. LDraw "shortcut" assemblies such as the linear actuator `40918-f1` did **not** open in Studio (Sam, 28 Nov 2026: the six legs were missing) and the half bush `32123b` showed as "?". v2 legs are beams and pins only.
 - Round parts can sit at any angle on one stud; square parts at 60° to each other need about 28 LDU between centres.
+- Curved slopes (2x1 `11477`, 2x2 `15068`, 4x1 `61678`) are high at their local +y end and curve down towards -y; `11477` and `15068` have their origin at the bottom face, `61678` at the top. `curved()` in LG-002's model lays them along an edge.
+- `cap()` in LG-002's model tiles the bare studs a sub-model leaves showing (the review found about 300). Check the pictures for studs before publishing: a smooth model looks far more like the real thing.
 
 ## Sets
 | ID | Set | Notes |
 |---|---|---|
-| LG-002 | SmartMotion 6-DOF simulator, large model (`lego/sim-6dof-xl`) | About 1:3, 3,127 pieces, 72 x 63 x 56 cm. Box-section base on Technic-plate cores with round corner nodes, full centre box, sloped gussets, round actuators (2x2 round bricks on a sliding axle rod, servo motor, belt plate), tapered towers, bucket seat. |
+| LG-002 | SmartMotion 6-DOF simulator, large model (`lego/sim-6dof-xl`) | About 1:3, 3,353 pieces, 72 x 63 x 56 cm. Box-section base on Technic-plate cores with round corner nodes, full centre box, sloped gussets, round actuators (2x2 round bricks on a sliding axle rod, servo motor, belt plate), tapered towers, floor on joists, bucket seat shaped with curved slopes. v2: review fixes (seat shape, joists, tiles over bare studs). |
 | LG-001 | SmartMotion 6-DOF motion simulator (`lego/sim-6dof`) | About 1:9, 561 pieces, from Sam's CAD (DOC-10). Six beam-built actuator legs on swivel blocks; platform pose solved from the leg lengths. v3: smooth grey tower tops and mounts after Sam's Studio check of v2. |
 
 ## The simulator set (LG-001): measurements from the CAD (DOC-10)

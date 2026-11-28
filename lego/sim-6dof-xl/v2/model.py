@@ -9,7 +9,8 @@ half-stud coordinates, so whole-number points are the corners between four studs
 import math
 import numpy as np
 
-from lego.kit import Model, rz, rx, ry, axes, I3, STUD, PLATE, BRICK
+from lego.kit import Model, rz, rx, ry, axes, I3, C, STUD, PLATE, BRICK
+from lego import ldraw, check as _check
 
 S = STUD
 MM = 20 / 24.0            # LDU per real millimetre at 1:3 (1 stud = 24 mm)
@@ -36,8 +37,12 @@ META = {
         "belt plate at the bottom, and a bare steel rod to a swivel block at the top. The rod slides through the "
         "swivel, so every leg is exactly the length it needs to be.",
         "The platform is a triangle of three floor sides joined by one stud at each corner (so it comes out exactly "
-        "60°), with the floor, tapered tower walls with 45° slopes, the actuator mounts, the front hoop on 53° bent "
-        "liftarms, a bucket seat, the storage box and the controls.",
+        "60°), with the floor on four Technic-brick joists, tapered tower walls with 45° slopes, the actuator mounts, the "
+        "front hoop on 53° bent liftarms, the storage box and the controls.",
+        "The bucket seat stands on a dark grey pedestal and is shaped with curved slopes: a rounded front edge on the "
+        "cushion, rounded side bolsters, shoulder wings that sweep down to the front, rounded shoulders and headrest.",
+        "Review (v2): bare studs on the floor sides, inside the centre box, on the gussets and on the stick and "
+        "throttle tops were covered with tiles, and the tower plates at the actuator mounts now reach the slope.",
         "Every brick was checked to sit squarely on studs, every pin and axle to go into real holes, and the whole "
         "model to hold together as one piece.",
     ],
@@ -48,10 +53,12 @@ META = {
         "instead of whatever length a beam happens to be.",
         "Bond every layer: plates or bricks in one layer should cross the joints of the layer below, or the model "
         "comes apart in rows.",
+        "Curved slopes (2x1 11477, 2x2 15068, 4x1 61678) are high at one end and curve down to the other; they give "
+        "a seat or a cowling its rounded edges without any special parts.",
     ],
     "assumptions": [
         "Colours are a guess: the CAD model has no paint colours.",
-        "Big model: about 75 cm across and 55 cm tall, around 3,100 pieces. It has not been built yet; run Studio's "
+        "Big model: about 75 cm across and 55 cm tall, around 3,350 pieces. It has not been built yet; run Studio's "
         "stability check before making instructions.",
         "The actuators are fixed at the real rig's resting height (the rods slide through their top swivels, so "
         "the platform could be set at other heights by hand).",
@@ -182,6 +189,61 @@ def layer_fill(m, cells, layer, cb, ct, tiles_ok=None):
             fill(m, rest, PLATES, cb, D_TOP, along)
 
 
+def free_studs(m):
+    """Up-facing studs of m's own parts that nothing in m sits on: (pid, position)."""
+    parts = [it[1] for it in m.items if it[0] == "part"]
+    studs, recs = [], set()
+    for p in parts:
+        W = p.rot @ C.T
+        f = ldraw.features(p.pid)
+        for sp, up in f["studs"]:
+            if (W @ up)[2] > 0.99:
+                studs.append((p.pid, W @ sp + p.pos))
+        if not _check.is_connector(p.pid) and _check._is_system(p.pid):
+            lo, hi = (np.array(v, float) for v in ldraw.bbox(p.pid))
+            yb = _check.BOTTOM.get(p.pid, hi[1])
+            xs = np.arange(lo[0] + 10, hi[0] - 9.9, 20) if hi[0] - lo[0] >= 19 else [(lo[0] + hi[0]) / 2]
+            zs = np.arange(lo[2] + 10, hi[2] - 9.9, 20) if hi[2] - lo[2] >= 19 else [(lo[2] + hi[2]) / 2]
+            for x in xs:
+                for z in zs:
+                    recs.add(tuple(np.round((W @ np.array([x, yb, z]) + p.pos) / 2).astype(int)))
+    out = []
+    for pid, q in studs:
+        k = np.round(q / 2).astype(int)
+        if not any((k[0] + a, k[1] + b, k[2] + c) in recs for a in (-1, 0, 1) for b in (-1, 0, 1) for c in (-1, 0, 1)):
+            out.append((pid, q))
+    return out
+
+
+def cap(m, color, pick=lambda pid, q: True):
+    """Cover the free studs of m's own parts that `pick` chooses with the longest 1-wide tiles that fit
+    (runs along x first, then along y, then single tiles). Returns the number of tiles."""
+    left = {(int(round(q[0] / 10)), int(round(q[1] / 10)), int(round(q[2]))) for pid, q in free_studs(m) if pick(pid, q)}
+    sizes = sorted([k[1] for k in TILES if k[0] == 1], reverse=True)
+    n = 0
+    for axis in (0, 1, None):
+        for k in sorted(left, key=lambda k: (k[2], k[1 - axis], k[axis]) if axis is not None else k):
+            if k not in left:
+                continue
+            run = [k]
+            if axis is not None:
+                while True:
+                    q = list(run[-1]); q[axis] += 2; q = tuple(q)
+                    if q not in left:
+                        break
+                    run.append(q)
+                if len(run) < 2:
+                    continue
+            while run:
+                L = next(L for L in sizes if L <= len(run))
+                piece, run = run[:L], run[L:]
+                c = np.mean([[a[0] * 10, a[1] * 10] for a in piece], axis=0)
+                m.add(TILES[(1, L)], color, (c[0], c[1], piece[0][2] + PLATE), rz(90) if axis == 1 else I3)
+                left -= set(piece)
+                n += 1
+    return n
+
+
 # ---------------------------------------------------------------------------
 def corner_module(variant, cb, ct, cc):
     """Base corner ("T duct"): short side along x at y = QY, spoke along y towards the centre, the short wall of
@@ -250,6 +312,9 @@ def corner_module(variant, cb, ct, cc):
         k += 1
     fill(m, wall, TILES, ct, zt + PLATE, "x")
     m.step("Long wall of the centre box")
+    # smooth tiles on the tongue and carrier inside the box, clear of where the other tongues cross the middle
+    cap(m, cb, lambda pid, q: TONGUE_Z[0] < q[2] < BOX_TOP - BRICK and math.hypot(q[0], q[1]) > 2.6 * S)
+    m.step("Tiles inside the centre box")
     return m
 
 
@@ -311,6 +376,7 @@ def long_side(cb, ct, length, pivots_x):
         used = set()
         tplate_strip(m, cb, "x", 0, px - 2, px + 2, zt + PLATE, used)
         m.add("4032a", ct, (px * S, 0, zt + 2 * PLATE), I3)       # round spacer the actuator's swivel turns on
+    cap(m, cb, lambda pid, q: D_TOP + BRICK < q[2] < D_TOP + 4 * BRICK)          # the slopes; the swivel needs the top
     m.step("Actuator gussets")
     return m
 
@@ -425,14 +491,18 @@ def floor_side(cp, cc, ct, front=False):
                 m.add("26603", cp, (mx * S, -2.5 * S, z + 2 * PLATE), rz(90))
                 m.add("2476a", cp, (mx * S, -3 * S, z), I3)
                 # the rest of the wall at the mount layer: plates
-                d_lo, d_hi = 2, dmax - 2 if False else PLATEAU + (TOWER_C - c - 1) - 2
-                xs = [x_of(d) for d in range(2, d_hi + 1) if d not in (MOUNT_X, MOUNT_X + 1)]
+                xs = [x_of(d) for d in range(2, dmax) if d not in (MOUNT_X, MOUNT_X + 1)]   # up to the slope's stud
                 for xx in xs:
                     m.add("3024", cc, (xx * S, -0.5 * S, z + PLATE), I3)
         # plateau top
         lo, hi = sorted((x_of(2), x_of(PLATEAU)))
         row_fill(m, TILES, cp, lo, hi, -0.5, z + PLATE)
     m.step("Tower walls and actuator mounts")
+    # tiles on the bare studs of the side's top (on the front side only beside the towers: the floor covers the rest)
+    reach = 2 + PLATEAU + TOWER_C
+    cap(m, cp, lambda pid, q: abs(q[2] - Z_MEM) < 1 and 1.5 * S < q[0] < (SIDE - 1.5) * S and (
+        not front or (q[1] < 0 and (q[0] < reach * S or q[0] > (SIDE - reach) * S))))
+    m.step("Tiles on the floor side")
     if front:
         hoop(m, cp, ct)
     return m
@@ -506,6 +576,66 @@ def stack(d, cells, color, z, courses, kinds=None, shrink=None):
     return z
 
 
+def curved(d, cells, color, z, down):
+    """Cover cells with curved slopes (2x2 where they fit, 2x1 to finish) sitting on z, curving down towards `down`
+    ('x', '-x', 'y', '-y'). Every cell's partner across the slope (towards `down`) must also be in `cells`."""
+    rot = {"-y": I3, "y": rz(180), "x": rz(90), "-x": rz(-90)}[down]
+    across = 0 if down.endswith("x") else 1             # the slope's 2 studs run along this axis
+    left = set(cells)
+    for c in sorted(cells, key=lambda c: (c[across], c[1 - across])):
+        if c not in left:
+            continue
+        step = [0, 0]; step[1 - across] = 1
+        pair = {c, (c[0] + (across == 0), c[1] + (across == 1))}
+        quad = pair | {(q[0] + step[0], q[1] + step[1]) for q in pair}
+        block = quad if quad <= left else pair
+        assert pair <= left, c
+        xs = [q[0] for q in block]; ys = [q[1] for q in block]
+        cx, cy = (min(xs) + max(xs) + 1) / 2, (min(ys) + max(ys) + 1) / 2
+        d.add("15068" if len(block) == 4 else "11477", color, (cx * S, cy * S, z), rot)
+        left -= block
+
+
+def seat(d, z, pedestal):
+    """Bucket seat (black) on a dark grey pedestal: hollow pan, cushion with a rounded front edge, rounded side
+    bolsters, side wings at the shoulders, a tall back with rounded shoulders and a headrest."""
+    pz = stack(d, ring(21, 36, 9, 29), 72, z, 3)
+    foot = box(19, 38, 7, 29)
+    fill(d, foot, PLATES, 0, pz + PLATE, "x")
+    fill(d, foot, PLATES, 0, pz + 2 * PLATE, "y")
+    pan = ring(19, 38, 7, 26) | box(19, 38, 26, 29)
+    pan_top = stack(d, pan, 0, pz + 2 * PLATE, 5)
+    pf = pan_top + PLATE
+    fill(d, foot, PLATES, 0, pf, "x")                                   # pan floor, also ties the back on
+    # cushion: rounded front edge, then a plate and tiles level with its top
+    curved(d, box(21, 36, 7, 9), 0, pf, "-y")
+    cush = box(21, 36, 9, 24)
+    fill(d, cush, PLATES, 0, pf + PLATE, "y")
+    fill(d, cush, TILES, 0, pf + 2 * PLATE, "x")
+    # bolsters, wings and the back rise together for two courses (bonded), then the bolsters get rounded tops
+    side_b = box(19, 21, 7, 22) | box(36, 38, 7, 22)
+    back_b = box(21, 36, 24, 26)
+    wings = box(19, 21, 22, 26) | box(36, 38, 22, 26)
+    back = box(19, 38, 26, 29)
+    zt = stack(d, side_b | back_b | wings | back, 0, pf, 2)
+    curved(d, box(19, 21, 7, 22), 0, zt, "x")
+    curved(d, box(36, 38, 7, 22), 0, zt, "-x")
+    curved(d, back_b, 0, zt, "-y")
+    zt = stack(d, wings | back, 0, zt, 6)
+    for x in (19, 20, 36, 37):                                         # wing tops sweep down to the front
+        d.add("61678", 0, ((x + 0.5) * S, 24 * S, zt + BRICK), I3)
+    back_top = stack(d, back, 0, zt, 7)
+    curved(d, box(19, 21, 26, 29), 0, back_top, "-x")                  # rounded shoulders
+    curved(d, box(36, 38, 26, 29), 0, back_top, "x")
+    fill(d, box(21, 23, 26, 29) | box(34, 36, 26, 29), TILES, 0, back_top + PLATE, "y")
+    head = box(23, 34, 26, 29)
+    ht = stack(d, head, 0, back_top, 3)
+    curved(d, box(23, 25, 26, 29), 0, ht, "-x")
+    curved(d, box(32, 34, 26, 29), 0, ht, "x")
+    fill(d, box(25, 32, 26, 29), TILES, 0, ht + PLATE, "x")
+    d.step("Bucket seat")
+
+
 def deck(cp, cc, ct):
     """Floor plates and tiles on the front side's grid (cell (i, j) = front-side stud x = i, row y = j + 0.5),
     with the seat, storage box, stick column, throttle and pedals. Returns the model, placed by the caller."""
@@ -523,7 +653,7 @@ def deck(cp, cc, ct):
                 c = R1.T @ (c - o1)
                 sq = _sq(c[:2] / S, ang, 0.5)
                 (carry if (y == 0.5 and mid0 <= x <= mid1) else blocked).append(sq)
-    cells = set()
+    cells, inside_cells = set(), set()
     for i in range(-2, SIDE + 3):
         for j in range(-1, 52):
             sq = _sq((i, j + 0.5), 0.0, 0.48)
@@ -532,6 +662,8 @@ def deck(cp, cc, ct):
             # inside the triangle (or on a tile cell of a side)
             c = o1 + R1 @ np.array([i * S, (j + 0.5) * S, 0])
             inside = all((c[:2] - pframe(k)[0][:2]) @ pframe(k)[1][:2, 1] >= 0.5 * S for k in (0, 2))
+            if inside and not any(_hit(sq, b) for b in carry):
+                inside_cells.add((i, j))
             if inside or any(_hit(sq, b) for b in carry):
                 cells.add((i, j))
     cells = {(i, j) for (i, j) in cells if 0 <= i <= SIDE}
@@ -547,7 +679,9 @@ def deck(cp, cc, ct):
     column = box(27, 31, -8, -4)
     pedals = {(24, -11), (24, -10), (33, -11), (33, -10)}
     throttle = box(14, 16, 14, 16)
-    used = seat_pan | seat_back | sbox | column | pedals | throttle
+    pedestal = box(21, 36, 9, 29)          # the seat stands on a pedestal 2 studs in from its edges
+    assert seat_pan | seat_back | sbox <= cells
+    used = pedestal | sbox | column | pedals | throttle
     assert used <= cells, sorted(used - cells)[:6]
     front = floor_side(cp, cc, ct, front=True)
     from lego import check as _check
@@ -571,20 +705,26 @@ def deck(cp, cc, ct):
             break
         cells -= loose
     d.step("Floor plates and tiles")
+    # joists under the floor (the real floor has fore-and-aft beams): Technic bricks along y under the floor plates,
+    # from the front side back to 2 studs short of the side members
+    def reach(i):
+        j = 1
+        while all((i + di, j) in inside_cells and (i + di, j) in cells for di in (-2, -1, 0, 1, 2)):
+            j += 1
+        return j
+    sizes = sorted([k[1] for k in TBRICKS], reverse=True)
+    for pair in ((14, SIDE - 14), (28, SIDE - 28)):          # mirror pairs (cell i mirrors SIDE - i)
+        n = min(reach(i) for i in pair) - 1
+        n -= n % 2                                             # even lengths: no 1x1 ends
+        for i in pair:
+            y = 1
+            while y < n + 1:
+                L = next(L for L in sizes if L <= n + 1 - y)
+                d.add(TBRICKS[(1, L)], cp, ((i + 0.5) * S, (y + L / 2) * S, Z_MEM), rz(90))
+                y += L
+    d.step("Floor joists")
     z = Z_FLOOR
-    # bucket seat: hollow pan with side bolsters, tall back with a headrest; black
-    pan_top = stack(d, ring(19, 38, 7, 26), 0, z, 8)
-    fill(d, box(19, 38, 7, 26), PLATES, 0, pan_top + PLATE, "y")
-    fill(d, box(21, 36, 7, 24), TILES, 0, pan_top + 2 * PLATE, "x")
-    bol = box(19, 21, 7, 26) | box(36, 38, 7, 26) | box(21, 36, 24, 26)
-    bt = stack(d, bol, 0, pan_top + PLATE, 2)
-    fill(d, bol, TILES, 0, bt + PLATE, "x")
-    back_top = stack(d, seat_back, 0, z, 24)
-    head = box(23, 34, 26, 29)
-    ht = stack(d, head, 0, back_top, 3)
-    fill(d, head, TILES, 0, ht + PLATE, "x")
-    fill(d, seat_back - head, TILES, 0, back_top + PLATE, "x")
-    d.step("Bucket seat")
+    seat(d, z, pedestal)
     # storage box behind the seat (navy, grey lid)
     bt = stack(d, ring(23, 34, 30, 34, 1), cc, z, 14)
     fill(d, sbox, PLATES, cp, bt + PLATE, "x")
@@ -597,6 +737,7 @@ def deck(cp, cc, ct):
         d.add("87081", 72, (29 * S, -6 * S, zc), I3)
     d.add("60474", 72, (29 * S, -6 * S, zc + PLATE), I3)
     d.add("3941", 0, (29 * S, -6 * S, zc + PLATE + BRICK), I3)
+    d.add("15535", 0, (29 * S, -6 * S, zc + PLATE + BRICK + PLATE), I3)
     d.pin("3706", 0, (29 * S, -6 * S, zc + PLATE + BRICK + 40), axis="z")
     d.add("3713", 0, (29 * S, -6 * S, zc + PLATE + BRICK + 90), rx(90))
     # pedals and throttle
@@ -604,6 +745,7 @@ def deck(cp, cc, ct):
         d.add("3040b", 0, ((i + 0.5) * S, -10.5 * S, z + BRICK), rz(180))
     tt = stack(d, throttle, 72, z, 3)
     d.add("3941", 0, (15 * S, 15 * S, tt + BRICK), I3)
+    d.add("15535", 0, (15 * S, 15 * S, tt + BRICK + PLATE), I3)
     d.pin("3705", 0, (15 * S, 15 * S, tt + BRICK + 30), axis="z")
     d.add("3713", 25, (15 * S, 15 * S, tt + BRICK + 70), rx(90))
     d.step("Stick, throttle and pedals")
