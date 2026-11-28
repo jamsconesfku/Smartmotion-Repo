@@ -135,12 +135,26 @@ def main():
         print(f"    loose {o['part']} at {o['at']}")
     for g in rep.get("separate_groups", []):
         print(f"    separate group of {g['parts']} parts, e.g. {g['example']} at {g['at']}")
+    con = check.connections(model)
+    print(f"  connections: {len(con['illegal'])} studs off the grid, {len(con['unheld'])} parts held by nothing, "
+          f"{len(con['half_pins'])} pins/axles in fewer than two parts, {len(con['pin_in_axle_hole'])} pins in axle holes, "
+          f"{len(con['duplicates'])} doubled parts; held together as {con['pieces']} piece(s)")
+    for k in ("illegal", "unheld", "half_pins", "pin_in_axle_hole", "duplicates"):
+        for e in con[k][:15]:
+            print(f"    {k}: {e}")
+    for g in con["groups"]:
+        print(f"    not attached to the rest: {g['parts']} parts, e.g. {g['example']} at {g['at']}")
     if info:
         print("  info:", json.dumps(info))
     if rep["missing"]:
         sys.exit("Unknown part numbers: fix them before building.")
+    bad = len(rep["overlaps"]) + sum(len(con[k]) for k in ("illegal", "unheld", "pin_in_axle_hole", "duplicates")) \
+        + (con["pieces"] - 1)
     if a.check:
+        print("  RESULT:", "all checks passed" if bad == 0 and not con["half_pins"] else "NOT ready to publish")
         return
+    if bad:
+        sys.exit("Not built: fix the problems above first (overlaps, illegal placements, or parts not attached).")
 
     db_path = os.path.join(ROOT, "data", "lego.json")
     db = json.load(open(db_path)) if os.path.exists(db_path) else []
@@ -237,8 +251,10 @@ CHECK BEFORE BUILDING
         "stages": stage_list, "source": rel("model.py"),
         "pieces": rep["parts"], "lines": len(rows), "colours": [{"name": k, "qty": v, "hex": hexes[k]} for k, v in cols.most_common()],
         "size": size, "triangles": int(len(Tl)),
-        "checks": {"overlaps": len(rep["overlaps"]), "loose": len(rep["loose"]), "pieces": rep["pieces"],
-                   "missing": rep["missing"], "moved": rep["moved"]},
+        "checks": {"overlaps": len(rep["overlaps"]), "loose": len(con["unheld"]), "pieces": con["pieces"],
+                   "missing": rep["missing"], "moved": rep["moved"], "illegal": len(con["illegal"]),
+                   "half_pins": len(con["half_pins"]), "pin_in_axle_hole": len(con["pin_in_axle_hole"]),
+                   "connection_check": True},
         "info": info,
         "top_parts": [{"name": r["name"], "ldraw": r["ldraw"], "colour": r["colour_name"], "qty": r["qty"]} for r in rows[:12]],
     }

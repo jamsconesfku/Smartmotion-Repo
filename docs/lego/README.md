@@ -14,7 +14,7 @@ Claude designs LEGO sets in code; Sam opens them in **BrickLink Studio** to chec
 - `data/lego.json`: the library the dashboard reads. `status` is one of `idea`, `designing`, `ready_for_studio`, `in_studio`, `instructions_done`, `built`, `needs_changes`, `archived`, plus `notes` and `build_log` entries (`{date, version, note}`).
 - `scripts/lego/ldraw.py`: reads the official LDraw parts library (downloaded to `~/ldraw` on first use, about 600 MB; not in the repo).
 - `scripts/lego/kit.py`: the authoring kit. Frame: x right, y back (away from you), z up, in LDU (1 stud = 20, 1 plate = 8, 1 brick = 24). `Model.add(part, colour, pos, rot)`, `place(submodel, pos, rot)`, `step(note)`, helpers `beam()`, `pin()`, `axes()`, `rx/ry/rz`.
-- `scripts/lego/check.py`: checks part numbers, overlapping parts, loose parts and that the model is one piece.
+- `scripts/lego/check.py`: `run()` checks part numbers and overlapping parts; `connections()` checks every connection like a builder would: every brick, plate and tile sits squarely on studs (nothing off the grid or at an angle it can't hold), every pin and axle goes into real holes of two parts (no round pin in a cross-shaped axle hole), no part is doubled, and, following real connections only, the whole model holds together as one piece. Studs and holes come from the parts library's own drawings (plus a small table in `ldraw.py` for holes the library draws as plain cylinders). `build_lego.py` refuses to publish a set that fails.
 - `scripts/lego/render.js`: pictures with three.js in headless Chromium.
 - `scripts/lego/template_model.py`: a small starter set to copy for a new one.
 
@@ -26,6 +26,10 @@ Claude designs LEGO sets in code; Sam opens them in **BrickLink Studio** to chec
 5. Check part numbers with `ldraw.header("<part>.dat")`: avoid titles starting `~Moved` (use the new number) and check where a part's holes are (render it with a pin through each hole) before relying on it.
 
 ## Kit tips learned so far
+- **Never let a part turned to a different angle rest on another part's studs.** Where two grids meet (120° joins, crossing hub plates), leave a one-plate gap and join them only by a pin through both (LG-002 corner nodes and hub).
+- Plates laid end to end don't hold each other: every row needs a layer above or below that crosses its joints, and 1-wide rows side by side need 2-wide pieces somewhere to tie them together.
+- An axle has to reach into the far face of a cross block (the hole is checked at the block's face), so give it a stud more than you think.
+- A rod (axle) sliding through cross blocks gives any leg length, so a model can sit at the real height (LG-002).
 - Technic beams in LDraw lie flat with holes vertical and length along the kit's y axis; pins and axles lie along x. Thick straight beams only come in odd lengths (1, 3, 5 … 15) plus 2.
 - Bricks and plates have their origin at the top face; studs (4 LDU) are ignored by the overlap check.
 - Technic bricks (1xN with holes) have their holes 10 LDU below the top, between the studs.
@@ -37,6 +41,7 @@ Claude designs LEGO sets in code; Sam opens them in **BrickLink Studio** to chec
 ## Sets
 | ID | Set | Notes |
 |---|---|---|
+| LG-002 | SmartMotion 6-DOF simulator, large model (`lego/sim-6dof-xl`) | About 1:3, 3,127 pieces, 72 x 63 x 56 cm. Box-section base on Technic-plate cores with round corner nodes, full centre box, sloped gussets, round actuators (2x2 round bricks on a sliding axle rod, servo motor, belt plate), tapered towers, bucket seat. |
 | LG-001 | SmartMotion 6-DOF motion simulator (`lego/sim-6dof`) | About 1:9, 561 pieces, from Sam's CAD (DOC-10). Six beam-built actuator legs on swivel blocks; platform pose solved from the leg lengths. v3: smooth grey tower tops and mounts after Sam's Studio check of v2. |
 
 ## The simulator set (LG-001): measurements from the CAD (DOC-10)

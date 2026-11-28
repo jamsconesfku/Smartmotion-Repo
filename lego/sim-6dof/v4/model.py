@@ -114,7 +114,9 @@ def build(p):
         flat_beam(m, 7, cb, (-3 * S, y_s), (1, 0), L0)
         flat_beam(m, 3, cb, (-4 * S, y_s), (1, 0), L1)
         flat_beam(m, 3, cb, (2 * S, y_s), (1, 0), L1)
-        m.add("60484", cb, (0, y_s, L1), axes("y", (0, -1, 0), "z", "z"))     # T-beam: short side meets spoke
+        # T-beam 60484: its origin is the end of the stem; the crossbar is 2 holes along. Crossbar on the
+        # short side, stem towards the hub
+        m.add("60484", cb, (0, y_s + 2 * S, L1), axes("y", (0, -1, 0), "z", "z"))
         for x in (-3, -2, -1, 0, 1, 2, 3):
             vpin(m, (x * S, y_s), (L0 + L1) / 2)
         m.step("Short side of the base corner")
@@ -142,10 +144,10 @@ def build(p):
         # far end: stack up to layer 5, T-beam on layer 6, 7L crossbar on layer 5, box wall panel hanging below
         for n in range(lt + 1, 6):
             flat_beam(m, 3, cb, (0, 2 * S), (0, 1), zl(n))
-        for n in range(lt, 6):
+        for n in range(lt, 5):
             for y in ((2, 4) if (n - lt) % 2 == 0 else (3,)):
                 vpin(m, (0, y * S), zl(n) + 10)
-        m.add("60484", cb, (0, 5 * S, zl(6)), axes("y", (0, -1, 0), "z", "z"))
+        m.add("60484", cb, (0, 3 * S, zl(6)), axes("y", (0, 1, 0), "z", "z"))    # stem at y 3, 4; crossbar at y 5
         for y in (3, 4):
             vpin(m, (0, y * S), zl(5) + 10)
         flat_beam(m, 7, cb, (-3 * S, 5 * S), (1, 0), zl(5))
@@ -278,7 +280,10 @@ def fill(m, cells, color, z_top, sizes, along="x"):
         if c not in left:
             continue
         for w, l, pid in sizes:
-            for (a, b) in ((l, w), (w, l)) if along == "x" else ((w, l), (l, w)):
+            for (a, b) in ((l, w),) if along == "x" else ((w, l),):     # strips run one way only
+                # 2-wide strips start on an even row/column, so strips line up and the next layer bonds them
+                if w == 2 and (c[1] if along == "x" else c[0]) % 2:
+                    continue
                 block = [(c[0] + di, c[1] + dj) for di in range(a) for dj in range(b)]
                 if all(q in left for q in block):
                     cx, cy = c[0] + (a - 1) / 2, c[1] + (b - 1) / 2
@@ -291,7 +296,7 @@ def fill(m, cells, color, z_top, sizes, along="x"):
     return left
 
 
-PLATES = [(2, 10, "3832"), (2, 8, "3034"), (2, 6, "3795"), (2, 4, "3020"), (2, 3, "3021"), (2, 2, "3022"),
+PLATES = [(2, 16, "4282"), (2, 14, "91988"), (2, 12, "2445"), (2, 10, "3832"), (2, 8, "3034"), (2, 6, "3795"), (2, 4, "3020"), (2, 3, "3021"), (2, 2, "3022"),
           (1, 8, "3460"), (1, 6, "3666"), (1, 4, "3710"), (1, 3, "3623"), (1, 2, "3023b"), (1, 1, "3024")]
 TILES = [(2, 4, "87079"), (2, 3, "26603"), (2, 2, "3068b"), (1, 8, "4162"), (1, 6, "6636"), (1, 4, "2431"),
          (1, 3, "63864"), (1, 2, "3069b"), (1, 1, "3070b")]
@@ -433,7 +438,7 @@ def hoop_side(m, cp, ct):
         # straight 5L extension on the next layer out, overlapping bent-arm holes 1..3
         p1 = bend + dirv * S
         m.beam(5, cp, p1 + np.array([0, -S, 0]), dirv, "y")
-        for i in (1, 2, 3):
+        for i in (1, 2):                       # hole 3 of the bent arm is an axle hole: no pin there
             m.pin("2780", 0, bend + dirv * i * S + np.array([0, -S / 2, 0]), axis="y")
     # top bar between the two extension tops (bent-arm hole 5)
     top_l = np.array([1.5 * S + 3 * S + 0.6 * 5 * S, yo, zh + 0.8 * 5 * S])
@@ -523,13 +528,41 @@ def deck_and_fittings(plat, cp, cc, ct):
     throttle = {(5, 4), (5, 5)}
     used = seat | box | column | pedals | throttle
     assert used <= cells, sorted(used - cells)
-    left = fill(d, cells, cp, Z_MEM + PLATE, PLATES, along="y")
-    assert not left, left
-    d.step("Floor plates")
-    fill(d, cells - used, 72, Z_DECK, TILES, along="x")
-    d.step("Floor tiles")
+    # drop lone studs on the jagged edges: a cell with no neighbour in its row can't be locked in by the tiles
+    while True:
+        lone = {c for c in cells - used if c[1] > 0
+                and ((c[0] - 1, c[1]) not in cells or (c[0] - 1, c[1]) in used)
+                and ((c[0] + 1, c[1]) not in cells or (c[0] + 1, c[1]) in used)}
+        if not lone:
+            break
+        cells -= lone
+    # lay the floor; any patch that isn't locked to the front member (checked stud by stud) is left out
+    from lego import check as _check
+    front = platform_member(cp, cc, ct, front=True)
+    for _ in range(6):
+        d.items = []
+        left = fill(d, cells, cp, Z_MEM + PLATE, PLATES, along="y")
+        assert not left, left
+        d.step("Floor plates")
+        fill(d, cells - used, 72, Z_DECK, TILES, along="x")
+        fill(d, used, 72, Z_DECK, PLATES, along="x")      # crossing plates under the fittings lock the floor together
+        d.step("Floor tiles")
+        test = Model("deck-test")
+        test.place(front, (0, 0, 0), I3)
+        test.place(d, (0, 0, 0), I3)
+        rep = _check.connections(test)
+        loose = set()
+        for x, y, _ in rep["loose_positions"]:
+            for dx in (-0.5, 0, 0.5):
+                for dy in (-0.5, 0, 0.5):
+                    c_ = (round(x / S + dx), round(y / S + dy))
+                    if c_ in cells and c_ not in used and abs(x / S - c_[0]) <= 0.6 and abs(y / S - c_[1]) <= 0.6:
+                        loose.add(c_)
+        if not loose:
+            break
+        cells -= loose
     # seat: pan 3 bricks high, back rest 9 bricks, side bolsters
-    z = Z_MEM + PLATE
+    z = Z_DECK
     pan = {(i, j) for i in range(7, 13) for j in range(3, 8)}
     back = {(i, j) for i in range(7, 13) for j in range(8, 10)}
     for c in range(3):
@@ -560,8 +593,8 @@ def deck_and_fittings(plat, cp, cc, ct):
     for i in (8, 11):
         d.add("3040b", 0, (i * S, -80, z + BRICK), rz(180))
     d.add("3004", 72, (5 * S, 4.5 * S, z + BRICK), rz(90))
-    d.add("4592", 72, (5 * S, 4.5 * S, z + BRICK + PLATE), rz(90))
-    d.add("4593", 0, (5 * S, 4.5 * S, z + BRICK + PLATE), rz(90))
+    d.add("4592", 72, (5 * S, 5 * S, z + BRICK + PLATE), rz(90))      # on a stud, not between two
+    d.add("4593", 0, (5 * S, 5 * S, z + BRICK + PLATE), rz(90))
     d.step("Stick, throttle and pedals")
     plat.place(d, (o1[0], o1[1], 0), I3)
     plat.step("Floor, seat and controls")

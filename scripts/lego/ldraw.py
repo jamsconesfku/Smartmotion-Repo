@@ -111,7 +111,7 @@ def colour_rgb(code):
     return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
 
 
-HIDDEN = re.compile(r"^(confric|connect)\d*\.dat$")   # pin ridges that sit inside holes
+HIDDEN = re.compile(r"^(confric\d*|connect\d*|stud3a?|stud4a?|stud4[a-z0-9]*|stud6a?|box5|stug-.*-tube.*)\.dat$")   # pin ridges inside holes, tubes under bricks
 
 
 @lru_cache(maxsize=None)
@@ -168,3 +168,73 @@ def bbox(name):
         return None
     p = t.reshape(-1, 3)
     return p.min(0), p.max(0)
+
+
+# ---------------------------------------------------------------------------
+# Connection features (for the connection check): read from the primitives a
+# part is drawn with. Positions are in the part's own LDraw coordinates.
+TOP_STUD = re.compile(r"^(stud|stud2|stud2a|studa|stud10|stud15|studp01|stud-logo\d*|stud2-logo\d*)\.dat$")
+HOLE = re.compile(r"(hol|hole)\d*[a-z]?\.dat$")
+PINPRIM = re.compile(r"^(connect\d*|confric\d*)\.dat$")
+
+
+@lru_cache(maxsize=None)
+def features(name):
+    """{'studs': [(pos, up)], 'holes': [(pos, axis, kind)], 'pins': [(pos, axis)]}; hole kind is
+    'pin' (round) or 'axle' (cross). 'pins' are pins built into a part (e.g. a plate with a pin)."""
+    studs, holes, pins = [], [], []
+
+    def walk(nm, M, t, depth):
+        path = find(nm)
+        if not path or depth > 12:
+            return
+        for ln in read_lines(path):
+            tk = ln.split()
+            if not tk or tk[0] != "1" or len(tk) < 15:
+                continue
+            v = list(map(float, tk[2:14]))
+            sub = " ".join(tk[14:]).lower().replace("/", "\\")
+            Ms = np.array([[v[3], v[4], v[5]], [v[6], v[7], v[8]], [v[9], v[10], v[11]]])
+            Mw = M @ Ms
+            tw = M @ np.array(v[0:3]) + t
+            base = sub.split("\\")[-1]
+            if TOP_STUD.match(base) and "\\" not in sub.replace("48\\", "").replace("8\\", ""):
+                up = -Mw[:, 1]
+                n = np.linalg.norm(up)
+                if n > 1e-6:
+                    studs.append((tw, up / n))
+                continue
+            if PINPRIM.match(base):
+                ax = Mw[:, 1]
+                n = np.linalg.norm(ax)
+                if n > 1e-6:
+                    pins.append((tw, ax / n))
+                continue
+            if HOLE.search(base) and not base.startswith(("stud", "duplo", "clikit")):
+                ax = Mw[:, 1]
+                n = np.linalg.norm(ax)
+                if n > 1e-6:
+                    holes.append((tw, ax / n, "axle" if base.startswith(("axl", "daxl")) else "pin"))
+                continue
+            walk(sub, Mw, tw, depth + 1)
+
+    walk(name, np.eye(3), np.zeros(3), 0)
+    # merge duplicate holes (the same hole is often drawn as two rings)
+    merged = []
+    for p, a, k in holes:
+        if not any(np.linalg.norm(p - q) < 0.5 and abs(a @ b) > 0.99 for q, b, _ in merged):
+            merged.append((p, a, k))
+    for p, a, k in EXTRA_HOLES.get(name.lower(), []):
+        merged.append((np.array(p, float), np.array(a, float), k))
+    return {"studs": studs, "holes": merged, "pins": pins}
+
+
+# Holes the library draws as plain cylinders (so they can't be found from the primitives)
+def _row(n, y0=0.0, axis=(0, 1, 0)):
+    return [((20 * i - 10 * (n - 1), y0, 0), axis, "pin") for i in range(n)]
+
+
+EXTRA_HOLES = {
+    "3709b.dat": _row(3, 4), "32001.dat": _row(5, 4), "3738.dat": _row(7, 4), "3709a.dat": _row(3, 4),
+    "87081.dat": [((0, 12, 0), (0, 1, 0), "pin")],
+}

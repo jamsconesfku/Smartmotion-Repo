@@ -1099,8 +1099,15 @@ function renderSet(){
   const checks = [
     [!(c.missing || []).length && !(c.moved || []).length, "Every part number is a real LEGO part in the official LDraw library, so Studio recognises it."],
     [!c.overlaps, c.overlaps ? `${c.overlaps} places where two parts overlap: ask Claude to fix them.` : "No parts overlap each other."],
-    [!c.loose, c.loose ? `${c.loose} parts are not touching anything.` : "Every part touches the parts it joins."],
-    [c.pieces === 1, c.pieces === 1 ? "The whole model is one connected piece." : `The model falls into ${c.pieces} separate pieces.`],
+    ...(c.connection_check ? [
+      [!c.illegal, c.illegal ? `${c.illegal} parts sit off the stud grid or at a wrong angle.` : "Every brick and plate sits squarely on studs: nothing off the grid or at an angle it can't hold."],
+      [!c.pin_in_axle_hole && !c.half_pins, c.pin_in_axle_hole || c.half_pins ? "Some pins or axles aren't fully in their holes." : "Every pin and axle goes into real holes at both ends (and no round pin is pushed into a cross-shaped axle hole)."],
+      [!c.loose, c.loose ? `${c.loose} parts are held by nothing.` : "Every part is held by studs, pins or axles."],
+      [c.pieces === 1, c.pieces === 1 ? "Followed connection by connection, the whole model holds together as one piece." : `The model falls into ${c.pieces} separate pieces.`],
+    ] : [
+      [!c.loose, c.loose ? `${c.loose} parts are not touching anything.` : "Every part touches the parts it joins."],
+      [c.pieces === 1, c.pieces === 1 ? "The whole model is one connected piece." : `The model falls into ${c.pieces} separate pieces.`],
+    ]),
   ];
   return `<button type="button" class="pd-back" data-go="sets">‹ All sets</button>
   <div class="pd-top">

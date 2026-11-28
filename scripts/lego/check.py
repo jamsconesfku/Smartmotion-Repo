@@ -35,6 +35,8 @@ FITS = {frozenset(("4592.dat", "4593.dat"))}
 def is_connector(pid):
     h = ldraw.header(pid)
     t = (h or {}).get("title", "")
+    if "Joiner" in t or "Connector" in t:
+        return False                     # axle joiners are holders with holes, not pins
     return t.startswith(CONNECTOR_WORDS) or "Pin" in t.split(" ")[:3]
 
 
@@ -161,3 +163,174 @@ def run(model):
         report["separate_groups"] = [{"parts": len(g), "example": placed[g[0]][0],
                                       "at": [round(float(v)) for v in placed[g[0]][2]]} for g in big[1:8]]
     return report
+
+
+# ---------------------------------------------------------------------------
+# Connection check: is every part really held by studs, pins or axles?
+SYSTEM_WORDS = ("Brick", "Plate", "Tile", "Slope", "Panel", "Wedge", "Technic Brick", "Technic Plate", "Cone",
+                "Hinge Control Stick Base", "Bracket", "Arch", "Turntable", "Dish")
+BOTTOM = {"2476a.dat": 8.0, "2476b.dat": 8.0}          # parts whose underside isn't the bottom of their box
+
+
+def _title(pid):
+    return (ldraw.header(pid) or {}).get("title", "").lstrip("~=_")
+
+
+def _is_system(pid):
+    t = _title(pid)
+    return t.startswith(SYSTEM_WORDS) and not t.startswith("Technic Panel")
+
+
+def _segment(pid):
+    """Pins and axles lie along LDraw x: (centre offset, half length) along x."""
+    lo, hi = ldraw.bbox(pid)
+    return (lo[0] + hi[0]) / 2, (hi[0] - lo[0]) / 2
+
+
+def connections(model):
+    """Returns a report: illegal stud placements, parts held by nothing, connectors in fewer than two parts,
+    pins in cross-shaped axle holes, and how many separate pieces the model falls into."""
+    placed = list(model.walk())
+    n = len(placed)
+    conn = [is_connector(p[0]) for p in placed]
+    W = [rot @ C.T for _, _, _, rot, _ in placed]
+    studs, recs, holes, pins = [], [], [], []      # world features with owner index
+    foot = {}
+    for i, (pid, c, pos, rot, _) in enumerate(placed):
+        f = ldraw.features(pid)
+        M = W[i]
+        for sp, up in f["studs"]:
+            studs.append((i, M @ sp + pos, M @ up))
+        for hp, ax, k in f["holes"]:
+            holes.append((i, M @ hp + pos, M @ ax, k))
+        if not conn[i]:
+            for pp, ax in f["pins"]:
+                pins.append((i, M @ pp + pos, M @ ax, 20.0, "pin"))
+        if conn[i] and not _title(pid).startswith("Technic Bush"):
+            off, half = _segment(pid)
+            ax = M @ np.array([1.0, 0, 0])
+            kind = "axle" if _title(pid).startswith("Technic Axle") and "Pin" not in _title(pid) else (
+                "axlepin" if "Axle Pin" in _title(pid) else "pin")
+            pins.append((i, M @ np.array([off, 0, 0]) + pos, ax, half, kind))
+        elif _is_system(pid):
+            lo, hi = (np.array(v, float) for v in ldraw.bbox(pid))
+            yb = BOTTOM.get(pid, hi[1])
+            up = M @ np.array([0, -1.0, 0])
+            xs = np.arange(lo[0] + 10, hi[0] - 9.9, 20) if hi[0] - lo[0] >= 19 else np.array([(lo[0] + hi[0]) / 2])
+            zs = np.arange(lo[2] + 10, hi[2] - 9.9, 20) if hi[2] - lo[2] >= 19 else np.array([(lo[2] + hi[2]) / 2])
+            for x in xs:
+                for z in zs:
+                    recs.append((i, M @ np.array([x, yb, z]) + pos, up))
+            foot[i] = (lo, hi, yb, up)
+
+    parent = list(range(n))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[x]
+            x = parent[x]
+        return x
+
+    def join(a, b):
+        parent[find(a)] = find(b)
+
+    held = [0] * n
+    grid = {}
+    for k, (i, p, up) in enumerate(studs):
+        grid.setdefault(tuple(np.round(p / 5).astype(int)), []).append(k)
+
+    def near_studs(p, r=1):
+        c = np.round(p / 5).astype(int)
+        for dx in range(-r, r + 1):
+            for dy in range(-r, r + 1):
+                for dz in range(-r, r + 1):
+                    yield from grid.get((c[0] + dx, c[1] + dy, c[2] + dz), [])
+
+    for i, p, up in recs:
+        for k in near_studs(p):
+            j, sp, sup = studs[k]
+            if j != i and np.linalg.norm(sp - p) < 0.6 and sup @ up > 0.99:
+                held[i] += 1; held[j] += 1; join(i, j)
+    # studs pressing into a part's underside off the grid (wrong place or wrong angle)
+    rep = {"illegal": [], "unheld": [], "half_pins": [], "pin_in_axle_hole": [], "duplicates": [], "pieces": 0}
+    seen_parts = {}
+    for i, (pid, c, pos, rot, _) in enumerate(placed):
+        key = (pid, tuple(np.round(pos, 1)), tuple(np.round(W[i], 3).reshape(-1)))
+        if key in seen_parts:
+            rep["duplicates"].append({"part": pid, "at": [round(float(v)) for v in pos]})
+        seen_parts[key] = i
+    for i, (lo, hi, yb, up) in foot.items():
+        Mi, posi = W[i], placed[i][2]
+        Minv = Mi.T
+        mine = [p for ii, p, _ in recs if ii == i]
+        for k in range(len(studs)):
+            pass
+        # candidate studs near the part's bottom plane
+        centre = Mi @ np.array([(lo[0] + hi[0]) / 2, yb, (lo[2] + hi[2]) / 2]) + posi
+        rad = np.hypot(hi[0] - lo[0], hi[2] - lo[2]) / 2 + 5
+        cidx = tuple(np.round(centre / 5).astype(int))
+        r = int(rad / 5) + 2
+        seen = set()
+        for dx in range(-r, r + 1):
+            for dz in range(-r, r + 1):
+                for dy in range(-r, r + 1):
+                    for k in grid.get((cidx[0] + dx, cidx[1] + dy, cidx[2] + dz), []):
+                        if k in seen:
+                            continue
+                        seen.add(k)
+                        j, sp, sup = studs[k]
+                        if j == i or abs(sup @ up) < 0.99:
+                            continue
+                        local = Minv @ (sp - posi)
+                        if abs(local[1] - yb) > 2 or not (lo[0] + 3 < local[0] < hi[0] - 3 and lo[2] + 3 < local[2] < hi[2] - 3):
+                            continue
+                        if sup @ up < 0:          # stud pointing the other way: not under this part
+                            continue
+                        if not any(np.linalg.norm(sp - q) < 0.6 for q in mine):
+                            rep["illegal"].append({"part": placed[i][0], "on": placed[j][0],
+                                                   "at": [round(float(v)) for v in sp]})
+    # pins and axles in holes
+    for i, p, ax, half, kind in pins:
+        owners = set()
+        for j, hp, hax, hk in holes:
+            if j == i or abs(hax @ ax) < 0.995:
+                continue
+            d = hp - p
+            along = d @ ax
+            if abs(along) > half + 1:
+                continue
+            if np.linalg.norm(d - along * ax) > 1.0:
+                continue
+            owners.add(j)
+            if kind == "pin" and hk == "axle" and not conn[j]:
+                rep["pin_in_axle_hole"].append({"pin": placed[i][0], "part": placed[j][0],
+                                                "at": [round(float(v)) for v in hp]})
+        for j in owners:
+            held[i] += 1; held[j] += 1; join(i, j)
+        if conn[i] and len(owners) < 2:
+            rep["half_pins"].append({"part": placed[i][0], "holes": len(owners), "at": [round(float(v)) for v in p]})
+    for a_, b_ in ((i, j) for i in range(n) for j in range(i + 1, n)
+                   if frozenset((placed[i][0], placed[j][0])) in FITS
+                   and np.linalg.norm(placed[i][2] - placed[j][2]) < 30):
+        held[a_] += 1; held[b_] += 1; join(a_, b_)
+    for i in range(n):
+        if held[i] == 0:
+            rep["unheld"].append({"part": placed[i][0], "at": [round(float(v)) for v in placed[i][2]]})
+    groups = {}
+    for i in range(n):
+        groups.setdefault(find(i), []).append(i)
+    rep["pieces"] = len(groups)
+    big = sorted(groups.values(), key=len, reverse=True)
+    rep["groups"] = [{"parts": len(g), "example": placed[g[0]][0], "at": [round(float(v)) for v in placed[g[0]][2]]}
+                     for g in big[1:10]]
+    rep["component"] = [find(i) for i in range(n)]
+    rep["loose_positions"] = [[float(v) for v in placed[i][2]] for g in big[1:] for i in g]
+    # de-duplicate
+    for k in ("illegal", "pin_in_axle_hole", "half_pins", "unheld"):
+        uniq, keys = [], set()
+        for e in rep[k]:
+            key = (e.get("part", e.get("pin")), tuple(e["at"]))
+            if key not in keys:
+                keys.add(key); uniq.append(e)
+        rep[k] = uniq
+    return rep

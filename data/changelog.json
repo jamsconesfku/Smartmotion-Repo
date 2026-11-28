@@ -367,5 +367,13 @@
     "ids": [
       "LG-001"
     ]
+  },
+  {
+    "date": "2026-11-28",
+    "summary": "New LEGO set LG-002: a large model of the simulator at about 1:3 (3,127 pieces, about 72 x 63 x 56 cm). It has a box-section steel base with bolted corner nodes, the full centre box, sloped gussets, six round actuators with servo motors, tapered towers, a bucket seat and controls. Every set is now checked connection by connection (studs on the grid, pins and axles in real holes, the whole model holding together), and a set that fails can't be published. That check found and fixed six problems in the small model (now v4).",
+    "ids": [
+      "LG-002",
+      "LG-001"
+    ]
   }
 ]
