@@ -77,6 +77,17 @@ def _big_plates(cells, z, todo_xy, owner, parts, allow=None):
             _place(owner, parts, colour, x0, y0, z, w, l, h, pid, turned)
 
 
+def _brick_ok(brick_z, x, y, z):
+    """brick_z: None (bricks start anywhere), a set of layers, or a function (x, y, z) -> bool."""
+    if brick_z is None:
+        return True
+    return brick_z(x, y, z) if callable(brick_z) else z in brick_z
+
+
+def _group(colour):
+    return colour[1] if isinstance(colour, tuple) else None
+
+
 def _base(colour):
     return colour[0] if isinstance(colour, tuple) else colour
 
@@ -119,8 +130,8 @@ def joints(parts, cells):
         for a, b in foot:
             for c in ((a + dx, b + dy) for dx, dy in _ends(p["w"], p["l"])):
                 j = own.get((c[0], c[1], p["z"]))
-                if c in foot or j is None or j == i:
-                    continue
+                if c in foot or j is None or j == i or _group(parts[j]["colour"]) != _group(p["colour"]):
+                    continue                          # a join between groups (a split line) is meant to be straight
                 total += 1
                 o1, o2 = own.get((a, b, p["z"] - 1)), own.get((c[0], c[1], p["z"] - 1))
                 if o1 is not None and o2 is not None and o1 != o2:
@@ -142,7 +153,7 @@ def _fill(cells, todo, owner, parts, stagger, max_brick, order=None, offsets=Fal
                 continue
             colour, kind = cells[(x, y, z)]
             cands = SHAPES["tile"] if kind == "t" else (
-                SHAPES["plate"] if kind == "p" or (brick_z is not None and z not in brick_z)
+                SHAPES["plate"] if kind == "p" or not _brick_ok(brick_z, x, y, z)
                 else SHAPES["brick"] + SHAPES["plate"])
             best, best_s = None, None
             for w, l, h, pid, turned in cands:
@@ -194,7 +205,8 @@ def pack(cells, max_brick=None, stagger=8, repair=40, brick_z=None, allow=None):
     {pid, colour, x, y, z, w, l, h, turned} (x, y, z = lowest corner cell; w along x, l along y).
     Parts left in small separate groups are lifted out with their neighbours and the patch is
     packed again in another order (up to `repair` times) until the whole shape is one piece.
-    brick_z: the layers where a brick may start (keeps every course of a wall in line); None = any.
+    brick_z: the layers where a brick may start (keeps every course of a wall in line): a set, a function
+    (x, y, z) -> bool, or None for anywhere.
     allow(kind, (short, long), colour) -> bool: which parts may be used ('brick', 'plate', 'tile'), e.g. to
     leave out sizes and colours that are expensive on BrickLink. 1 x 1 parts are always allowed."""
     import random
