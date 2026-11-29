@@ -1117,6 +1117,7 @@ function renderSet(){
       [!c.pin_in_axle_hole && !c.half_pins, c.pin_in_axle_hole || c.half_pins ? "Some pins or axles aren't fully in their holes." : "Every pin and axle goes into real holes at both ends (and no round pin is pushed into a cross-shaped axle hole)."],
       [!c.loose, c.loose ? `${c.loose} parts are held by nothing.` : "Every part is held by studs, pins or axles."],
       [c.pieces === 1, c.pieces === 1 ? "Followed connection by connection, the whole model holds together as one piece." : `The model falls into ${c.pieces} separate pieces.`],
+      ...(c.can_move != null ? [[!c.can_move, c.can_move ? `Stiffness: the model can still move or fold in ${c.can_move} way(s) (a joint held by only one pin or one stud). Fine for parts meant to move; otherwise ask Claude to lock them.` : `Stiffness: nothing can fold or swing; every joint is locked by two pins, two studs or a cross-shaped axle hole${c.spin_only ? ` (only ${c.spin_only} round or single-stud pieces can spin in place)` : ""}.`]] : []),
     ] : [
       [!c.loose, c.loose ? `${c.loose} parts are not touching anything.` : "Every part touches the parts it joins."],
       [c.pieces === 1, c.pieces === 1 ? "The whole model is one connected piece." : `The model falls into ${c.pieces} separate pieces.`],

@@ -420,6 +420,13 @@
   },
   {
     "date": "2026-11-28",
+    "summary": "LEGO: new stiffness check for every set (does anything still fold, swing or slide?), shown on each set's page. LG-002 (large simulator) v4: every joint locked so it holds together as well as it can: two pins in every beam overlap, cross-shaped axle holes at the frame corners, tower tops and hoop, corner beams trapped on their axles, single-stud edge pieces removed. The check went from 50 ways to move to 0 (only round pieces can spin in place). Dashboard v1.26.0.",
+    "ids": [
+      "LG-002"
+    ]
+  },
+  {
+    "date": "2026-11-28",
     "summary": "LEGO Titanic (LG-003) v5: full boat-shaped hull again (red below the waterline, round bilge, fine bow and stern, cut-up stern) on two dark grey cradle stands shaped to the hull; still splits in two with the sliding axle lock. Every part that can't be seen is light bluish grey (891 parts) so Sam can select them all in Studio. 5,118 pieces, all checks pass. Price to be checked in Studio.",
     "ids": [
       "LG-003"
