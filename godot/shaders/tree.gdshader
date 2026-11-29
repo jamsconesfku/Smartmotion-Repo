@@ -18,7 +18,8 @@ float vn3(vec3 p) {
 }
 
 void vertex() {
-	v_trunk = (VERTEX.y < 0.47 && length(VERTEX.xz) < 0.07) ? 1.0 : 0.0;
+	// v1.24.0: the near trees' branches are marked by a vertex alpha of 0.5
+	v_trunk = ((VERTEX.y < 0.47 && length(VERTEX.xz) < 0.07) || COLOR.a < 0.75) ? 1.0 : 0.0;
 	vec3 org = MODEL_MATRIX[3].xyz;
 	float sway = (sin(TIME * 1.3 + org.x * 0.07 + org.z * 0.05) + 0.4 * sin(TIME * 2.9 + org.z * 0.11)) * 0.012 * wind;
 	float k = max(VERTEX.y - 0.35, 0.0);

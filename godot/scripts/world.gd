@@ -579,6 +579,8 @@ func _ground() -> void:
 	ortho_tex = load("res://assets/world/ortho.jpg")
 	var lc_tex: Texture2D = load("res://assets/world/landcover.png")
 	var roof_tex: Texture2D = load("res://assets/world/roofmask.png")
+	# v1.24.0: which way each field is farmed (scripts/build_fields.py)
+	var fdir_tex: Texture2D = load("res://assets/world/fields_dir.png") if ResourceLoader.exists("res://assets/world/fields_dir.png") else null
 	var shader: Shader = load("res://shaders/ground.gdshader")
 	# v1.17.1: two more rings (8 and 16 km triangles) take the ground out to about 1,000 km each way, past the
 	# real horizon even at 20 km up (the Earth's curve is in the ground shader), so it never ends at an edge
@@ -615,6 +617,9 @@ func _ground() -> void:
 		mat.set_shader_parameter("ring_cell", cell)
 		mat.set_shader_parameter("rw", Vector4(terrain.dir.x, terrain.dir.y, Terrain.RW_LEN, Terrain.RW_WIDTH))
 		mat.set_shader_parameter("roofmask", roof_tex)
+		mat.set_shader_parameter("has_field_dir", fdir_tex != null)
+		if fdir_tex != null:
+			mat.set_shader_parameter("field_dir", fdir_tex)
 		_set_detail(mat)
 		if "--ground_debug" in OS.get_cmdline_user_args():
 			mat.set_shader_parameter("debug_view", 1)
@@ -647,6 +652,9 @@ func follow(cam_pos: Vector3) -> void:
 		var snap: float = r["snap"]
 		var n: MeshInstance3D = r["node"]
 		n.position = Vector3(round(cam_pos.x / snap) * snap, 0.0, round(cam_pos.z / snap) * snap)
+	var cc := Vector2(cam_pos.x, cam_pos.z)
+	for m in ground_mats:
+		m.set_shader_parameter("curve_centre", cc)
 
 
 ## One clump of grass: five tapering blades leaning out a little, 1 unit tall (the shader sizes it).

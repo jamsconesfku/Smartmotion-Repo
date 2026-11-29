@@ -740,7 +740,9 @@ func _trees(quality: String) -> void:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
-		mm.mesh = w.scenery.tree_near if k2 == 0 else w.scenery.tree_far
+		# v1.24.0: the trees beside the track have leaves (the leafy tree carries its own materials)
+		var leafy: bool = k2 == 0 and w.scenery.leaf_range > 0.0   # not on Fast
+		mm.mesh = w.scenery.tree_leafy if leafy else (w.scenery.tree_near if k2 == 0 else w.scenery.tree_far)
 		mm.instance_count = list.size()
 		for k in list.size():
 			# the Duxford tree is 1 m tall: scale it to 7-17 m, colours as in the Duxford woods
@@ -751,7 +753,8 @@ func _trees(quality: String) -> void:
 			mm.set_instance_color(k, Color(0.16, 0.27, 0.10).lerp(Color(0.30, 0.40, 0.15), rng.randf()).lerp(Color(0.36, 0.34, 0.16), rng.randf() * 0.25).srgb_to_linear())
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
-		mmi.material_override = w.scenery.tree_mat
+		if not leafy:
+			mmi.material_override = w.scenery.tree_mat
 		add_child(mmi)
 
 

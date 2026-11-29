@@ -41,6 +41,12 @@ BUILDINGS AND ROADS (v1.23.0)
   barns and hangars, and flat-roofed shops and offices. The real roads (Ordnance Survey) are laid on the ground
   up to about 3 km away with their white lines, and gardens are lawns.
 
+SHARPER FIELDS AND LEAFY TREES (v1.24.0)
+  The fields round Duxford have crisp edges (the satellite photo is 10 m a dot, so they used to be smeared),
+  and the tractor tracks run along each field the way it is really farmed, with crop rows when you are low.
+  Trees close by (about 500 m on Best, 750 m on Ultra) are built from about 90 clusters of leaves, with branches and
+  light through the leaves, instead of smooth green balls. Fast quality keeps the simpler trees.
+
 USE YOUR GAMING GRAPHICS CARD
   The menu shows which graphics card the game is using ("Graphics: ..."). On a laptop with two
   graphics chips it should say NVIDIA or AMD, not Intel. If it doesn't:

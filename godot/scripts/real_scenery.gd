@@ -25,6 +25,9 @@ var total_roads := 0
 var tree_mat: ShaderMaterial
 var tree_near: Mesh
 var tree_far: Mesh
+var tree_leafy: Mesh                 ## v1.24.0: the nearest trees, with leaves (cards) instead of a smooth crown
+var leaf_mat: ShaderMaterial
+var leaf_range := 500.0              ## the leafy trees are drawn this far; the lumpy crown beyond
 var radius_bld := 6500.0
 var radius_tree := 4200.0
 var near_tree_range := 1100.0
@@ -43,6 +46,7 @@ func setup(terrain_: Terrain, quality_: String, ortho: Texture2D) -> void:
 	radius_bld = {"low": 3000.0, "medium": 5000.0, "high": 7000.0}.get(quality, 5000.0)
 	radius_tree = {"low": 1800.0, "medium": 3000.0, "high": 4000.0}.get(quality, 3200.0)
 	near_tree_range = {"low": 600.0, "medium": 900.0, "high": 1300.0}.get(quality, 900.0)
+	leaf_range = {"low": 0.0, "medium": 320.0, "high": 500.0}.get(quality, 320.0)
 	tree_density = {"low": 0.35, "medium": 0.6, "high": 1.0}.get(quality, 0.6)
 	_load_buildings()
 	_load_trees()
@@ -73,6 +77,10 @@ func setup(terrain_: Terrain, quality_: String, ortho: Texture2D) -> void:
 	tree_mat.shader = load("res://shaders/tree.gdshader")   # leaf clumps, light through the leaves, wind
 	tree_near = _leafy_mesh(true)
 	tree_far = _leafy_mesh(false)
+	leaf_mat = ShaderMaterial.new()
+	leaf_mat.shader = load("res://shaders/tree_leaf.gdshader")
+	leaf_mat.set_shader_parameter("leaves", load("res://assets/textures/leaves_col.png"))
+	tree_leafy = _card_tree_mesh()
 
 
 var ultra := false
@@ -86,11 +94,13 @@ func set_extent(ultra_: bool, view: String) -> void:
 		radius_bld = 9000.0
 		radius_tree = 5500.0
 		near_tree_range = 1800.0
+		leaf_range = 750.0
 		extra_trees = 0.45
 	var k: float = {"near": 0.7, "normal": 1.0, "far": 1.35}.get(view, 1.0)
 	radius_bld *= k
 	radius_tree *= k
 	near_tree_range *= minf(k, 1.15)
+	leaf_range *= minf(k, 1.15)
 
 
 ## VR draws two views at 72-90 fps: draw trees and buildings less far while it is on.
@@ -103,14 +113,12 @@ func set_vr(on: bool) -> void:
 	radius_bld *= k
 	radius_tree *= k
 	near_tree_range *= (0.75 if on else 1.0 / 0.75)
+	leaf_range *= (0.6 if on else 1.0 / 0.6)
 	for node in chunks.values():
 		for ch in (node as Node3D).get_children():
 			var gi := ch as GeometryInstance3D
-			if gi is MultiMeshInstance3D and gi.visibility_range_begin > 0.0:
-				gi.visibility_range_begin = near_tree_range
-				gi.visibility_range_end = radius_tree
-			elif gi is MultiMeshInstance3D:
-				gi.visibility_range_end = near_tree_range
+			if gi is MultiMeshInstance3D and gi.has_meta("tree_lod"):
+				_tree_lod_range(gi, int(gi.get_meta("tree_lod")))
 			elif gi != null:
 				gi.visibility_range_end = radius_bld
 
@@ -559,33 +567,54 @@ func _add_trees(buf: PackedFloat32Array, node: Node3D) -> void:
 	var count := buf.size() / 16
 	if count == 0:
 		return
-	for lod in 2:
+	# three levels (v1.24.0): leafy trees close by, the lumpy crown further out, a simple blob far away
+	for lod in 3:
+		if lod == 0 and leaf_range <= 0.0:
+			continue
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
-		mm.mesh = tree_near if lod == 0 else tree_far
+		mm.mesh = [tree_leafy, tree_near, tree_far][lod]
 		mm.instance_count = count
 		mm.buffer = buf
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
-		mmi.material_override = tree_mat
-		if lod == 0:
-			mmi.visibility_range_end = near_tree_range
-			mmi.visibility_range_end_margin = 150.0
-			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DEPENDENCIES
-		else:
-			mmi.visibility_range_begin = near_tree_range
-			mmi.visibility_range_begin_margin = 150.0
-			mmi.visibility_range_end = radius_tree
-			mmi.visibility_range_end_margin = 500.0
-			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		if lod > 0:
+			mmi.material_override = tree_mat   # the leafy tree's two surfaces carry their own materials
+		mmi.set_meta("tree_lod", lod)
+		_tree_lod_range(mmi, lod)
+		if lod == 2:
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(mmi)
 
 
-func _blob(k: MeshKit, c: Vector3, r: Vector3, seg: int, rings: int, rng: RandomNumberGenerator) -> void:
-	var top := Color(1, 1, 1)
-	var bot := Color(0.42, 0.47, 0.42)
+## How far each level of tree is drawn; neighbouring levels fade into each other.
+func _tree_lod_range(mmi: GeometryInstance3D, lod: int) -> void:
+	var lr := leaf_range if leaf_range > 0.0 else 0.0
+	if lod == 0:
+		mmi.visibility_range_begin = 0.0
+		mmi.visibility_range_end = lr
+		mmi.visibility_range_end_margin = 60.0
+		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DEPENDENCIES
+	elif lod == 1:
+		mmi.visibility_range_begin = lr
+		mmi.visibility_range_begin_margin = 60.0 if lr > 0.0 else 0.0
+		mmi.visibility_range_end = near_tree_range
+		mmi.visibility_range_end_margin = 150.0
+		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DEPENDENCIES
+	else:
+		mmi.visibility_range_begin = near_tree_range
+		mmi.visibility_range_begin_margin = 150.0
+		mmi.visibility_range_end = radius_tree
+		mmi.visibility_range_end_margin = 500.0
+		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+
+
+func _blob(k: MeshKit, c: Vector3, r: Vector3, seg: int, rings: int, rng: RandomNumberGenerator, dark := 1.0) -> void:
+	var top := Color(1, 1, 1) * dark
+	var bot := Color(0.42, 0.47, 0.42) * dark
+	top.a = 1.0
+	bot.a = 1.0
 	var pts: Array = []
 	for j in rings + 1:
 		var row: Array = []
@@ -628,3 +657,83 @@ func _leafy_mesh(detailed: bool) -> ArrayMesh:
 	else:
 		_blob(k, Vector3(0, 0.6, 0), Vector3(0.5, 0.42, 0.5), 5, 2, rng)   # 20 triangles
 	return k.build()
+
+
+## v1.24.0: a broadleaf tree 1 unit tall for the nearest trees: trunk, branches into the crown and a dark inner crown
+## (surface 0, shaders/tree.gdshader), and about 90 cards of twigs and leaves round the outside of the crown (surface 1,
+## shaders/tree_leaf.gdshader). Same crown size as _leafy_mesh, so the trees don't change shape as you get closer.
+## The cards' normals point out from the crown's middle (the usual trick for leafy trees: lit as one rounded crown).
+func _card_tree_mesh() -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var k := MeshKit.new()
+	var bark := Color(0.5, 0.4, 0.3)
+	var segs := 6
+	for i in segs:
+		var a0 := TAU * i / segs
+		var a1 := TAU * (i + 1) / segs
+		var p0 := Vector3(cos(a0), 0, sin(a0)) * 0.05
+		var p1 := Vector3(cos(a1), 0, sin(a1)) * 0.05
+		var n := Vector3(cos((a0 + a1) / 2.0), 0, sin((a0 + a1) / 2.0))
+		k.add_quad(p0, p1, p1 * 0.6 + Vector3(0, 0.45, 0), p0 * 0.6 + Vector3(0, 0.45, 0), n, bark)
+	# branches (vertex alpha 0.5 marks them as bark for the tree shader)
+	var limb := Color(0.5, 0.4, 0.3, 0.5)
+	for b in 6:
+		var ang := TAU * (b + rng.randf() * 0.5) / 6.0
+		var from := Vector3(0, 0.36 + 0.08 * rng.randf(), 0)
+		var to := Vector3(cos(ang) * 0.36, 0.66 + 0.14 * rng.randf(), sin(ang) * 0.36)
+		var ax := (to - from).normalized()
+		var side := ax.cross(Vector3.UP).normalized()
+		var up := side.cross(ax).normalized()
+		for i in 4:
+			var q0 := TAU * i / 4.0
+			var q1 := TAU * (i + 1) / 4.0
+			var d0 := side * cos(q0) + up * sin(q0)
+			var d1 := side * cos(q1) + up * sin(q1)
+			k.add_quad(from + d0 * 0.022, from + d1 * 0.022, to + d1 * 0.008, to + d0 * 0.008, (d0 + d1).normalized(), limb)
+	var centre := Vector3(0, 0.6, 0)
+	var rad := Vector3(0.5, 0.36, 0.5)
+	_blob(k, centre, rad * 0.58, 7, 4, rng, 0.5)   # the shaded inside of the crown, seen through the gaps
+	var mesh := k.build()
+	# the leaf cards
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var cols := PackedColorArray()
+	var uvs := PackedVector2Array()
+	var idx := PackedInt32Array()
+	for c in 90:
+		var dir := Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.7, 1.0), rng.randf_range(-1, 1)).normalized()
+		var depth := lerpf(0.45, 0.95, sqrt(rng.randf()))
+		var pos := centre + dir * rad * depth
+		var size := 0.4 * rng.randf_range(0.8, 1.15)
+		var n := (dir + Vector3(rng.randf_range(-0.6, 0.6), rng.randf_range(-0.6, 0.6), rng.randf_range(-0.6, 0.6))).normalized()
+		var t1 := n.cross(Vector3(0.3, 1, 0.2).normalized()).normalized()
+		var t2 := n.cross(t1).normalized()
+		var rot := rng.randf() * TAU
+		var e1 := (t1 * cos(rot) + t2 * sin(rot)) * size * 0.5
+		var e2 := (t2 * cos(rot) - t1 * sin(rot)) * size * 0.5
+		var shade := lerpf(0.45, 1.0, (depth - 0.45) / 0.5) * lerpf(0.85, 1.0, dir.y * 0.5 + 0.5)
+		var base := verts.size()
+		var corners := [pos - e1 - e2, pos + e1 - e2, pos + e1 + e2, pos - e1 + e2]
+		var cuv := [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]
+		var flip := rng.randf() < 0.5
+		for j in 4:
+			var v: Vector3 = corners[j]
+			var sn := ((v - centre) / (rad * rad)).normalized()   # the crown's (ellipsoid's) own normal here
+			verts.append(v)
+			norms.append(sn.lerp(n, 0.25).normalized())
+			cols.append(Color(1, 1, 1, shade))
+			var uv: Vector2 = cuv[j]
+			uvs.append(Vector2(1.0 - uv.x, uv.y) if flip else uv)
+		idx.append_array([base, base + 1, base + 2, base, base + 2, base + 3])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = norms
+	arrays[Mesh.ARRAY_COLOR] = cols
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = idx
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(0, tree_mat)
+	mesh.surface_set_material(1, leaf_mat)
+	return mesh

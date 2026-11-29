@@ -4,7 +4,8 @@
 An 8,192 m square centred on the middle of Duxford's hard runway (same local grid as build_world_data.py):
   - detail_h.png     4096 x 4096, 2 m: ground height from the Environment Agency's 1 m LIDAR Composite DTM,
                      16-bit in two 8-bit channels (R high byte, G low byte; metres = value / 100 - 100)
-  - detail_photo.jpg 8192 x 8192, 1 m: the ground picture. Colour from the Sentinel-2 photo (ortho.jpg), with the
+  - detail_photo_src.jpg 8192 x 8192, 1 m (v1.24.0: build_fields.py then makes detail_photo.jpg from it, with
+                     crisp field edges): the ground picture. Colour from the Sentinel-2 photo (ortho.jpg), with the
                      real tree crowns (EA LIDAR vegetation heights, shaded by the sun), OS OpenMap Local roads,
                      water and building outlines drawn sharp, and field texture from the EA LIDAR intensity
   - detail_mask.png  4096 x 4096, 2 m: R tree canopy, G road, B water, A building (for the ground shader)
@@ -334,7 +335,8 @@ def main():
         # roofs: darker and greyer than the photo's smudge, keeping its variation (the 3D buildings stand on top)
         lin = lin * (1 - bs[..., None] * 0.6) + (roof + lin * 0.4) * bs[..., None] * 0.6
         out[r0:r0 + (k1 - k0)] = (np.clip(lin[k0:k1], 0, 1) ** (1 / 2.2) * 255 + 0.5).astype(np.uint8)
-    Image.fromarray(out, "RGB").save(os.path.join(WORLD, "detail_photo.jpg"), quality=88, optimize=True)
+    # v1.24.0: saved as the source picture; build_fields.py (run at the end) makes the game's detail_photo.jpg
+    Image.fromarray(out, "RGB").save(os.path.join(WORLD, "detail_photo_src.jpg"), quality=88, optimize=True)
     del out, li, base_img, tint
     canopy = sstep(1.5, 3.5, vom).astype(np.float32)
 
@@ -379,3 +381,4 @@ if __name__ == "__main__":
         normals_only()
     else:
         main()
+        subprocess.run([sys.executable, os.path.join(HERE, "build_fields.py")], check=True)   # v1.24.0: sharper fields

@@ -8,6 +8,7 @@ uniform sampler2D heightmap : filter_linear_mipmap, repeat_enable;   // with mip
 // really is and the ground goes over it instead of ending at an edge
 uniform float earth_r = 6371000.0;
 uniform float curve_from = 8000.0;
+uniform vec2 curve_centre = vec2(0.0);   // the camera's x, z (World.follow)
 uniform float flat_h = 45.0;   // beyond the real 32 km map the ground levels out (it used to repeat the map's hills)
 uniform sampler2D ortho : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D landcover : filter_linear_mipmap, repeat_disable;   // r trees, g built-up, b water, a grassland
@@ -22,6 +23,10 @@ uniform sampler2D concrete_col : source_color, filter_linear_mipmap_anisotropic,
 uniform sampler2D concrete_nrm : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D cloud_map : filter_linear, repeat_enable;           // cloud cover, for cloud shadows
 uniform sampler2D roofmask : filter_linear_mipmap, repeat_disable;
+// v1.24.0 (scripts/build_fields.py, 8 m over the whole square): which way each field is farmed, so the tramlines and
+// drill rows run along the field as they really do. 0 = not a field; 1..255 = 0..180 degrees from x towards +z
+uniform sampler2D field_dir : filter_nearest, repeat_disable;
+uniform bool has_field_dir = false;
 // v1.17.0 (scripts/build_urban.py, OS open data, 8 m over the whole square): r built-up area, g road surface,
 // b how built up (share under roofs), a main road
 uniform sampler2D urban : filter_linear_mipmap, repeat_disable;
@@ -80,7 +85,10 @@ float hgt(vec2 xz) {
 void vertex() {
 	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float h = hgt_v(wp.xz, ring_cell);
-	float dd = max(length(wp.xz - CAMERA_POSITION_WORLD.xz) - curve_from, 0.0);
+	// measured from the camera as World.follow sets it, not CAMERA_POSITION_WORLD: in the sun's shadow pass that is the
+	// shadow camera, so the ground there was bent differently from the ground you see, and the rings' edges cast long
+	// false shadows (v1.24.0)
+	float dd = max(length(wp.xz - curve_centre) - curve_from, 0.0);
 	VERTEX.y = h + y_bias - dd * dd / (2.0 * earth_r) - MODEL_MATRIX[3].y;
 	v_world = vec3(wp.x, h, wp.z);
 	float e = max(cell, ring_cell) * 0.5;
@@ -243,6 +251,8 @@ void fragment() {
 	float wsoil = (1.0 - built) * (1.0 - runway) * (1.0 - grassy);
 
 	float fade = 1.0 - smoothstep(250.0, 2200.0, dist);
+	// arable fields (not woods, grassland, water, towns, roofs or the runway)
+	float arable = clamp(1.0 - (lc.r + lc.g + lc.b + lc.a) * 1.5, 0.0, 1.0) * (1.0 - runway) * (1.0 - rm) * (1.0 - town);
 	// patches inside the fields (soil, crop and grass vary over tens of metres, not in 10 m squares)
 	float mfade = 1.0 - smoothstep(1500.0, 6000.0, dist);
 	if (mfade > 0.001) {
@@ -255,27 +265,47 @@ void fragment() {
 			vec2 w = p + vec2(vnoise(p / 13.0), vnoise(p / 13.0 + 9.0)) * 6.0;
 			float d = vnoise(w / 3.3) * 0.55 + vnoise(w / 8.5 + 3.0) * 0.45;
 			d = smoothstep(0.2, 0.8, d);
-			col *= mix(1.0, 0.76 + 0.48 * d, dfade * 0.85);
+			// (v1.24.0) calmer in crops: a sown field is even, its pattern runs along the rows (drawn below), not in blotches
+			col *= mix(1.0, 0.76 + 0.48 * d, dfade * 0.85 * (1.0 - 0.6 * arable));
 			col = mix(col, col * vec3(1.06, 1.0, 0.86), smoothstep(0.62, 0.8, d) * dfade * 0.6 * wsoil_hint(col));
 		}
 	}
-	// arable fields: the pairs of tractor tracks ("tramlines", 24 m apart) that show from the air
-	float arable = clamp(1.0 - (lc.r + lc.g + lc.b + lc.a) * 1.5, 0.0, 1.0) * (1.0 - runway) * (1.0 - rm) * (1.0 - town);
+	// arable fields: the pairs of tractor tracks ("tramlines", 24 m apart) that show from the air. Since v1.24.0 they
+	// run along each real field (field_dir), with the drill rows and the long streaks a sown field has; before, the
+	// direction came from noise and ignored the field edges
 	if (arable > 0.01 && dist < 4000.0) {
-		float ang = vnoise(p / 1100.0 + 2.0) * 6.2832;
-		float u = dot(p, vec2(cos(ang), sin(ang)));
+		float fdv = has_field_dir ? texture(field_dir, ouv).r * step(0.999, inside) : 0.0;
+		float ang = fdv > 0.002 ? (fdv * 255.0 - 1.0) / 254.0 * 3.14159265 + 1.5707963 : vnoise(p / 1100.0 + 2.0) * 6.2832;
+		vec2 across = vec2(cos(ang), sin(ang));
+		float u = dot(p, across);
+		float v = dot(p, vec2(-across.y, across.x));
+		float af = arable * (1.0 - smoothstep(2500.0, 4000.0, dist));
+		float fw = fwidth(u);
 		float m = mod(u, 24.0);
 		float d = min(min(m, 24.0 - m), abs(m - 1.9));
-		float fw = fwidth(u);
-		float line = (1.0 - smoothstep(0.18, 0.5 + fw, d)) * (1.0 - smoothstep(0.6, 2.5, fw));
-		col *= 1.0 - 0.16 * line * arable * (1.0 - smoothstep(2500.0, 4000.0, dist));
+		float line = (1.0 - smoothstep(0.2, 0.55 + fw, d)) * (1.0 - smoothstep(0.8, 3.0, fw));
+		// the wheels flatten the crop down to the soil: brown in a green crop, shadowed in a ripe one
+		float g_hint = clamp((col.g - col.r) * 8.0 + 0.5, 0.0, 1.0);
+		vec3 track = mix(col * vec3(0.7, 0.64, 0.56), col * vec3(0.95, 0.78, 0.6), g_hint);
+		col = mix(col, track, line * af);
+		// long streaks along the rows (drill and sprayer passes, swaths): fade out before they would shimmer
+		float sf = af * (1.0 - smoothstep(0.5, 2.5, fw));
+		if (sf > 0.001) {
+			float st = vnoise(vec2(u / 2.2, v / 55.0)) * 0.6 + vnoise(vec2(u / 0.7, v / 18.0) + 7.0) * 0.4;
+			col *= mix(1.0, 0.88 + 0.24 * st, sf);
+		}
+		// the drill rows themselves, 25 cm apart, only where a pixel is small enough to show them
+		float rf = af * (1.0 - smoothstep(0.03, 0.1, fw));
+		if (rf > 0.001) {
+			col *= 1.0 + 0.12 * sin(u * 25.1327) * rf;
+		}
 	}
 	if (fade > 0.001) {
 		// a coarse layer of the ground textures too, breaking up the smooth patches between photo pixels
 		col *= mix(vec3(1.0), grain(grass_col, p, 19.0) * wgrass + grain(soil_col, p, 23.0) * wsoil + vec3(built + runway), 0.35 * fade);
 		vec3 g = grain(grass_col, p, 3.0) * wgrass + grain(soil_col, p, 4.0) * wsoil
 			+ grain(concrete_col, p, 5.0) * built + grain(asphalt_col, p, 5.0) * runway;
-		col *= mix(vec3(1.0), g, 0.75 * fade);
+		col *= mix(vec3(1.0), g, 0.75 * fade * (1.0 - 0.45 * arable));
 		vec3 n = tile2(grass_nrm, p, 3.0) * wgrass + tile2(soil_nrm, p, 4.0) * wsoil
 			+ tile2(concrete_nrm, p, 5.0) * built + tile2(asphalt_nrm, p, 5.0) * runway;
 		NORMAL_MAP = n;
