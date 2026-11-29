@@ -1,22 +1,24 @@
 #!/usr/bin/env python3
-"""Make the stud-by-stud picture for the Colne Valley map set (LG-004) from real map data.
+"""Make the map of Colne Engaine for the LEGO set LG-004 (v2: the village in 3D) from real map data.
 
-    python3 -I lego/colne-map/make_map.py          # writes lego/colne-map/map.json and map-plan.png
+    python3 -I lego/colne-map/make_map.py             # writes lego/colne-map/map.json and map-plan.png
+    python3 -I lego/colne-map/make_map.py --fetch-s2  # first fetch the satellite picture (needs rasterio)
 
-The picture is 160 x 128 studs: a main map of the Colne valley (96 x 128, 16 m per stud, with a title strip)
-and two close-ups on the right (63 studs wide): Colne Engaine's green, church, pub and shop (3.6 m per stud)
-and Earls Colne High Street (5.5 m per stud).
+The ground is 112 x 176 studs at 8.4 m per stud (about 0.94 x 1.48 km): the village round the green,
+Pebmarsh Road to the north-west and Station Road to the south, with a title strip at the bottom. Every
+building also goes into map.json as a list of studs, with its kind and colours, so model.py can stand it
+up as a little block on the map.
 
 Data (downloaded once, kept outside the repo):
   ~/ukdata/oml/...           OS OpenMap Local, TL square (roads, buildings, woods, water). Open Government Licence.
                              The same download scripts/build_roads.py uses.
-  ~/osmdata/colne.osm        OpenStreetMap: village green, churchyard, school, golf course, pubs, shops (ODbL).
+  ~/osmdata/colne.osm        OpenStreetMap: village green, churchyard, church, pub, shop, streams (ODbL).
                              curl "https://api.openstreetmap.org/api/0.6/map?bbox=0.672,51.918,0.722,51.950"
-  ~/ukdata/colne_s2.npy      Sentinel-2 true colour, 7 July 2023 (Copernicus), on the British National Grid
-                             at 4 m: the colour of each field. Fetch it with --fetch-s2 (needs rasterio).
-Needs: pip install pyshp shapely pyproj numpy pillow (rasterio for --fetch-s2).
+  ~/ukdata/engaine_s2.npy    Sentinel-2 true colour, 7 July 2023 (Copernicus), on the British National Grid
+                             at 4 m: the colour of each field.
+Needs: pip install pyshp pyproj numpy pillow (rasterio and requests for --fetch-s2).
 """
-import glob, json, math, os, sys
+import glob, json, math, os, sys, zlib
 import xml.etree.ElementTree as ET
 import numpy as np
 from PIL import Image, ImageDraw
@@ -24,32 +26,23 @@ from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
 UK = os.path.expanduser("~/ukdata")
 OSM = os.path.expanduser("~/osmdata/colne.osm")
-S2 = os.path.join(UK, "colne_s2.npy")
-S2_X0, S2_Y1, S2_RES = 584400, 230900, 4.0          # Sentinel-2 grid (BNG metres)
+S2 = os.path.join(UK, "engaine_s2.npy")
+S2_X0, S2_X1, S2_Y0, S2_Y1, S2_RES = 584000, 586000, 229400, 231600, 4.0   # satellite grid (BNG metres)
 
-W, H = 160, 128                                      # the whole picture, studs (10 x 8 panels of 16 x 16)
-STRIP = 8                                            # title strip rows
-# Map areas: (name, first col, first row, cols, rows, BNG centre east, north, metres per stud)
-AREAS = [
-    ("main", 0, STRIP, 96, H - STRIP, 585470, 229650, 16.0),
-    ("engaine", 97, 49 + STRIP, 63, 79 - STRIP, 585065, 230437, 3.6),
-    ("earls", 97, STRIP, 63, 48 - STRIP, 585735, 228935, 5.5),
-]
-TITLES = [  # (text, first col, cols, first row)
-    ("COLNE VALLEY  ESSEX", 0, 84, 0),
-    ("COLNE ENGAINE", 97, 63, 49),
-    ("EARLS COLNE", 97, 63, 0),
-]
+W, H = 112, 176                                      # the whole picture, studs (7 x 11 panels of 16 x 16)
+STRIP = 8                                            # title strip rows at the bottom
+MPP = 8.4                                            # metres per stud
+CENTRE = (584830, 230475)                            # BNG east, north of the middle of the map (above the strip)
+TITLE = "COLNE ENGAINE"
 
-# Picture colours: key -> (LDraw colour, "plate" (studs: things that grow) or "tile" (smooth: made or water))
+# Ground colours: key -> (LDraw colour, "plate" (studs: things that grow) or "tile" (smooth: made or water))
 KEY = {
-    "a_road": (4, "tile"), "b_road": (25, "tile"), "minor": (14, "tile"), "street": (71, "tile"),
-    "building": (72, "tile"), "church": (15, "tile"), "pub": (5, "tile"), "shop": (3, "tile"),
-    "water": (322, "tile"), "the_green": (27, "tile"), "paved": (71, "tile"),
-    "churchyard": (378, "plate"), "garden": (2, "plate"), "park": (10, "plate"), "wood": (288, "plate"),
-    "field_green": (2, "plate"), "field_bright": (10, "plate"), "field_olive": (330, "plate"),
-    "field_tan": (19, "plate"), "field_dtan": (28, "plate"), "field_brown": (84, "plate"), "hedge": (288, "plate"),
-    "strip": (272, "tile"), "text": (15, "tile"), "accent": (25, "tile"), "inset": (25, "tile"),
+    "minor": (14, "tile"), "street": (71, "tile"), "water": (322, "tile"), "the_green": (27, "tile"),
+    "paved": (71, "tile"), "churchyard": (378, "plate"), "garden": (10, "plate"), "park": (10, "plate"),
+    "wood": (288, "plate"), "field_green": (2, "plate"), "field_bright": (10, "plate"),
+    "field_olive": (330, "plate"), "field_tan": (19, "plate"), "field_dtan": (28, "plate"),
+    "field_brown": (84, "plate"), "hedge": (288, "plate"), "under": (10, "plate"),
+    "strip": (272, "tile"), "text": (15, "tile"), "accent": (25, "tile"),
 }
 # Sentinel-2 colours (as the 8-bit true-colour picture shows them) -> field colour
 FIELD_ANCHORS = [
@@ -57,15 +50,21 @@ FIELD_ANCHORS = [
     ((105, 105, 60), "field_olive"), ((150, 135, 95), "field_tan"), ((120, 100, 75), "field_dtan"),
     ((105, 80, 62), "field_brown"),
 ]
+# Buildings: walls and roofs (LDraw colours). Houses get one of these each, picked from their position
+# so a rebuild gives the same village.
+HOUSE_WALLS = [15, 19, 15, 19, 15]                   # white render and cream/tan brick
+HOUSE_ROOFS = [320, 70, 72, 320, 70]                 # old red tiles, brown tiles, slate
+BUILDINGS = {   # kind -> walls, roof, bricks high
+    "house": (None, None, 1), "big": (72, 71, 1), "church": (71, 72, 2),
+    "pub": (15, 5, 1), "shop": (15, 3, 1),
+}
+CHURCH_TOWER = 3                                     # bricks high
 
-FONT = {  # 3 x 5 letters, rows top to bottom
-    "A": ["111", "101", "111", "101", "101"], "B": ["110", "101", "110", "101", "110"],
-    "C": ["111", "100", "100", "100", "111"], "E": ["111", "100", "110", "100", "111"],
-    "G": ["111", "100", "101", "101", "111"], "I": ["111", "010", "010", "010", "111"],
-    "L": ["100", "100", "100", "100", "111"], "N": ["1001", "1101", "1011", "1001", "1001"],
-    "O": ["111", "101", "101", "101", "111"], "R": ["110", "101", "110", "101", "101"],
-    "S": ["111", "100", "111", "001", "111"], "V": ["101", "101", "101", "101", "010"],
-    "X": ["101", "101", "010", "101", "101"], "Y": ["101", "101", "010", "010", "010"],
+FONT = {  # 3 x 5 letters (N is 4 wide), rows top to bottom
+    "A": ["111", "101", "111", "101", "101"], "C": ["111", "100", "100", "100", "111"],
+    "E": ["111", "100", "110", "100", "111"], "G": ["111", "100", "101", "101", "111"],
+    "I": ["111", "010", "010", "010", "111"], "L": ["100", "100", "100", "100", "111"],
+    "N": ["1001", "1101", "1011", "1001", "1001"], "O": ["111", "101", "101", "101", "111"],
     " ": ["000"] * 5,
 }
 
@@ -152,138 +151,156 @@ def osm_class(tags):
     return None
 
 
-# ---------------------------------------------------------------- drawing one map area
-ROAD_CLASS = {"A Road": "a_road", "B Road": "b_road", "Minor Road": "minor", "Local Road": "street",
-              "Local Access Road": "street", "Restricted Local Access Road": "street", "Primary Road": "a_road"}
-ROAD_WIDTH = {"a_road": 8.0, "b_road": 7.5, "minor": 6.5, "street": 5.5}
+# ---------------------------------------------------------------- drawing the map
+ROAD_CLASS = {"Minor Road": "minor", "B Road": "minor", "A Road": "minor", "Local Road": "street",
+              "Local Access Road": "street"}
 
 
-def render_area(data, cols, rows, ce, cn, mpp, detail):
-    """Classes for each stud of one map area: list of rows (row 0 at the south), each a list of KEY names."""
-    S = 8                                                     # supersampling: 8 x 8 samples per stud
-    Wp, Hp = cols * S, rows * S
-    e0, n0 = ce - cols * mpp / 2, cn - rows * mpp / 2
+class Grid:
+    """Stud grid of the map area: row 0 at the south, supersampled S x S for coverage."""
+    S = 8
 
-    def px(p, s=S):
-        return ((p[0] - e0) / mpp * s, (rows * s) - (p[1] - n0) / mpp * s)
+    def __init__(self, cols, rows, ce, cn, mpp):
+        self.cols, self.rows, self.mpp = cols, rows, mpp
+        self.e0, self.n0 = ce - cols * mpp / 2, cn - rows * mpp / 2
 
-    def cover(polys, s=S):
-        im = Image.new("L", (cols * s, rows * s), 0)
+    def px(self, p, s=None):
+        s = s or self.S
+        return ((p[0] - self.e0) / self.mpp * s, (self.rows * s) - (p[1] - self.n0) / self.mpp * s)
+
+    def cover(self, polys):
+        s = self.S
+        im = Image.new("L", (self.cols * s, self.rows * s), 0)
         d = ImageDraw.Draw(im)
         for ring in polys:
             if len(ring) > 2:
-                d.polygon([px(p, s) for p in ring], fill=255)
-        a = np.asarray(im, np.float32).reshape(rows, s, cols, s).mean((1, 3)) / 255.0
+                d.polygon([self.px(p) for p in ring], fill=255)
+        a = np.asarray(im, np.float32).reshape(self.rows, s, self.cols, s).mean((1, 3)) / 255.0
         return a[::-1]                                          # row 0 = south
 
-    def lines(ls, width_m, s=S):
-        im = Image.new("L", (cols * s, rows * s), 0)
-        d = ImageDraw.Draw(im)
-        wpx = max(1, int(round(width_m / mpp * s)))
-        for l in ls:
-            q = [px(p, s) for p in l]
-            if len(q) > 1:
-                d.line(q, fill=255, width=wpx, joint="curve")
-                if wpx > 2:
-                    r = wpx / 2
-                    for x, y in q:
-                        d.ellipse((x - r, y - r, x + r, y + r), fill=255)
-        a = np.asarray(im, np.float32).reshape(rows, s, cols, s).mean((1, 3)) / 255.0
-        return a[::-1]
-
-    def centre(ls):
+    def centre(self, ls):
         """One-stud-wide line along each centre line (keeps every road joined up)."""
-        im = Image.new("L", (cols, rows), 0)
+        im = Image.new("L", (self.cols, self.rows), 0)
         d = ImageDraw.Draw(im)
         for l in ls:
-            q = [px(p, 1) for p in l]
+            q = [self.px(p, 1) for p in l]
             if len(q) > 1:
                 d.line(q, fill=255, width=1)
         return np.asarray(im)[::-1] > 0
 
+
+def ring_area(ring):
+    return abs(sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1]))) / 2
+
+
+def render(data, g):
+    """Ground classes for each stud, and the buildings as lists of studs."""
+    cols, rows = g.cols, g.rows
     cls = np.full((rows, cols), "", object)
-    # fields from the satellite picture
+    # fields from the satellite picture (mean over each stud)
     s2 = np.load(S2).astype(np.float32)
-    E = e0 + (np.arange(cols) + 0.5) * mpp
-    N = n0 + (np.arange(rows) + 0.5) * mpp
     rgb = np.zeros((rows, cols, 3), np.float32)
-    k = max(1, int(round(mpp / S2_RES)))
-    for j, n in enumerate(N):
-        for i, e in enumerate(E):
+    k = max(1, int(round(g.mpp / S2_RES)))
+    for j in range(rows):
+        n = g.n0 + (j + 0.5) * g.mpp
+        for i in range(cols):
+            e = g.e0 + (i + 0.5) * g.mpp
             c0 = int((e - S2_X0) / S2_RES) - k // 2
             r0 = int((S2_Y1 - n) / S2_RES) - k // 2
-            rgb[j, i] = s2[:, r0:r0 + k + 0, c0:c0 + k].reshape(3, -1).mean(1) if k > 1 else s2[:, r0, c0]
+            rgb[j, i] = s2[:, r0:r0 + k, c0:c0 + k].reshape(3, -1).mean(1)
     anchors = np.array([a for a, _ in FIELD_ANCHORS], np.float32)
     d2 = ((rgb[:, :, None, :] - anchors[None, None]) ** 2).sum(-1)
     fld = np.array([n for _, n in FIELD_ANCHORS], object)[d2.argmin(-1)]
-    fld = mode_filter(fld, 2 if detail else 1, keep=("hedge",) if not detail else ())
-    if detail:                                       # close-ups: no hedge speckle, the satellite is too coarse
-        fld[fld == "hedge"] = "field_green"
+    fld = mode_filter(fld, 1, keep=("hedge",))
+    # dark green from the satellite is a hedge or tree belt only where it is thin: a wide dark patch is a dark
+    # crop (real woods come from the OS and OpenStreetMap below)
+    from scipy import ndimage
+    hedge = fld == "hedge"
+    core = ndimage.binary_erosion(hedge, np.ones((3, 3)))
+    lab, n = ndimage.label(hedge, np.ones((3, 3)))
+    for k_ in range(1, n + 1):
+        comp = lab == k_
+        if (core & comp).sum() > 3:
+            fld[comp] = "field_green"
     cls[:] = fld
 
-    # land use from OpenStreetMap, in a sensible order (later wins)
-    order = ["garden", "park", "wood", "churchyard", "paved", "the_green", "water"]
-    osm_cov = {k_: np.zeros((rows, cols)) for k_ in order}
+    osm_cov = {k_: np.zeros((rows, cols)) for k_ in ("garden", "park", "wood", "churchyard", "paved", "the_green",
+                                                      "water")}
     for kind, tags, pts in data["osm"]:
-        if kind != "area":
-            continue
-        c = osm_class(tags)
+        c = osm_class(tags) if kind == "area" else None
         if c in osm_cov:
-            osm_cov[c] = np.maximum(osm_cov[c], cover([pts]))
-    wood = np.maximum(cover([r for _, rs in data["woods"] for r in rs]), osm_cov["wood"])
-    bld = cover([r for _, rs in data["buildings"] for r in rs])
+            osm_cov[c] = np.maximum(osm_cov[c], g.cover([pts]))
+    wood = np.maximum(g.cover([r for _, rs in data["woods"] for r in rs]), osm_cov["wood"])
+    bld = g.cover([r for _, rs in data["buildings"] for r in rs])
     near = np.zeros_like(bld)                       # buildings close by: gardens round houses
     for dj in (-1, 0, 1):
         for di in (-1, 0, 1):
             near = np.maximum(near, np.roll(np.roll(bld, dj, 0), di, 1))
-    gard = (osm_cov["garden"] > 0.5) | (near > (0.25 if not detail else 0.05))
-    cls[gard] = "garden"
+    cls[(osm_cov["garden"] > 0.5) | (near > 0.2)] = "garden"
     cls[osm_cov["park"] > 0.5] = "park"
     cls[wood > 0.5] = "wood"
     cls[osm_cov["churchyard"] > 0.5] = "churchyard"
     cls[osm_cov["paved"] > 0.5] = "paved"
-    cls[osm_cov["the_green"] > 0.45] = "the_green"
-
-    water = np.maximum(cover([r for _, rs in data["water"] for r in rs]), osm_cov["water"])
-    river = [l for k_, ls in data["rivers"] if k_ == "river" for l in ls]
-    stream = [l for k_, ls in data["rivers"] if k_ == "stream" for l in ls]
+    cls[osm_cov["the_green"] > 0.35] = "the_green"
+    water = np.maximum(g.cover([r for _, rs in data["water"] for r in rs]), osm_cov["water"])
     cls[water > 0.4] = "water"
-    cls[centre(river) | centre(stream)] = "water"
-    if detail:
-        cls[(lines(river, 8.0) > 0.3) | (lines(stream, 3.0) > 0.3)] = "water"
+    cls[g.centre([l for _, ls in data["rivers"] for l in ls])] = "water"
 
-    # buildings (whole studs mostly under a roof), churches, pubs and shops
-    cls[bld > (0.45 if not detail else 0.5)] = "building"
-    if detail:
-        for kind, tags, pts in data["osm"]:
-            special = "church" if tags.get("amenity") == "place_of_worship" else None
-            if kind == "area" and special:
-                cls[cover([pts]) > 0.3] = special
-        # a pub or shop is a point: colour the building it stands in
-        for kind, tags, p in data["osm"]:
-            if kind != "poi":
-                continue
-            special = "pub" if tags.get("amenity") == "pub" else "shop"
-            for _, rs in data["buildings"]:
-                for ring in rs:
-                    if point_in(p, ring):
-                        m = cover([ring]) > 0.3
-                        if not m.any():
-                            m = cover([ring]) > 0.1
-                        cls[m] = special
-
-    # roads last, smallest first so the bigger ones win at junctions
-    for rc in ("street", "minor", "b_road", "a_road"):
-        ls = [l for c, rs in data["roads"] if ROAD_CLASS.get(c) == rc for l in rs]
-        if not ls:
-            continue
-        if not detail and rc == "street":
-            ls = [l for c, rs in data["roads"] if c == "Local Road" for l in rs]
-        m = centre(ls)
-        if detail:
-            m |= lines(ls, ROAD_WIDTH[rc]) > 0.4
+    # roads, the smaller first so the bigger win at junctions
+    road = np.zeros((rows, cols), bool)
+    for rc in ("street", "minor"):
+        m = g.centre([l for c, rs in data["roads"] if ROAD_CLASS.get(c) == rc for l in rs])
         cls[m] = rc
-    return cls
+        road |= m
+
+    # buildings: each stud goes to the building that covers most of it
+    churches = [pts for kind, tags, pts in data["osm"] if kind == "area" and tags.get("amenity") == "place_of_worship"]
+    pois = [("pub" if tags.get("amenity") == "pub" else "shop", p) for kind, tags, p in data["osm"] if kind == "poi"]
+    best = np.zeros((rows, cols))
+    owner = np.full((rows, cols), -1)
+    blds = []
+    for _, rs in data["buildings"]:
+        ring = rs[0]
+        area = ring_area(ring)
+        if area < 20:
+            continue
+        cx, cy = np.mean([p[0] for p in ring]), np.mean([p[1] for p in ring])
+        if not (g.e0 < cx < g.e0 + cols * g.mpp and g.n0 < cy < g.n0 + rows * g.mpp):
+            continue
+        cov = g.cover([ring])
+        if cov.max() < 0.3 and area < 45:          # sheds and garages smaller than half a stud
+            continue
+        sel = cov >= 0.3
+        if not sel.any():
+            sel = cov == cov.max()
+        n = len(blds)
+        take = sel & (cov > best) & ~road
+        best[take] = cov[take]
+        owner[take] = n
+        kind = "big" if area > 300 else "house"
+        if any(point_in((cx, cy), c) for c in churches):
+            kind = "church"
+        for k_, p in pois:
+            if point_in(p, ring):
+                kind = k_
+        blds.append({"kind": kind, "area": round(area), "centre": [round(cx), round(cy)]})
+    out = []
+    for n, b in enumerate(blds):
+        cells = [[int(i), int(j)] for j, i in zip(*np.nonzero(owner == n))]
+        if not cells:
+            continue
+        walls, roof, high = BUILDINGS[b["kind"]]
+        if b["kind"] == "house":
+            h = zlib.crc32(("%d,%d" % tuple(b["centre"])).encode())
+            walls, roof = HOUSE_WALLS[h % len(HOUSE_WALLS)], HOUSE_ROOFS[(h // 7) % len(HOUSE_ROOFS)]
+        rec = {"kind": b["kind"], "cells": cells, "walls": walls, "roof": roof, "bricks": high}
+        if b["kind"] == "church":                     # the tower at the west end
+            west = min(c[0] for c in cells)
+            rec["tower"] = [c for c in cells if c[0] == west][:1]
+        out.append(rec)
+        for i, j in cells:
+            cls[j, i] = "under"
+    return cls, out
 
 
 def point_in(p, ring):
@@ -311,81 +328,70 @@ def mode_filter(a, r, keep=()):
     return out
 
 
-def outline(cls, c0, r0, cols, rows, name):
-    for i in range(c0, c0 + cols):
-        for j in (r0, r0 + rows - 1):
-            if 0 <= i < cls.shape[1] and 0 <= j < cls.shape[0]:
-                cls[j, i] = name
-    for j in range(r0, r0 + rows):
-        for i in (c0, c0 + cols - 1):
-            if 0 <= i < cls.shape[1] and 0 <= j < cls.shape[0]:
-                cls[j, i] = name
-
-
 def text_width(t):
     return sum(len(FONT[c][0]) + 1 for c in t) - 1
 
 
+def put_text(pic, text, x, r0):
+    for ch in text:
+        for dy, line in enumerate(FONT[ch]):
+            for dx, b in enumerate(line):
+                if b == "1":
+                    pic[r0 + 6 - dy, x + dx] = "text"
+        x += len(FONT[ch][0]) + 1
+
+
 def main():
     pic = np.full((H, W), "strip", object)
-    pad = 400
-    allb = [min(a[5] - a[3] * a[7] / 2 for a in AREAS) - pad, min(a[6] - a[4] * a[7] / 2 for a in AREAS) - pad,
-            max(a[5] + a[3] * a[7] / 2 for a in AREAS) + pad, max(a[6] + a[4] * a[7] / 2 for a in AREAS) + pad]
-    data = load(allb)
+    g = Grid(W, H - STRIP, CENTRE[0], CENTRE[1], MPP)
+    pad = 300
+    data = load((g.e0 - pad, g.n0 - pad, g.e0 + W * MPP + pad, g.n0 + (H - STRIP) * MPP + pad))
     print("data: %d roads, %d buildings, %d woods, %d water, %d osm" % tuple(len(data[k]) for k in
           ("roads", "buildings", "woods", "water", "osm")))
-    main_area = AREAS[0]
-    for name, c0, r0, cols, rows, ce, cn, mpp in AREAS:
-        cls = render_area(data, cols, rows, ce, cn, mpp, detail=name != "main")
-        pic[r0:r0 + rows, c0:c0 + cols] = cls
-        print(name, {k: int((cls == k).sum()) for k in sorted(set(cls.ravel()))})
-    # where the close-ups are, drawn on the main map
-    _, mc0, mr0, mcols, mrows, mce, mcn, mmpp = main_area
-    for name, c0, r0, cols, rows, ce, cn, mpp in AREAS[1:]:
-        w, h = cols * mpp / mmpp, rows * mpp / mmpp
-        x = mc0 + (ce - mce) / mmpp + mcols / 2 - w / 2
-        y = mr0 + (cn - mcn) / mmpp + mrows / 2 - h / 2
-        outline(pic, int(round(x)) - 1, int(round(y)) - 1, int(round(w)) + 2, int(round(h)) + 2, "inset")
-    # titles
-    for text, c0, cols, r0 in TITLES:
-        x = c0 + (cols - text_width(text)) // 2
-        for ch in text:
-            for dy, line in enumerate(FONT[ch]):
-                for dx, b in enumerate(line):
-                    if b == "1":
-                        pic[r0 + 6 - dy, x + dx] = "text"
-            x += len(FONT[ch][0]) + 1
-        for i in range(c0 + 2, c0 + cols - 2):      # orange line along the top of each title strip
-            pic[r0 + STRIP - 1, i] = "accent"
-    # north arrow at the right of the main strip
-    arrow = ["010", "111", "010", "010", "010"]
-    for dy, line in enumerate(arrow):
+    cls, blds = render(data, g)
+    pic[STRIP:, :] = cls
+    for b in blds:
+        for c in b["cells"]:
+            c[1] += STRIP
+        if "tower" in b:
+            for c in b["tower"]:
+                if c not in b["cells"]:
+                    c[1] += STRIP
+    # title, an orange line above it and a north arrow
+    tw = text_width(TITLE)
+    put_text(pic, TITLE, (W - 8 - tw) // 2, 0)
+    for i in range(2, W - 2):
+        pic[STRIP - 1, i] = "accent"
+    for dy, line in enumerate(["010", "111", "010", "010", "010"]):
         for dx, b in enumerate(line):
             if b == "1":
-                pic[6 - dy, 91 + dx] = "text"
-    for dy, line in enumerate(FONT["N"]):
-        for dx, b in enumerate(line):
-            if b == "1":
-                pic[6 - dy, 86 + dx] = "text"
+                pic[6 - dy, W - 6 + dx] = "text"
+    put_text(pic, "N", W - 11, 0)
 
     keys = sorted(set(pic.ravel()))
+    kinds = {}
+    for b in blds:
+        kinds[b["kind"]] = kinds.get(b["kind"], 0) + 1
     out = {"w": W, "h": H, "key": {k: list(KEY[k]) for k in keys},
-           "rows": [" ".join(pic[j]) for j in range(H)],
-           "areas": [{"name": a[0], "col": a[1], "row": a[2], "cols": a[3], "rows": a[4], "east": a[5],
-                      "north": a[6], "m_per_stud": a[7]} for a in AREAS]}
+           "rows": [" ".join(pic[j]) for j in range(H)], "buildings": blds,
+           "area": {"east": CENTRE[0], "north": CENTRE[1], "m_per_stud": MPP, "map_rows": H - STRIP}}
     with open(os.path.join(HERE, "map.json"), "w") as fh:
         json.dump(out, fh, separators=(",", ":"))
-    # a quick flat picture to look at
+    # a flat picture to look at: ground, buildings in their roof colour
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "scripts"))
     from lego import ldraw
     cols_ = ldraw.colours()
+    hexrgb = lambda c: [int(cols_[c]["hex"][t:t + 2], 16) for t in (1, 3, 5)]
     img = np.zeros((H, W, 3), np.uint8)
     for j in range(H):
         for i in range(W):
-            h = cols_[KEY[pic[j, i]][0]]["hex"].lstrip("#")
-            img[H - 1 - j, i] = [int(h[t:t + 2], 16) for t in (0, 2, 4)]
+            img[H - 1 - j, i] = hexrgb(KEY[pic[j, i]][0])
+    for b in blds:
+        for i, j in b["cells"]:
+            img[H - 1 - j, i] = hexrgb(b["roof"])
     Image.fromarray(img).resize((W * 6, H * 6), Image.NEAREST).save(os.path.join(HERE, "map-plan.png"))
     print("wrote map.json and map-plan.png;", {k: int((pic == k).sum()) for k in keys})
+    print("buildings:", kinds, "studs under buildings:", sum(len(b["cells"]) for b in blds))
 
 
 def fetch_s2():
@@ -393,13 +399,15 @@ def fetch_s2():
     import requests, rasterio
     from rasterio.warp import reproject, Resampling
     from rasterio.transform import from_origin
-    poly = {"type": "Polygon", "coordinates": [[[0.674, 51.920], [0.722, 51.920], [0.722, 51.948],
-                                                [0.674, 51.948], [0.674, 51.920]]]}
-    q = {"collections": ["sentinel-2-l2a"], "intersects": poly, "datetime": "2023-07-07T00:00:00Z/2023-07-07T23:59:59Z",
-         "limit": 10}
+    from pyproj import Transformer
+    t = Transformer.from_crs(27700, 4326, always_xy=True)
+    ring = [list(t.transform(x, y)) for x, y in ((S2_X0, S2_Y0), (S2_X1, S2_Y0), (S2_X1, S2_Y1), (S2_X0, S2_Y1),
+                                                 (S2_X0, S2_Y0))]
+    q = {"collections": ["sentinel-2-l2a"], "intersects": {"type": "Polygon", "coordinates": [ring]},
+         "datetime": "2023-07-07T00:00:00Z/2023-07-07T23:59:59Z", "limit": 10}
     items = requests.post("https://earth-search.aws.element84.com/v1/search", json=q, timeout=60).json()["features"]
     it = next(i for i in items if "31UCT" in i["id"])
-    w, h = int((586500 - S2_X0) / S2_RES), int((S2_Y1 - 228400) / S2_RES)
+    w, h = int((S2_X1 - S2_X0) / S2_RES), int((S2_Y1 - S2_Y0) / S2_RES)
     out = np.zeros((3, h, w), np.uint8)
     with rasterio.open(it["assets"]["visual"]["href"]) as src:
         for b in range(3):

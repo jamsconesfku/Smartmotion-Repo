@@ -1109,7 +1109,8 @@ function renderSet(){
   const v = lcur(d), c = v.checks || {};
   const viewNames = {"view-front":"From the front", "view-side":"From the side", "view-back":"From behind", "view-top":"From above",
     "view-split":"Split in two", "view-break":"The break, close up",
-    "view-engaine":"Colne Engaine close-up", "view-earls":"Earls Colne close-up"};
+    "view-engaine":"Colne Engaine close-up", "view-earls":"Earls Colne close-up",
+    "view-centre":"The green, church, pub and shop, close up", "view-village":"The village"};
   const checks = [
     [!(c.missing || []).length && !(c.moved || []).length, "Every part number is a real LEGO part in the official LDraw library, so Studio recognises it."],
     [!c.overlaps, c.overlaps ? `${c.overlaps} places where two parts overlap: ask Claude to fix them.` : "No parts overlap each other."],
