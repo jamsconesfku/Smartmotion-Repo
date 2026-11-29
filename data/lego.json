@@ -604,7 +604,7 @@
   "versions": [
    {
     "v": "v5",
-    "date": "2026-11-28",
+    "date": "2026-11-29",
     "changes": "Full boat-shaped hull again: red below the waterline with a round bilge, fine bow and stern and cut-up stern; stands are cradles shaped to the hull; every part you can't see is light bluish grey so you can select them all in Studio",
     "mpd": "lego/titanic/v5/titanic-v5.mpd",
     "zip": "lego/titanic/v5/titanic-v5.zip",
@@ -719,7 +719,9 @@
      "illegal": 0,
      "half_pins": 0,
      "pin_in_axle_hole": 0,
-     "connection_check": true
+     "connection_check": true,
+     "can_move": 16,
+     "spin_only": 512
     },
     "info": {
      "length_cm": 134.4,
@@ -843,7 +845,7 @@
    },
    {
     "v": "v5",
-    "date": "2026-11-28",
+    "date": "2026-11-29",
     "changes": "Full boat-shaped hull again: red below the waterline with a round bilge, fine bow and stern and cut-up stern; stands are cradles shaped to the hull; every part you can't see is light bluish grey so you can select them all in Studio"
    }
   ],
@@ -959,6 +961,6 @@
     "label": "Every part you can't see (one colour, to select them all in Studio)"
    }
   ],
-  "updated": "2026-11-28"
+  "updated": "2026-11-29"
  }
 ]
