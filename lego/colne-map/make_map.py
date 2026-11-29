@@ -37,7 +37,7 @@ TITLE = "COLNE ENGAINE"
 
 # Ground colours: key -> (LDraw colour, "plate" (studs: things that grow) or "tile" (smooth: made or water))
 KEY = {
-    "minor": (14, "tile"), "street": (71, "tile"), "water": (322, "tile"), "the_green": (27, "tile"),
+    "minor": (72, "tile"), "street": (71, "tile"), "water": (322, "tile"), "the_green": (27, "tile"),
     "paved": (71, "tile"), "churchyard": (378, "plate"), "garden": (10, "plate"), "park": (10, "plate"),
     "wood": (288, "plate"), "field_green": (2, "plate"), "field_bright": (10, "plate"),
     "field_olive": (330, "plate"), "field_tan": (19, "plate"), "field_dtan": (28, "plate"),

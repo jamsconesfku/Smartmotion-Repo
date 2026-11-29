@@ -8,14 +8,14 @@ LDraw part,BrickLink part,Name,Colour,LDraw colour,BrickLink colour,Qty
 3001,3001,Brick  2 x  4,Dark Blue,272,63,142
 3023b,3023,Plate  1 x  2,Green,2,6,141
 3023b,3023,Plate  1 x  2,Medium Nougat,84,150,129
+3069b,3069,Tile  1 x  2 with Groove,Dark Bluish Grey,72,85,112
 3024,3024,Plate  1 x  1,Olive Green,330,155,110
 3024,3024,Plate  1 x  1,Dark Tan,28,69,109
+3070b,3070,Tile  1 x  1 with Groove,Dark Bluish Grey,72,85,109
 3035,3035,Plate  4 x  8,Green,2,6,99
 3623,3623,Plate  1 x  3,Green,2,6,93
 3023b,3023,Plate  1 x  2,Bright Green,10,36,89
-3070b,3070,Tile  1 x  1 with Groove,Yellow,14,3,79
 91405,91405,Plate 16 x 16 with Underside Ribs,Light Bluish Grey,71,86,77
-3069b,3069,Tile  1 x  2 with Groove,Yellow,14,3,76
 3005,3005,Brick  1 x  1,White,15,1,74
 3023b,3023,Plate  1 x  2,Dark Green,288,80,73
 3004,3004,Brick  1 x  2,White,15,1,71
@@ -45,13 +45,11 @@ LDraw part,BrickLink part,Name,Colour,LDraw colour,BrickLink colour,Qty
 3022,3022,Plate  2 x  2,Olive Green,330,155,38
 3710,3710,Plate  1 x  4,Bright Green,10,36,38
 3024,3024,Plate  1 x  1,Tan,19,2,37
-3069b,3069,Tile  1 x  2 with Groove,Dark Bluish Grey,72,85,36
 3070b,3070,Tile  1 x  1 with Groove,Dark Blue,272,63,34
 3021,3021,Plate  2 x  3,Bright Green,10,36,33
 3623,3623,Plate  1 x  3,Dark Tan,28,69,33
 3623,3623,Plate  1 x  3,Dark Green,288,80,33
 3070b,3070,Tile  1 x  1 with Groove,Light Bluish Grey,71,86,32
-3070b,3070,Tile  1 x  1 with Groove,Dark Bluish Grey,72,85,30
 3020,3020,Plate  2 x  4,Dark Green,288,80,29
 3070b,3070,Tile  1 x  1 with Groove,White,15,1,29
 3035,3035,Plate  4 x  8,Bright Green,10,36,28
@@ -61,6 +59,7 @@ LDraw part,BrickLink part,Name,Colour,LDraw colour,BrickLink colour,Qty
 3021,3021,Plate  2 x  3,Dark Green,288,80,23
 3022,3022,Plate  2 x  2,Dark Green,288,80,23
 63864,63864,Tile  1 x  3,Light Bluish Grey,71,86,23
+63864,63864,Tile  1 x  3,Dark Bluish Grey,72,85,23
 3003,3003,Brick  2 x  2,White,15,1,22
 3020,3020,Plate  2 x  4,Dark Tan,28,69,22
 3623,3623,Plate  1 x  3,Tan,19,2,22
@@ -73,9 +72,8 @@ LDraw part,BrickLink part,Name,Colour,LDraw colour,BrickLink colour,Qty
 3070b,3070,Tile  1 x  1 with Groove,Medium Azure,322,156,20
 3032,3032,Plate  4 x  6,Green,2,6,19
 3710,3710,Plate  1 x  4,Dark Green,288,80,19
-63864,63864,Tile  1 x  3,Yellow,14,3,19
 3031,3031,Plate  4 x  4,Green,2,6,18
-2431,2431,Tile  1 x  4 with Groove,Yellow,14,3,17
+2431,2431,Tile  1 x  4 with Groove,Dark Bluish Grey,72,85,17
 3069b,3069,Tile  1 x  2 with Groove,Medium Azure,322,156,17
 3004,3004,Brick  1 x  2,Dark Bluish Grey,72,85,16
 3032,3032,Plate  4 x  6,Bright Green,10,36,16
@@ -107,7 +105,7 @@ LDraw part,BrickLink part,Name,Colour,LDraw colour,BrickLink colour,Qty
 3010,3010,Brick  1 x  4,Dark Bluish Grey,72,85,8
 3034,3034,Plate  2 x  8,Bright Green,10,36,8
 3795,3795,Plate  2 x  6,Dark Tan,28,69,8
-4162,4162,Tile  1 x  8,Yellow,14,3,8
+4162,4162,Tile  1 x  8,Dark Bluish Grey,72,85,8
 63864,63864,Tile  1 x  3,White,15,1,8
 63864,63864,Tile  1 x  3,Medium Azure,322,156,8
 2431,2431,Tile  1 x  4 with Groove,Light Bluish Grey,71,86,7
@@ -120,7 +118,7 @@ LDraw part,BrickLink part,Name,Colour,LDraw colour,BrickLink colour,Qty
 3068b,3068,Tile  2 x  2 with Groove,Dark Bluish Grey,72,85,7
 3622,3622,Brick  1 x  3,Tan,19,2,7
 3666,3666,Plate  1 x  6,Dark Green,288,80,7
-6636,6636,Tile  1 x  6,Yellow,14,3,7
+6636,6636,Tile  1 x  6,Dark Bluish Grey,72,85,7
 3002,3002,Brick  2 x  3,White,15,1,6
 3023b,3023,Plate  1 x  2,Sand Green,378,48,6
 3031,3031,Plate  4 x  4,Tan,19,2,6
@@ -136,7 +134,6 @@ LDraw part,BrickLink part,Name,Colour,LDraw colour,BrickLink colour,Qty
 3020,3020,Plate  2 x  4,Sand Green,378,48,4
 3023b,3023,Plate  1 x  2,Dark Blue,272,63,4
 3460,3460,Plate  1 x  8,Dark Green,288,80,4
-63864,63864,Tile  1 x  3,Dark Bluish Grey,72,85,4
 3034,3034,Plate  2 x  8,Dark Green,288,80,3
 3070b,3070,Tile  1 x  1 with Groove,Lime,27,34,3
 3460,3460,Plate  1 x  8,Tan,19,2,3

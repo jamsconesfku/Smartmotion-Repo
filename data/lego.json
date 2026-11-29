@@ -973,107 +973,112 @@
     "date": "2026-11-29",
     "version": "v1",
     "note": "Sam asked for a 3D version with little blocks for buildings, just Colne Engaine: the main village, Pebmarsh Road and Station Road. Done in v2."
+   },
+   {
+    "date": "2026-11-29",
+    "version": "v2",
+    "note": "Sam asked for the roads to be grey. Done in v3: dark grey roads, light grey side streets."
    }
   ],
   "versions": [
    {
-    "v": "v2",
+    "v": "v3",
     "date": "2026-11-29",
-    "changes": "Just Colne Engaine (the village, Pebmarsh Road and Station Road) at 8.4 m per stud, with every building as a little block: brick walls and tile roofs, the church with its tower, the pub and shop roofs in pink and turquoise.",
-    "mpd": "lego/colne-map/v2/colne-map-v2.mpd",
-    "zip": "lego/colne-map/v2/colne-map-v2.zip",
-    "parts_csv": "lego/colne-map/v2/parts.csv",
-    "xml": "lego/colne-map/v2/bricklink.xml",
-    "preview": "lego/colne-map/v2/preview.png",
+    "changes": "Roads grey instead of yellow: dark grey roads, light grey side streets.",
+    "mpd": "lego/colne-map/v3/colne-map-v3.mpd",
+    "zip": "lego/colne-map/v3/colne-map-v3.zip",
+    "parts_csv": "lego/colne-map/v3/parts.csv",
+    "xml": "lego/colne-map/v3/bricklink.xml",
+    "preview": "lego/colne-map/v3/preview.png",
     "views": [
-     "lego/colne-map/v2/view-front.png",
-     "lego/colne-map/v2/view-side.png",
-     "lego/colne-map/v2/view-back.png",
-     "lego/colne-map/v2/view-top.png",
-     "lego/colne-map/v2/view-centre.png",
-     "lego/colne-map/v2/view-village.png"
+     "lego/colne-map/v3/view-front.png",
+     "lego/colne-map/v3/view-side.png",
+     "lego/colne-map/v3/view-back.png",
+     "lego/colne-map/v3/view-top.png",
+     "lego/colne-map/v3/view-centre.png",
+     "lego/colne-map/v3/view-village.png"
     ],
-    "view": "lego/colne-map/v2/view.bin.gz",
+    "view": "lego/colne-map/v3/view.bin.gz",
     "stages": [
      {
       "title": "Frame base and corner plates",
-      "img": "lego/colne-map/v2/stage-1.png",
+      "img": "lego/colne-map/v3/stage-1.png",
       "parts": 133
      },
      {
       "title": "Panel row A",
-      "img": "lego/colne-map/v2/stage-2.png",
+      "img": "lego/colne-map/v3/stage-2.png",
       "parts": 438
      },
      {
       "title": "Panel row B",
-      "img": "lego/colne-map/v2/stage-3.png",
+      "img": "lego/colne-map/v3/stage-3.png",
       "parts": 840
      },
      {
       "title": "Panel row C",
-      "img": "lego/colne-map/v2/stage-4.png",
+      "img": "lego/colne-map/v3/stage-4.png",
       "parts": 1228
      },
      {
       "title": "Panel row D",
-      "img": "lego/colne-map/v2/stage-5.png",
+      "img": "lego/colne-map/v3/stage-5.png",
       "parts": 1468
      },
      {
       "title": "Panel row E",
-      "img": "lego/colne-map/v2/stage-6.png",
+      "img": "lego/colne-map/v3/stage-6.png",
       "parts": 1681
      },
      {
       "title": "Panel row F",
-      "img": "lego/colne-map/v2/stage-7.png",
+      "img": "lego/colne-map/v3/stage-7.png",
       "parts": 2022
      },
      {
       "title": "Panel row G",
-      "img": "lego/colne-map/v2/stage-8.png",
+      "img": "lego/colne-map/v3/stage-8.png",
       "parts": 2406
      },
      {
       "title": "Panel row H",
-      "img": "lego/colne-map/v2/stage-9.png",
+      "img": "lego/colne-map/v3/stage-9.png",
       "parts": 2854
      },
      {
       "title": "Panel row I",
-      "img": "lego/colne-map/v2/stage-10.png",
+      "img": "lego/colne-map/v3/stage-10.png",
       "parts": 3281
      },
      {
       "title": "Panel row J",
-      "img": "lego/colne-map/v2/stage-11.png",
+      "img": "lego/colne-map/v3/stage-11.png",
       "parts": 3731
      },
      {
       "title": "Panel row K",
-      "img": "lego/colne-map/v2/stage-12.png",
+      "img": "lego/colne-map/v3/stage-12.png",
       "parts": 4154
      },
      {
       "title": "The church, the Five Bells and the village shop",
-      "img": "lego/colne-map/v2/stage-13.png",
+      "img": "lego/colne-map/v3/stage-13.png",
       "parts": 4166
      },
      {
       "title": "Houses, farms and barns",
-      "img": "lego/colne-map/v2/stage-14.png",
+      "img": "lego/colne-map/v3/stage-14.png",
       "parts": 4916
      },
      {
       "title": "Frame",
-      "img": "lego/colne-map/v2/stage-15.png",
+      "img": "lego/colne-map/v3/stage-15.png",
       "parts": 5280
      }
     ],
-    "source": "lego/colne-map/v2/model.py",
+    "source": "lego/colne-map/v3/model.py",
     "pieces": 5280,
-    "lines": 169,
+    "lines": 166,
     "colours": [
      {
       "name": "Green",
@@ -1101,6 +1106,11 @@
       "hex": "#00451A"
      },
      {
+      "name": "Dark Bluish Grey",
+      "qty": 346,
+      "hex": "#646464"
+     },
+     {
       "name": "Dark Tan",
       "qty": 316,
       "hex": "#897D62"
@@ -1124,16 +1134,6 @@
       "name": "White",
       "qty": 246,
       "hex": "#F4F4F4"
-     },
-     {
-      "name": "Yellow",
-      "qty": 206,
-      "hex": "#FAC80A"
-     },
-     {
-      "name": "Dark Bluish Grey",
-      "qty": 140,
-      "hex": "#646464"
      },
      {
       "name": "Reddish Brown",
@@ -1274,6 +1274,12 @@
       "qty": 129
      },
      {
+      "name": "Tile  1 x  2 with Groove",
+      "ldraw": "3069b",
+      "colour": "Dark Bluish Grey",
+      "qty": 112
+     },
+     {
       "name": "Plate  1 x  1",
       "ldraw": "3024",
       "colour": "Olive Green",
@@ -1284,12 +1290,6 @@
       "ldraw": "3024",
       "colour": "Dark Tan",
       "qty": 109
-     },
-     {
-      "name": "Plate  4 x  8",
-      "ldraw": "3035",
-      "colour": "Green",
-      "qty": 99
      }
     ]
    }
@@ -1304,9 +1304,14 @@
     "v": "v2",
     "date": "2026-11-29",
     "changes": "Just Colne Engaine (the village, Pebmarsh Road and Station Road) at 8.4 m per stud, with every building as a little block: brick walls and tile roofs, the church with its tower, the pub and shop roofs in pink and turquoise."
+   },
+   {
+    "v": "v3",
+    "date": "2026-11-29",
+    "changes": "Roads grey instead of yellow: dark grey roads, light grey side streets."
    }
   ],
-  "current": "v2",
+  "current": "v3",
   "title": "Colne Engaine in 3D",
   "category": "Maps",
   "section": "other",
@@ -1319,7 +1324,7 @@
    "Ground drawn as a pixel map, one colour per stud, 112 across and 176 down (168 of map and a title strip). Things that grow (fields, gardens, woods, grass) are plates with studs; roads, the village green and water are smooth tiles.",
    "Every building from the Ordnance Survey is a block on the map, on the studs it covers: brick walls one brick high with a smooth tile roof. Houses have white or cream walls and red, brown or slate roofs (picked from where they stand, so a rebuild gives the same village). Big farm buildings and barns are dark grey with light grey roofs.",
    "St Andrew's church is light grey stone, two bricks high, with its tower at the west end three bricks high. The Five Bells has a pink roof and the village shop a turquoise roof so they stand out.",
-   "Map key: yellow roads, light grey streets and yards, lime village green, sand green churchyard, bright green gardens and playing fields, dark green woods and hedges, light blue water; fields in green, tan, dark tan, brown and olive as the satellite saw them.",
+   "Map key: dark grey roads, light grey side streets and yards (grey roads from v3, Sam, 29 Nov 2026), lime village green, sand green churchyard, bright green gardens and playing fields, dark green woods and hedges, light blue water; fields in green, tan, dark tan, brown and olive as the satellite saw them.",
    "Split into 77 panels of 16 x 16 studs (7 across, 11 down), each one 16 x 16 plate with its pixels on top, so the ground is built a panel at a time like a puzzle. Joined underneath by a 4 x 4 plate at every corner where four panels meet; the buildings go on after, and a dark blue frame round the edge.",
    "Title in white pixel letters on a dark blue strip with an orange line, and a north arrow.",
    "Only cheap, common parts: one 16 x 16 plate per panel, plates up to 4 x 8, bricks and tiles up to 2 x 4."

@@ -48,7 +48,7 @@ META = {
         "are dark grey with light grey roofs.",
         "St Andrew's church is light grey stone, two bricks high, with its tower at the west end three bricks "
         "high. The Five Bells has a pink roof and the village shop a turquoise roof so they stand out.",
-        "Map key: yellow roads, light grey streets and yards, lime village green, sand green churchyard, bright "
+        "Map key: dark grey roads, light grey side streets and yards (grey roads from v3, Sam, 29 Nov 2026), lime village green, sand green churchyard, bright "
         "green gardens and playing fields, dark green woods and hedges, light blue water; fields in green, tan, "
         "dark tan, brown and olive as the satellite saw them.",
         "Split into 77 panels of 16 x 16 studs (7 across, 11 down), each one 16 x 16 plate with its pixels on "

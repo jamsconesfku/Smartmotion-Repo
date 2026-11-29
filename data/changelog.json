@@ -445,5 +445,12 @@
     "ids": [
       "LG-004"
     ]
+  },
+  {
+    "date": "2026-11-29",
+    "summary": "LEGO LG-004 v3: roads grey instead of yellow (dark grey roads, light grey side streets), as Sam asked. 5,280 pieces; every check passed.",
+    "ids": [
+      "LG-004"
+    ]
   }
 ]

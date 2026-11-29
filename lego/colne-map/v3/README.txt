@@ -1,10 +1,10 @@
-Colne Engaine in 3D (LG-004, v2)
+Colne Engaine in 3D (LG-004, v3)
 Made for BrickLink Studio by the SmartMotion Dashboard's LEGO workshop.
 
 FILES
-  colne-map-v2.mpd     The model. In Studio: File > Import > Import LDraw file, pick this file.
+  colne-map-v3.mpd     The model. In Studio: File > Import > Import LDraw file, pick this file.
                  Each sub-model (corner, leg, tower...) shows as its own part of the instructions.
-  parts.csv      Parts list: 5280 parts, 169 different part and colour lines.
+  parts.csv      Parts list: 5280 parts, 166 different part and colour lines.
   bricklink.xml  Wanted list for bricklink.com (Want > Upload). Studio can also make one: File > Export as > BrickLink XML.
   model.py       The design source.
 
