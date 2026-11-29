@@ -431,5 +431,12 @@
     "ids": [
       "LG-003"
     ]
+  },
+  {
+    "date": "2026-11-29",
+    "summary": "New LEGO set LG-004: Colne Valley map, a 160 x 128 stud pixel-picture map of Colne Engaine and Earls Colne from real map data (OS OpenMap Local, OpenStreetMap, Sentinel-2 field colours), with close-ups of Colne Engaine's village green, church, pub and shop and of Earls Colne High Street. 6,349 cheap pieces in 80 panels of 16 x 16 and a dark blue frame; every check passed.",
+    "ids": [
+      "LG-004"
+    ]
   }
 ]
