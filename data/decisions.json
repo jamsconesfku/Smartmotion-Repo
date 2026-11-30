@@ -98,6 +98,19 @@
     "updated": "2026-11-07"
   },
   {
+    "id": "DEC-09",
+    "question": "Do we offer the simulator to aircraft operators for pilot training, and on what terms?",
+    "area": "Sales",
+    "status": "open",
+    "recommendation": "Worth pursuing: a real Spitfire operator using the sim helps sell experiences too, and winter is when he can use it. Settle after the call (P-11): free trial first or paid; price per session or per pilot; at Great Dunmow or at their base; insurance for business use (ask the broker); whether ADIPS covers a company's own pilots as well as the public (ask the inspection body, don't assume); a written record of every session. The game is our own software, so the rule on consumer-licensed software is not a problem.",
+    "decision": "",
+    "related_tasks": [
+      "P-11",
+      "P-12"
+    ],
+    "updated": "2026-11-30"
+  },
+  {
     "id": "DEC-P1",
     "question": "Experiences first; simulator sales later.",
     "area": "",

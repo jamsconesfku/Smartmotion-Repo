@@ -457,5 +457,15 @@
     "date": "2026-11-29",
     "summary": "SmartMotion Flight 1.24.0 (Sam: make the graphics as realistic as possible): the fields round Duxford have crisp edges instead of a smeared satellite photo, the tractor tracks run along each real field with crop rows when you fly low, the trees close by are built from clusters of leaves with branches and sunlight through them (no more smooth green balls), and a fault that drew long dark bands across the ground near the aircraft is fixed. All flight, racing and scenery checks pass; not yet tried on the 4090 PC or in the headset.",
     "ids": []
+  },
+  {
+    "date": "2026-11-30",
+    "summary": "New lead: Charlie Brown, Head of Training at Aero Legends, emailed Sam. He flew the sim at Old Warden, found it useful before flying a Bf109E display, and wants to talk on the phone about using it to train his Spitfire pilots in emergency handling this winter. He also suggested making the controls more damped. Added the contact, a task to call him, a task for the control feel, and an open decision on offering pilot training.",
+    "ids": [
+      "C-TRN-01",
+      "P-11",
+      "P-12",
+      "DEC-09"
+    ]
   }
 ]

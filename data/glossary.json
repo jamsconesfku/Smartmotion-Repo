@@ -222,5 +222,9 @@
   {
     "term": "Poop deck",
     "meaning": "The raised deck at the very back (stern) of a ship."
+  },
+  {
+    "term": "Damping",
+    "meaning": "How much a control's response is smoothed and slowed. With more damping, the aircraft answers the stick less sharply and settles instead of overshooting."
   }
 ]

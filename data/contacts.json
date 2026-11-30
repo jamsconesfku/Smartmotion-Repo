@@ -322,6 +322,20 @@
     "updated": "2026-11-07"
   },
   {
+    "id": "C-TRN-01",
+    "category": "Pilot training lead",
+    "organisation": "Aero Legends",
+    "name": "Charlie Brown (Head of Training)",
+    "email": "",
+    "phone": "",
+    "address": "",
+    "website": "",
+    "priority": "high",
+    "notes": "Spitfire pilot. He flew the sim at Old Warden and says it helped him learn the display layout and sequence he then flew in the Bf109E. Emailed Sam on 30 Nov 2026: he wants to talk on the phone about using the sim to train Aero Legends' Spitfire pilots in emergency handling, starting this winter while the Spitfires are in their hangars. Feedback: the controls should respond in a more damped way (P-12). Email address and phone number are in Sam's inbox, not copied here yet. See P-11, DEC-09.",
+    "status": "replied",
+    "updated": "2026-11-30"
+  },
+  {
     "id": "C-SM-01",
     "category": "SmartMotion",
     "organisation": "SmartMotion (public contact)",

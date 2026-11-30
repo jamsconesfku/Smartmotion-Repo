@@ -893,5 +893,45 @@
       "P-10"
     ],
     "updated": "2026-11-10"
+  },
+  {
+    "id": "P-11",
+    "title": "Phone Charlie Brown (Aero Legends) about Spitfire emergency-handling training",
+    "why": "The Head of Training at a company that flies Spitfires wants to use our simulator to train his pilots. A real operator using it is a strong selling point, and he wants to start this winter while the aircraft are grounded.",
+    "area": "Sales",
+    "phase": "Before first rider",
+    "status": "todo",
+    "priority": "high",
+    "due": "2026-12-07",
+    "owner": "Sam",
+    "depends_on": [],
+    "notes": "Due date assumed: he asked to talk soon, so within a week. Find out: which emergencies he wants to practise (engine failure, rough running, fire, undercarriage, forced landing?), how many pilots and how often, at our place or his, whether the cockpit and instruments need to match their aircraft, what he expects to pay, and what he needs on paper (records, any approval). Write the answers into DEC-09.",
+    "links": [
+      "C-TRN-01",
+      "DEC-09",
+      "P-12"
+    ],
+    "updated": "2026-11-30"
+  },
+  {
+    "id": "P-12",
+    "title": "Make the Spitfire's controls feel more damped",
+    "why": "A real Spitfire pilot who flew our sim said it reacts too quickly to the stick. If it is going to be used to train pilots, it has to feel like the real aircraft.",
+    "area": "Software",
+    "phase": "Before first rider",
+    "status": "todo",
+    "priority": "medium",
+    "due": "2027-01-31",
+    "owner": "Sam",
+    "depends_on": [
+      "P-11"
+    ],
+    "notes": "Feedback from Charlie Brown (Aero Legends), 30 Nov 2026, first given at Old Warden. Ask him on the call which axis feels wrong (pitch, roll, yaw) and at what speeds. Change godot/scripts/flight_model.gd and dashboard/fly/flightmodel.js together, then run the physics checks. Due date assumed.",
+    "links": [
+      "C-TRN-01",
+      "godot/scripts/flight_model.gd",
+      "docs/games/smartmotion-flight-native.md"
+    ],
+    "updated": "2026-11-30"
   }
 ]
