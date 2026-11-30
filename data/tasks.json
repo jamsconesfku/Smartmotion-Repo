@@ -945,12 +945,13 @@
     "due": "2026-12-14",
     "owner": "Sam",
     "depends_on": [],
-    "notes": "Sam replied on 30 Nov 2026 with the plan: open for hire by the hour or day in early 2027, leasing with a maintenance package in a year or so, setting up SmartMotion first. Asked him to email back to arrange a day to meet at our base. Waiting for his answer; chase if nothing by the due date (assumed). If he wants pilot training rather than a lease, treat it like the Aero Legends lead (DEC-09).",
+    "notes": "Sam replied on 30 Nov 2026 with the plan: open for hire by the hour or day in early 2027, leasing with a maintenance package in a year or so, setting up SmartMotion first. Asked him to email back to arrange a day to meet at our base. Waiting for his answer; chase if nothing by the due date (assumed). If he wants pilot training rather than a lease, treat it like the Aero Legends lead (DEC-09). Reply also offers to bring the simulator to him for a set cost plus expenses, with the \"Coming 2027\" postcard (DOC-11) attached for prices.",
     "links": [
       "C-SAL-01",
       "DEC-07",
       "DEC-09",
-      "DEC-01"
+      "DEC-01",
+      "DOC-11"
     ],
     "updated": "2026-11-30"
   }

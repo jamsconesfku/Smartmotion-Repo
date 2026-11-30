@@ -484,5 +484,13 @@
       "P-13",
       "DEC-07"
     ]
+  },
+  {
+    "date": "2026-11-30",
+    "summary": "Added the \"Coming 2027\" postcard (DOC-11) with its prices, summarised in the marketing notes. Sam's reply to Mark Discombe now also offers to bring the simulator to him for a set cost plus expenses, with the postcard attached.",
+    "ids": [
+      "DOC-11",
+      "P-13"
+    ]
   }
 ]

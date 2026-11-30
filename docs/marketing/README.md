@@ -19,3 +19,15 @@
 
 ## Launch marketing tasks
 Website experiences and vouchers pages (W4-04), fix outdated "coming to market in 2025" text (W4-05), Google Business Profile (W4-06), Christmas voucher campaign (W4-08), 2027 airshows and car shows (P-08), corporate target list and brochure (P-09).
+
+## "Coming 2027" postcard (DOC-11, 30 Nov 2026)
+Two-sided printed postcard, Skysmart and SmartMotion branding (`docs/source/marketing/Skysmart-postcard-coming-2027.pdf`). Front: "Fly it. Feel it.", full-motion 6DOF simulator with VR, built by Skysmart's engineers (King's Award for Enterprise 2024), "Book by the hour, the day, or at your event". Back, prices shown (all include VAT unless marked):
+
+| At our HQ (Great Dunmow, CM6 1XJ) | Price |
+|---|---|
+| 30-minute session | £69 |
+| 60-minute session | £119 |
+| Exclusive full day | £895 |
+| **We bring it to you** (airshows, fly-ins, parties, weddings, corporate days, schools, fundraisers): staffed hire | from £1,250 + VAT a day |
+
+Contact on the card is Skysmart's phone and `skysmart.co.uk/flight-simulator` with a QR code. These are higher than the business-plan prices above; final prices are still open (DEC-05). Note: the card says "F1" twice ("race F1 and rally cars", "Switch to an F1, sports or rally car"); our rule is to say "open-wheel racing car" and not use brand names (DEC-P4), so change it at the next print.

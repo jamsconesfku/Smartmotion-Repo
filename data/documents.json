@@ -119,5 +119,20 @@
     ],
     "notes": "Sam, 28 Nov 2026, for the LEGO model of the simulator. The whole rig: steel base (ducts, centre box, actuator mounts), six ball-screw actuators with servo motors and belt covers, the aluminium platform (floor, towers, cowlings, back storage, front hoop) and the seventh motor for the belt tensioner. Measurements taken from it are in docs/lego/README.md.",
     "updated": "2026-11-28"
+  },
+  {
+    "id": "DOC-11",
+    "title": "\"Coming 2027\" postcard with prices (Skysmart / SmartMotion, print version with bleed)",
+    "format": "PDF, 2 pages (front and back)",
+    "area": "Marketing",
+    "status": "in_repo",
+    "path": "docs/source/marketing/Skysmart-postcard-coming-2027.pdf",
+    "links": [
+      "docs/marketing/README.md",
+      "DEC-05",
+      "P-13"
+    ],
+    "notes": "Sam, 30 Nov 2026, to send with the reply to Mark Discombe (Rolls-Royce). Prices: 30 min £69, 60 min £119, exclusive full day £895 at our HQ; staffed hire at your event from £1,250 + VAT a day. Says \"F1\" twice: change to \"open-wheel racing car\" at the next print (DEC-P4).",
+    "updated": "2026-11-30"
   }
 ]
