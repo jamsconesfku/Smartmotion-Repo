@@ -81,9 +81,11 @@
     "recommendation": "",
     "decision": "",
     "related_tasks": [
-      "F-01"
+      "F-01",
+      "P-13"
     ],
-    "updated": "2026-11-07"
+    "updated": "2026-11-30",
+    "notes": "Plan Sam described to Rolls-Royce (30 Nov 2026): in a year or so after opening, lease simulators to customers with a maintenance package (we keep them tidy, working and updated), rather than selling outright. Not decided yet."
   },
   {
     "id": "DEC-08",

@@ -336,6 +336,20 @@
     "updated": "2026-11-30"
   },
   {
+    "id": "C-SAL-01",
+    "category": "Simulator lead",
+    "organisation": "Rolls-Royce (Heritage Flight)",
+    "name": "Mark Discombe (Chief Pilot Heritage)",
+    "email": "mark.discombe@rolls-royce.com",
+    "phone": "07501 502168",
+    "address": "",
+    "website": "",
+    "priority": "high",
+    "notes": "Emailed Sam on 18 Nov 2026 (to samj@skysmart.co.uk): a colleague saw the Spitfire simulator at a public event; he would like to discuss the device if we plan to market and support it. Sam's reply (30 Nov 2026): we open for hourly/daily hire to the public and businesses in early 2027; leasing simulators with a maintenance package is planned in a year or so; for now the focus is setting SmartMotion up, as a partner business to Skysmart or its own company. See P-13, DEC-07.",
+    "status": "replied",
+    "updated": "2026-11-30"
+  },
+  {
     "id": "C-SM-01",
     "category": "SmartMotion",
     "organisation": "SmartMotion (public contact)",
