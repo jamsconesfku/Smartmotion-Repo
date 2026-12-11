@@ -225,7 +225,7 @@ void fragment() {
 		float avg_k = nwin > 0 ? 0.82 : 1.0;
 		col = mix(col * avg_k, mix(col, open_col, open_mask), far_fade);
 		// far away the lit windows become a soft glow over the wall
-		if (nwin > 0 && floors > 0) glow = mix(vec3(1.0, 0.66, 0.32) * 0.35, glow, far_fade);
+		if (nwin > 0 && floors > 0) glow = mix(vec3(1.0, 0.66, 0.32) * 0.16, glow, far_fade);
 		// dirt at the foot of the wall, a little weathering
 		col *= mix(0.78, 1.0, smoothstep(-0.6, 0.9, uv.y));
 		col *= 0.95 + 0.08 * bid * detail;

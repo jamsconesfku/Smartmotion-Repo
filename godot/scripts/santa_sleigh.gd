@@ -139,6 +139,15 @@ func _sleigh() -> void:
 		ll.shadow_enabled = false
 		add_child(ll)
 		lamp_lights.append(ll)
+	# a soft warm light over the back of the sleigh, so Santa and the sack show up at night from behind
+	var back := OmniLight3D.new()
+	back.light_color = Color(1.0, 0.85, 0.7)
+	back.light_energy = 0.9
+	back.omni_range = 6.0
+	back.position = Vector3(0, 2.6, 2.8)
+	back.shadow_enabled = false
+	add_child(back)
+	lamp_lights.append(back)
 
 
 ## A side panel at x: strips from the bottom edge up to the top edge (top: [forward, height], front first).

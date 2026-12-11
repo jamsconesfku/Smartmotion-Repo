@@ -492,5 +492,10 @@
       "DOC-11",
       "P-13"
     ]
+  },
+  {
+    "date": "2026-12-11",
+    "summary": "SmartMotion Flight 1.28.0: a fifth game, Santa. Fly Santa's sleigh and reindeer over the snowy villages round Duxford on Christmas Eve night and drop a present on every house with a golden light before the sun comes up. Works on the screen (chase view shows the sleigh and team) and in VR. Not yet tried on the rig or in the headset.",
+    "ids": []
   }
 ]

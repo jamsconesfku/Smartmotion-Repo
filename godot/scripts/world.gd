@@ -319,7 +319,7 @@ func _apply_night() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.2, 0.25, 0.42)
 	env.ambient_light_energy = float(t["amb"]) * (1.0 + 0.4 * oc)
-	_tod_exposure = 1.9
+	_tod_exposure = 1.55
 	env.tonemap_exposure = _tod_exposure * brightness
 	sky_mat.set_shader_parameter("sky_energy", 1.0)
 	sky_mat.set_shader_parameter("haze", w["haze"])
