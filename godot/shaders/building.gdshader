@@ -21,6 +21,8 @@ uniform sampler2D metal_nrm : hint_normal, filter_linear_mipmap_anisotropic, rep
 uniform sampler2D concrete_col : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D concrete_nrm : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float half_size = 16384.0;
+uniform float night = 0.0;   // v1.28.0: windows lit from inside (Santa's sleigh, at night)
+uniform float snow = 0.0;    // v1.28.0: snow on the roofs
 
 const vec3 DOORS[6] = vec3[6](vec3(0.06, 0.07, 0.08), vec3(0.08, 0.12, 0.22), vec3(0.07, 0.17, 0.11), vec3(0.4, 0.07, 0.06), vec3(0.86, 0.86, 0.84), vec3(0.36, 0.22, 0.12));
 
@@ -60,6 +62,7 @@ void fragment() {
 	float rough = 0.85;
 	float metal = 0.0;
 	float spec = 0.4;
+	vec3 glow = vec3(0.0);
 	vec2 uv = UV;
 	// a per-building random number (the same over the whole building: its footprint corner sits in one 25 m cell)
 	float bid = h21(floor(v_world.xz / 25.0) + float(id));
@@ -174,6 +177,12 @@ void fragment() {
 						if (style == 2) bars = max(1.0 - smoothstep(bw * 0.4, bw * 0.8, abs(fract(g.x * 3.0) - 0.5) - 0.5 + bw), 1.0 - smoothstep(0.01, 0.02, abs(fract(g.y * 2.0) - 0.5) - 0.5 + 0.02));
 						if (office) bars = 1.0 - smoothstep(bw * 0.5, bw, abs(fract(g.x * 2.0) - 0.5) - 0.5 + bw);
 						c_open = mix(room, frame_col, clamp(bars, 0.0, 1.0));
+						// at night about half the rooms have the lights on: warm light behind the curtains
+						if (night > 0.0) {
+							float on = step(0.5, h21(vec2(bay * 1.7, fi * 2.3) + bid * 57.0));
+							vec3 lamp = mix(vec3(1.0, 0.62, 0.28), vec3(1.0, 0.8, 0.5), wrand);
+							glow = lamp * on * glass * (1.0 - clamp(bars, 0.0, 1.0)) * mix(1.6, 2.6, curtain);
+						}
 					}
 					vec3 rev = col * 0.55;                                    // the side of the opening, in shadow
 					open_col = mix(mix(frame_col, rev, reveal), c_open, glass);
@@ -215,6 +224,8 @@ void fragment() {
 		// far away the openings melt into the facade's average (dark windows read as a slightly darker wall)
 		float avg_k = nwin > 0 ? 0.82 : 1.0;
 		col = mix(col * avg_k, mix(col, open_col, open_mask), far_fade);
+		// far away the lit windows become a soft glow over the wall
+		if (nwin > 0 && floors > 0) glow = mix(vec3(1.0, 0.66, 0.32) * 0.35, glow, far_fade);
 		// dirt at the foot of the wall, a little weathering
 		col *= mix(0.78, 1.0, smoothstep(-0.6, 0.9, uv.y));
 		col *= 0.95 + 0.08 * bid * detail;
@@ -266,7 +277,16 @@ void fragment() {
 			col = mix(col, sat * 1.05, 0.3);
 		}
 	}
+	if (snow > 0.0 && id >= 4 && id != 8 && id != 9 && id != 10) {
+		// snow lying on the roof: thinner on steep slopes and near the eaves
+		float up = dot(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+		float lie = snow * smoothstep(0.35, 0.7, up) * (0.82 + 0.18 * h21(floor(uv * 3.0) + bid));
+		col = mix(col, vec3(0.82, 0.85, 0.9), lie);
+		rough = mix(rough, 0.7, lie);
+		nm = mix(nm, vec3(0.5, 0.5, 1.0), lie);
+	}
 	ALBEDO = col;
+	EMISSION = glow * night;
 	NORMAL_MAP = mix(vec3(0.5, 0.5, 1.0), nm, detail);
 	NORMAL_MAP_DEPTH = 1.0;
 	ROUGHNESS = rough;

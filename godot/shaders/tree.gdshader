@@ -5,6 +5,7 @@ render_mode cull_back, diffuse_lambert_wrap, specular_disabled;
 // a warmer sunlit outside, light coming through the leaves, and a gentle sway in the wind. The trunk is
 // told apart by its position in the 1-unit-tall mesh (below 0.47, thinner than 0.07).
 uniform float wind = 1.0;
+uniform float snow = 0.0;   // v1.28.0: snow on the tops of the crowns
 
 varying vec3 v_wpos;
 varying float v_trunk;
@@ -40,6 +41,7 @@ void fragment() {
 		float clump = n1 * 0.62 + n2 * 0.38;
 		vec3 col = COLOR.rgb * mix(1.0, 0.6 + 0.8 * clump, 0.4 + 0.6 * near);
 		col *= mix(vec3(1.0), vec3(1.1, 1.07, 0.82), smoothstep(0.6, 0.9, clump) * (0.25 + 0.5 * near));
+		if (snow > 0.0) col = mix(col, vec3(0.8, 0.83, 0.88), snow * 0.55 * smoothstep(0.25, 0.85, dot(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz)) * smoothstep(0.3, 0.6, clump));
 		ALBEDO = col;
 		// leafy surface: tip the normal with the clumps (in view space, like a bump map)
 		vec3 b = vec3(n2 - 0.5, n1 - 0.5, 0.5 - n2) * 0.9 * (0.3 + 0.7 * near);

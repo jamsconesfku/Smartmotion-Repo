@@ -11,12 +11,14 @@ extends RefCounted
 
 ## Which games use each group of actions. Two actions clash only if one game uses both.
 const GROUP_GAMES := {
-	"all": ["flight", "race", "space", "coaster"], "fly": ["flight", "space"], "flight": ["flight"], "race": ["race"], "space": ["space"],
+	"all": ["flight", "race", "space", "coaster", "santa"], "fly": ["flight", "space", "santa"], "flight": ["flight"], "race": ["race"], "space": ["space"],
+	"santa": ["santa"],
 }
 const GROUP_TITLES := {
-	"fly": "Flying (Flight and the spaceship)", "flight": "Flight only", "race": "Racing", "space": "Spaceship only", "all": "Every game",
+	"fly": "Flying (Flight, the spaceship and Santa's sleigh)", "flight": "Flight only", "race": "Racing", "space": "Spaceship only",
+	"santa": "Santa's sleigh only", "all": "Every game",
 }
-const GROUP_ORDER := ["fly", "flight", "race", "space", "all"]
+const GROUP_ORDER := ["fly", "flight", "race", "space", "santa", "all"]
 
 ## id, group, name, default keys, default gamepad button (-1 none), short tag for the keyboard picture
 const ACTIONS := [
@@ -49,6 +51,7 @@ const ACTIONS := [
 	["land", "space", "Land / lift off", [KEY_L], -1, "LAND"],
 	["lights", "space", "Lights", [KEY_K], -1, "LIGHTS"],
 	["sp_assist", "space", "Easy / Pro", [KEY_J], -1, "EASY / PRO"],
+	["drop", "santa", "Drop a present", [KEY_SPACE, KEY_B], JOY_BUTTON_A, "DROP PRESENT"],
 	["camera", "all", "Change camera (in VR: recentre)", [KEY_V, KEY_C], JOY_BUTTON_B, "VIEW"],
 	["pause", "all", "Pause (Esc always works too)", [KEY_P], JOY_BUTTON_START, "PAUSE"],
 	["restart", "all", "Restart", [KEY_R], -1, "RESTART"],

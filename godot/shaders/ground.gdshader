@@ -47,6 +47,7 @@ uniform float cloud_shadow = 0.0;
 uniform vec2 cloud_offset = vec2(0.0);
 uniform float cloud_scale = 1.0;
 uniform float cloud_cover = 0.5;
+uniform float snow = 0.0;              // v1.28.0: snow cover (Santa's sleigh), 0..1
 uniform vec2 shadow_shift = vec2(0.0);   // where the cloud above a point is, along the sun direction
 
 #include "res://shaders/detail.gdshaderinc"
@@ -323,6 +324,13 @@ void fragment() {
 		wv += vec2(sin(dot(p, vec2(2.3, 1.7)) + TIME * 2.9) + sin(dot(p, vec2(-1.9, 3.1)) - TIME * 3.4), cos(dot(p, vec2(3.3, -1.2)) + TIME * 3.1) + cos(dot(p, vec2(1.1, 2.7)) - TIME * 2.6)) * 0.45 * wf;
 		NORMAL_MAP = mix(NORMAL_MAP, normalize(vec3(wv * 0.04, 1.0)) * 0.5 + 0.5, water);
 		NORMAL_MAP_DEPTH = mix(NORMAL_MAP_DEPTH, 1.0, water);
+	}
+	// snow (v1.28.0): fields and gardens white, woods and towns patchy, the runway and roads cleared, water dark
+	if (snow > 0.0) {
+		float drift = vnoise(p / 23.0) * 0.6 + vnoise(p / 4.7) * 0.4;
+		float cover = snow * (1.0 - water) * (1.0 - 0.85 * runway) * (1.0 - 0.45 * built) * (1.0 - 0.35 * lc.r);
+		cover *= smoothstep(0.15, 0.45, drift + 0.35 * (1.0 - built));
+		col = mix(col, vec3(0.78, 0.82, 0.88) * (0.94 + 0.06 * drift), clamp(cover, 0.0, 1.0));
 	}
 	// shadows of the clouds drifting over the ground
 	if (cloud_shadow > 0.0) {

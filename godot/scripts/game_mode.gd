@@ -98,6 +98,12 @@ func hud_kind() -> String:
 	return mode_name()
 
 
+## How the Duxford world should look while this game is chosen: {"tod": time of day, "snow": 0..1}, or {} for the
+## menu's own choice (v1.28.0: Santa's sleigh flies on a snowy night).
+func world_look() -> Dictionary:
+	return {}
+
+
 ## True for games that stay in the Duxford world when another game runs (the circuit, the coaster).
 func parked_in_world() -> bool:
 	return uses_world()

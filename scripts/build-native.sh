@@ -18,6 +18,8 @@ echo "Checking the flight physics..."
 "$GODOT" --headless --path godot --script res://tests/test_coaster.gd >/dev/null   # roller coaster checks
 "$GODOT" --headless --path godot --script res://tests/test_ship.gd | grep -E "FAIL|All checks passed|failed" || true
 "$GODOT" --headless --path godot --script res://tests/test_ship.gd >/dev/null   # spaceship: Earth, space, hyperspeed, buttons
+"$GODOT" --headless --path godot --script res://tests/test_santa.gd | grep -E "FAIL|checks: " || true
+"$GODOT" --headless --path godot --script res://tests/test_santa.gd >/dev/null   # Santa's sleigh: flying, presents, the round
 "$GODOT" --headless --path godot --script res://tests/test_xplane.gd | grep -E "FAIL|FAILS" || true
 "$GODOT" --headless --path godot --script res://tests/test_xplane.gd >/dev/null   # FlyPT Mover (X-Plane) link checks
 "$GODOT" --headless --path godot -- --test_panel | grep -E "PASS|FAIL" || true

@@ -15,7 +15,9 @@ var ias := 0.0
 var horn := false
 var on := false
 var vol := 0.0
-var profile := "plane"     # plane, race (high-revving engine), space (low hum)
+var profile := "plane"     # plane, race (high-revving engine), space (low hum), santa (sleigh bells, v1.28.0)
+var bells: Array = []      # sleigh bells ringing: [time since struck, pitch]
+var bell_wait := 0.0
 var fx: Array = []         # short sound effects playing: [kind, time]
 var fx_lp := 0.0
 
@@ -72,6 +74,10 @@ func _process(delta: float) -> void:
 		f = 34.0 + thr * 42.0
 		eng_gain = 0.12 + 0.06 * thr
 		wind_gain = 0.0
+	elif profile == "santa":
+		# no engine: sleigh bells, shaken faster the harder the reindeer run, and the wind
+		eng_gain = 0.0
+		wind_gain = pow(clampf(ias / 55.0, 0.0, 1.3), 2.0) * 0.16
 	var lp_k := 0.05 + clampf(ias / 200.0, 0.0, 0.4)
 	for i in n:
 		ph1 = fmod(ph1 + f / rate, 1.0)
@@ -89,15 +95,38 @@ func _process(delta: float) -> void:
 			e = (1.0 if ph1 < 0.03 else 0.0) * 0.25 * (1.0 - ph1 / 0.03)
 		if profile == "space":
 			e = (absf(ph1 * 2.0 - 1.0) * 2.0 - 1.0) * eng_gain + noise_lp * 0.05
+		elif profile == "santa":
+			e = _bells(thr)
 		var s := (e + w + h) * vol + _fx_sample()
 		playback.push_frame(Vector2(s, s))
 	var k := 0
 	while k < fx.size():
-		var lim: float = {"boom": 0.9, "hyper": 1.7, "jump": 1.3, "whoosh": 1.2}.get(fx[k][0], 0.2)
+		var lim: float = {"boom": 0.9, "hyper": 1.7, "jump": 1.3, "whoosh": 1.2, "chime": 1.3, "ho": 1.2, "thud": 0.3, "drop": 0.3}.get(fx[k][0], 0.2)
 		if float(fx[k][1]) > lim:
 			fx.remove_at(k)
 		else:
 			k += 1
+
+
+## Sleigh bells (v1.28.0): small bells struck at random, more often the harder the reindeer run (thr 0..1).
+func _bells(k: float) -> float:
+	bell_wait -= 1.0 / rate
+	if k > 0.02 and bell_wait <= 0.0 and bells.size() < 10:
+		bells.append([0.0, rng.randf_range(0.97, 1.05)])
+		bell_wait = rng.randf_range(0.05, 0.16) / (0.3 + k)
+	var out := 0.0
+	var i := 0
+	while i < bells.size():
+		var t: float = bells[i][0]
+		var p: float = bells[i][1]
+		bells[i][0] = t + 1.0 / rate
+		if t > 0.35:
+			bells.remove_at(i)
+			continue
+		var env := exp(-t * 14.0) * minf(t * 3000.0, 1.0)
+		out += (sin(TAU * 2637.0 * p * t) + 0.6 * sin(TAU * 3951.0 * p * t) + 0.35 * sin(TAU * 5274.0 * p * t)) * env * 0.018
+		i += 1
+	return out
 
 
 func _fx_sample() -> float:
@@ -132,6 +161,29 @@ func _fx_sample() -> float:
 				if t < ln:
 					fx_lp += (rng.randf_range(-1.0, 1.0) - fx_lp) * (0.25 if kind == "jump" else 0.08)
 					out += fx_lp * 0.5 * pow(1.0 - t / ln, 2.0) + (sin(TAU * 38.0 * t) * 0.25 * (1.0 - t / ln) if kind == "jump" else 0.0)
+			"chime":
+				# a present delivered: a bright rising arpeggio, C E G C
+				var notes := [1046.5, 1318.5, 1568.0, 2093.0]
+				for ni in 4:
+					var st := ni * 0.09
+					if t > st:
+						var u := t - st
+						out += sin(TAU * notes[ni] * u) * 0.05 * exp(-u * 4.0)
+			"ho":
+				# "ho ho ho": three low, round, falling hums
+				for ni in 3:
+					var st2 := ni * 0.3
+					if t > st2 and t < st2 + 0.24:
+						var u2 := t - st2
+						var fr3 := 150.0 - u2 * 60.0
+						out += (sin(TAU * fr3 * u2) + 0.4 * sin(TAU * fr3 * 2.0 * u2)) * 0.07 * sin(PI * u2 / 0.24)
+			"thud":
+				if t < 0.3:
+					out += sin(TAU * 70.0 * t) * 0.12 * pow(1.0 - t / 0.3, 2.0)
+			"drop":
+				if t < 0.3:
+					fx_lp += (rng.randf_range(-1.0, 1.0) - fx_lp) * 0.2
+					out += fx_lp * 0.18 * (1.0 - t / 0.3) + sin(TAU * lerpf(900.0, 400.0, t / 0.3) * t) * 0.02 * (1.0 - t / 0.3)
 			"boom":
 				if t < 0.9:
 					fx_lp += (rng.randf_range(-1.0, 1.0) - fx_lp) * 0.06

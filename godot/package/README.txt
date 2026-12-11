@@ -1,9 +1,10 @@
 SmartMotion Flight  (Windows, version @VERSION@)
 =================================================
 
-Four games for the SmartMotion simulator in one program: Flight (around the real Duxford), Racing (an
+Five games for the SmartMotion simulator in one program: Flight (around the real Duxford), Racing (an
 open-wheel racing car on a 4 km circuit), Space (a spaceship: take off from Duxford, fly into space and
-jump at hyperspeed between the planets, or fight drones) and a Roller coaster beside Duxford.
+jump at hyperspeed between the planets, or fight drones), a Roller coaster beside Duxford, and Santa
+(fly Santa's sleigh over the snowy villages at night and deliver the presents).
 Runs on your PC's graphics card, no browser.
 
 HOW TO START
@@ -11,14 +12,14 @@ HOW TO START
   2. Double-click  SmartMotionFlight.exe.
      Windows may say "Windows protected your PC" because the game isn't signed.
      Click "More info", then "Run anyway".
-  3. The first screen asks how the simulator is set up today: Flight stick (Flight and Space games),
+  3. The first screen asks how the simulator is set up today: Flight stick (Flight, Space and Santa),
      Steering wheel (Racing), Hands-free ride (Roller coaster) or Laptop or gamepad (every game).
      The menu then shows the games for that set-up ("Change setup" to pick again).
   4. With a joystick or wheel fitted, press "Set up controls" once: press Set beside each control and move it
      as asked (the game remembers it). If a direction comes out the wrong way round, Settings has
      Inverted options for pitch, roll, rudder and Racing steering, and each control has an Invert switch.
-  5. Choose the options and press Fly / Race / Launch / Ride.
-     (Racing, Space and the Coaster take a few seconds to build the first time you pick them.)
+  5. Choose the options and press Fly / Race / Launch / Ride / Ho ho ho!
+     (Racing, Space, the Coaster and Santa take a few seconds to build the first time you pick them.)
 
 GRAPHICS SETTINGS (Settings on the menu)
   Graphics quality: Fast, Balanced, Best (the default) or Ultra. Ultra draws buildings and trees further,
@@ -167,6 +168,20 @@ CONTROLS (keyboard)
   anti-lock brakes and stability control; Pro has none.
   COASTER
   No controls: just ride. V changes the view (your seat, behind the train, orbit). R rides again.
+  SANTA (Santa's sleigh, Christmas Eve)
+  Menu: "Duxford round" (6 houses, 6 minutes) or "Big round" (12 houses, 12 minutes); Easy or Pro.
+  It's a moonlit night with snow on the ground. You start on Duxford's runway in the sleigh, with eight
+  reindeer and Rudolph in front. Shift/Ctrl how hard the reindeer run: at 50 km/h the sleigh flies
+  (in Pro, pull back on the stick). W/S dive/climb, A/D bank to turn, Q/E turn. Up to 200 km/h.
+  The houses waiting for a present have a golden light shining up from them and a present turning
+  over the roof; the arrow on the screen and on the sleigh's dashboard points to the nearest one.
+  The ring on the ground shows where a present would land: press SPACE (or B, the left mouse button,
+  gamepad A or a trigger, VR trigger or A) when it turns green over the house. Right by the chimney scores
+  extra. The house's Christmas lights come on when its present arrives. Deliver them all before the sun
+  comes up; any time left is a bonus, and your best time is saved.
+  Easy: the sleigh levels itself, keeps you off the ground and roofs, takes off by itself and drops the
+  present for you as you fly over a waiting house. Pro: you do it all, and you can crash.
+  V camera (behind the sleigh to see it all, Santa's seat, orbit). In VR you are Santa: hold the reins.
   SPACE (the spaceship)
   Menu: Start "On Earth (Duxford)" or "In space"; Game "Explore the planets" or "Drone battle".
   W/S nose down/up, A/D roll, Q/E yaw, Shift/Ctrl speed, Space or left mouse button fire, Tab boost.

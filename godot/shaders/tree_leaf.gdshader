@@ -7,6 +7,7 @@ render_mode cull_disabled, diffuse_lambert_wrap, specular_schlick_ggx;
 // The trunk, branches and a darker inner crown are on the tree's other surface (shaders/tree.gdshader).
 uniform sampler2D leaves : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float wind = 1.0;
+uniform float snow = 0.0;   // v1.28.0: snow on the tops of the crowns
 
 varying vec3 v_wpos;
 varying float v_shade;
@@ -40,6 +41,7 @@ void fragment() {
 	float tint = h31(floor(v_wpos * 1.3));
 	vec3 col = COLOR.rgb * t.rgb * 2.8 * mix(0.92, 1.08, tint);
 	col *= mix(0.7, 1.0, v_shade);
+	if (snow > 0.0) col = mix(col, vec3(0.8, 0.83, 0.88), snow * 0.5 * smoothstep(0.2, 0.8, dot(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz)));
 	ALBEDO = col;
 	// the normals point out of the crown on both sides of a card (Godot turns them round for the back face)
 	if (!FRONT_FACING) NORMAL = -NORMAL;

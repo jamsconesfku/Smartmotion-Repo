@@ -14,6 +14,7 @@ uniform float cam_alt_km = 0.05;     // camera height (set in steps from world.g
 uniform float cirrus = 0.55;         // how much thin high cloud
 uniform float overcast = 0.0;        // 0 = open sky, 1 = covered by a grey cloud deck
 uniform vec3 overcast_col = vec3(0.55, 0.58, 0.62);
+uniform float night = 0.0;           // v1.28.0: a moonlit night (Santa's sleigh): stars and the moon (LIGHT0 is the moon)
 
 const float RE = 6360.0;   // km
 const float RA = 6460.0;
@@ -104,9 +105,35 @@ float fbm(vec2 p, int oct) {
 	return v;
 }
 
+// the night sky: dark blue, lighter at the horizon, stars, the moon (sd) with a soft halo
+vec3 night_sky(vec3 d, vec3 sd, bool stars) {
+	float h = max(d.y, 0.0);
+	vec3 col = mix(vec3(0.03, 0.045, 0.1), vec3(0.004, 0.008, 0.026), pow(h, 0.45));
+	float m = max(dot(d, sd), 0.0);
+	col += vec3(0.2, 0.24, 0.34) * (pow(m, 60.0) * 0.5 + pow(m, 8.0) * 0.08);
+	if (stars && d.y > 0.0) {
+		vec3 q = d * 260.0;
+		vec3 c = floor(q);
+		float r = fract(sin(dot(c, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+		if (r > 0.985) {
+			vec3 o = vec3(fract(r * 17.0), fract(r * 31.0), fract(r * 47.0)) * 0.6 + 0.2;
+			float dd = length(fract(q) - o);
+			float b = (r - 0.985) / 0.015;
+			col += vec3(0.85, 0.9, 1.0) * smoothstep(0.16, 0.0, dd) * (0.6 + 2.4 * b * b) * smoothstep(0.0, 0.12, d.y) * (1.0 - overcast);
+		}
+		float disc = smoothstep(0.99985, 0.99991, m);
+		col += vec3(1.6, 1.62, 1.55) * disc * (0.85 + 0.15 * fbm(d.xz * 900.0, 3)) * (1.0 - overcast);
+	}
+	return mix(col, overcast_col, overcast * smoothstep(-0.03, 0.12, d.y));
+}
+
 void sky() {
 	vec3 d = normalize(EYEDIR);
 	vec3 sd = normalize(LIGHT0_DIRECTION);
+	if (night > 0.5) {
+		COLOR = night_sky(d, sd, !AT_QUARTER_RES_PASS && !AT_CUBEMAP_PASS);
+		return;
+	}
 	// below the horizon the ground (or the haze over it) is what you'd see: use the horizon's colour
 	vec3 da = normalize(vec3(d.x, max(d.y, 0.0015), d.z));
 	vec3 col;

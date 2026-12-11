@@ -8,6 +8,9 @@ const TOD := {
 	"day": {"el": 46.0, "az": 205.0, "sun": Color(1, 0.96, 0.88), "top": Color(0.14, 0.36, 0.78), "hor": Color(0.74, 0.84, 0.95), "amb": 0.9, "sun_e": 1.6, "fog": 0.000034, "shade": Color(0.6, 0.66, 0.77)},
 	"golden": {"el": 9.0, "az": 252.0, "sun": Color(1, 0.62, 0.32), "top": Color(0.12, 0.2, 0.5), "hor": Color(0.97, 0.74, 0.56), "amb": 0.7, "sun_e": 1.7, "fog": 0.00006, "shade": Color(0.55, 0.45, 0.52)},
 	"sunset": {"el": 2.2, "az": 266.0, "sun": Color(1, 0.45, 0.18), "top": Color(0.08, 0.12, 0.32), "hor": Color(0.95, 0.55, 0.35), "amb": 0.55, "sun_e": 1.2, "fog": 0.00007, "shade": Color(0.45, 0.35, 0.42)},
+	# v1.28.0, Santa's sleigh only (not in the menu): a clear moonlit night. The "sun" light is the moon here, and
+	# the sky shader draws a night sky with stars and the moon instead of the daylight air model (_apply_night)
+	"night": {"el": 34.0, "az": 150.0, "sun": Color(0.62, 0.72, 1.0), "top": Color(0.006, 0.01, 0.03), "hor": Color(0.035, 0.05, 0.1), "amb": 0.5, "sun_e": 0.42, "fog": 0.00006, "shade": Color(0.1, 0.12, 0.2)},
 }
 ## Weather (v1.14.0): cloud cover, haze (Mie haze in the air model: 5 = about 40 km visibility, an English summer day), and how much the cloud dims the sun. Picked in the menu, applied live.
 const WEATHER := {
@@ -65,6 +68,7 @@ var grass: MultiMeshInstance3D
 var grass_mat: ShaderMaterial
 var grass_on := true
 var grass_allowed := true   # only in Flight (the racing car and coaster would have grass through them)
+var snow := 0.0             # v1.28.0: snow on the fields and roofs (Santa's sleigh), 0..1
 const CLOUD_WIND := Vector2(7.0, 2.5)   # m/s the clouds drift
 
 
@@ -215,6 +219,14 @@ func set_brightness(name: String) -> void:
 func _apply_light() -> void:
 	if sun == null:
 		return
+	sky_mat.set_shader_parameter("night", 1.0 if tod_name == "night" else 0.0)
+	var bm := _bld_mat()
+	if bm != null:
+		bm.set_shader_parameter("night", 1.0 if tod_name == "night" else 0.0)
+	if tod_name == "night":
+		_apply_night()
+		return
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	var t: Dictionary = TOD[tod_name]
 	var w: Dictionary = WEATHER[weather]
 	var haze: float = w["haze"]
@@ -286,6 +298,82 @@ func _apply_light() -> void:
 		vol_mat.set_shader_parameter("cloud_top", w["top"])
 		vol_mat.set_shader_parameter("density", w["dens"])
 	_apply_cloud_mode()
+
+
+## The moonlit night (v1.28.0): moonlight from the "sun" light, a dark blue sky with stars (sky.gdshader `night`),
+## a little blue light from the whole sky, dark blue haze, and lit windows in the houses (building.gdshader).
+func _apply_night() -> void:
+	var t: Dictionary = TOD["night"]
+	var w: Dictionary = WEATHER[weather]
+	var el: float = deg_to_rad(t["el"])
+	var az: float = deg_to_rad(t["az"])
+	var sd := Vector3(sin(az) * cos(el), sin(el), -cos(az) * cos(el))
+	_sun_dir = sd
+	sun.basis = Basis.looking_at(-sd, Vector3.UP)
+	var top: Color = t["top"]
+	var hor: Color = t["hor"]
+	var oc: float = w["overcast"]
+	_sun_e = float(t["sun_e"]) * (1.0 - 0.8 * oc)
+	sun.light_color = t["sun"]
+	sun.light_energy = _sun_e * (1.0 - _cloud_dim)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.2, 0.25, 0.42)
+	env.ambient_light_energy = float(t["amb"]) * (1.0 + 0.4 * oc)
+	_tod_exposure = 1.9
+	env.tonemap_exposure = _tod_exposure * brightness
+	sky_mat.set_shader_parameter("sky_energy", 1.0)
+	sky_mat.set_shader_parameter("haze", w["haze"])
+	sky_mat.set_shader_parameter("cirrus", 0.0)
+	sky_mat.set_shader_parameter("overcast", oc)
+	sky_mat.set_shader_parameter("overcast_col", Vector3(0.03, 0.035, 0.05))
+	env.fog_light_color = hor
+	for gm in ground_mats:
+		(gm as ShaderMaterial).set_shader_parameter("haze_col", Vector3(hor.r, hor.g, hor.b) * 0.8)
+		(gm as ShaderMaterial).set_shader_parameter("shadow_shift", Vector2(sd.x, sd.z) / maxf(sd.y, 0.1) * (float(w["base"]) + 500.0))
+		(gm as ShaderMaterial).set_shader_parameter("cloud_cover", w["cover"])
+	_fog_base = float(t["fog"]) * float(w["fog"])
+	env.fog_density = _fog_base * clampf(exp(-(_sky_alt - 2.5) / 6.0), 0.06, 1.0)
+	env.fog_sun_scatter = 0.05
+	var shade: Color = t["shade"]
+	var mc: Color = t["sun"]
+	if cloud_mat != null:
+		cloud_mat.set_shader_parameter("tint", Vector3(0.22, 0.25, 0.34))
+		cloud_mat.set_shader_parameter("shade", Vector3(shade.r, shade.g, shade.b) * 0.5)
+		cloud_mat.set_shader_parameter("sun_col", Vector3(mc.r, mc.g, mc.b))
+		cloud_mat.set_shader_parameter("sun_dir", sd)
+	if cloud_cards != null:
+		cloud_cards.multimesh.visible_instance_count = int(cloud_cards.multimesh.instance_count * clampf(float(w["cover"]) / 0.48, 0.15, 1.0))
+	if vol_mat != null:
+		vol_mat.set_shader_parameter("sun_dir", sd)
+		vol_mat.set_shader_parameter("sun_col", Vector3(mc.r, mc.g, mc.b))
+		vol_mat.set_shader_parameter("sun_energy", _sun_e * 1.6)
+		vol_mat.set_shader_parameter("amb_top", Vector3(0.05, 0.06, 0.1))
+		vol_mat.set_shader_parameter("amb_bottom", Vector3(0.025, 0.03, 0.05))
+		vol_mat.set_shader_parameter("haze_col", Vector3(hor.r, hor.g, hor.b))
+		vol_mat.set_shader_parameter("haze", env.fog_density)
+		vol_mat.set_shader_parameter("coverage", w["cover"])
+		vol_mat.set_shader_parameter("cloud_base", w["base"])
+		vol_mat.set_shader_parameter("cloud_top", w["top"])
+		vol_mat.set_shader_parameter("density", w["dens"])
+	_apply_cloud_mode()
+
+
+func _bld_mat() -> ShaderMaterial:
+	return scenery.bld_mat if scenery != null else null
+
+
+## Snow on the fields and the roofs (v1.28.0, Santa's sleigh): 0 = none, 1 = a full covering.
+func set_snow(k: float) -> void:
+	snow = k
+	for gm in ground_mats:
+		(gm as ShaderMaterial).set_shader_parameter("snow", k)
+	var bm := _bld_mat()
+	if bm != null:
+		bm.set_shader_parameter("snow", k)
+	if scenery != null and scenery.tree_mat != null:
+		scenery.tree_mat.set_shader_parameter("snow", k)
+	if scenery != null and scenery.leaf_mat != null:
+		scenery.leaf_mat.set_shader_parameter("snow", k)
 
 
 ## Is the camera (or the aircraft) under a cloud? Read the same cloud map as the clouds, along the sun,

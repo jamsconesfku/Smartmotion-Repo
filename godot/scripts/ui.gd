@@ -88,15 +88,16 @@ const GAMES := {
 	"race": ["Racing", "Drive an open-wheel racing car round a 4 km circuit: race seven rivals or set a fast lap.", "Race"],
 	"space": ["Space", "Fly a spaceship: take off from Duxford and climb into space, jump at hyperspeed between the planets, then fly back down and land. Or fight drones round the Saturn station.", "Launch"],
 	"coaster": ["Coaster", "Ride a roller coaster beside Duxford airfield: a 52 m lift hill, a drop to 104 km/h, airtime hills and a helix. Just sit back.", "Ride"],
+	"santa": ["Santa", "It's Christmas Eve. Fly Santa's sleigh and reindeer over the snowy villages round Duxford at night, and drop a present on every house with a golden light before the sun comes up.", "Ho ho ho!"],
 }
 ## How the simulator is set up (chosen on the first screen): what's fitted and which games suit it.
 const RIGS := {
-	"stick": ["Flight stick", "Flight  ·  Space", "Joystick for pitch and roll, a throttle lever, rudder pedals if fitted"],
+	"stick": ["Flight stick", "Flight  ·  Space  ·  Santa", "Joystick for pitch and roll, a throttle lever, rudder pedals if fitted"],
 	"wheel": ["Steering wheel", "Racing", "Steering wheel with accelerator and brake pedals"],
 	"ride": ["Hands-free ride", "Roller coaster", "No controls fitted: the rider sits back and holds on"],
 	"all": ["Laptop or gamepad", "All games", "For trying things out: keyboard, mouse or a gamepad"],
 }
-const RIG_GAMES := {"stick": ["flight", "space"], "wheel": ["race"], "ride": ["coaster"], "all": ["flight", "race", "space", "coaster"]}
+const RIG_GAMES := {"stick": ["flight", "space", "santa"], "wheel": ["race"], "ride": ["coaster"], "all": ["flight", "race", "space", "coaster", "santa"]}
 var lobby: Control
 var rig_label: Label
 var setup_ctl_btn: Button
@@ -385,7 +386,7 @@ func _build_menu() -> void:
 	bar.add_child(gr)
 	var gg := ButtonGroup.new()
 	seg_buttons["game"] = []
-	for g in ["flight", "race", "space", "coaster"]:
+	for g in ["flight", "race", "space", "coaster", "santa"]:
 		var b := Button.new()
 		b.text = GAMES[g][0]
 		b.toggle_mode = true
@@ -474,6 +475,12 @@ func _build_menu() -> void:
 		sr.add_child(col)
 		_section(col, spec[0])
 		_seg(col, spec[1], spec[2], Settings.get_value(spec[1]))
+	var xb := VBoxContainer.new()
+	xb.add_theme_constant_override("separation", 7)
+	v.add_child(xb)
+	mode_boxes["santa"] = xb
+	_section(xb, "Delivery round")
+	_seg(xb, "santa_round", [["short", "Duxford round (6 houses, 6 min)"], ["long", "Big round (12 houses, 12 min)"]], Settings.get_value("santa_round"))
 	style_cap = _lbl("FLYING STYLE", 12, MUTED)
 	v.add_child(style_cap)
 	_seg(v, "assist", [[true, "Easy (assisted)"], [false, "Pro (manual)"]], Settings.get_value("assist"))
@@ -603,11 +610,15 @@ func _refresh_summary() -> void:
 			parts = [pick.call("space_start"), pick.call("space_game")]
 		"coaster":
 			parts = ["1 km of track, 104 km/h, up to 3 g"]
+		"santa":
+			parts = [pick.call("santa_round"), "Christmas Eve, snow"]
 	if g != "coaster":
 		more.append(pick.call("assist"))
-	if g != "space" or str(Settings.get_value("space_start")) == "earth":
+	if g == "santa":
+		more.append("Easy drops the presents for you as you fly over" if Settings.get_value("assist") else "Pro: you drop every present yourself")
+	elif g != "space" or str(Settings.get_value("space_start")) == "earth":
 		more.append("%s, %s" % [pick.call("tod"), pick.call("weather").to_lower()])
-	launch_title.text = {"flight": "Ready to fly", "race": "Ready to race", "space": "Ready for launch", "coaster": "Ready to ride"}.get(g, "Ready")
+	launch_title.text = {"flight": "Ready to fly", "race": "Ready to race", "space": "Ready for launch", "coaster": "Ready to ride", "santa": "Ready to deliver"}.get(g, "Ready")
 	launch_sum.text = "  ·  ".join(parts) + ("\n" + "  ·  ".join(more) if not more.is_empty() else "")
 
 
@@ -620,13 +631,13 @@ func set_game(g: String) -> void:
 	fly_btn.text = GAMES[g][2]
 	for k in mode_boxes.keys():
 		(mode_boxes[k] as Control).visible = k == g
-	style_cap.text = {"flight": "FLYING STYLE", "race": "DRIVING STYLE", "space": "DIFFICULTY", "coaster": ""}[g]
+	style_cap.text = {"flight": "FLYING STYLE", "race": "DRIVING STYLE", "space": "DIFFICULTY", "coaster": "", "santa": "FLYING STYLE"}[g]
 	style_cap.visible = g != "coaster"
 	for e in seg_buttons.get("assist", []):
 		(e[1] as Button).get_parent().visible = g != "coaster"
-	tod_box.visible = g != "space" or str(Settings.get_value("space_start")) == "earth"
+	tod_box.visible = g != "santa" and (g != "space" or str(Settings.get_value("space_start")) == "earth")   # Santa: always a snowy night
 	if again_btn != null:
-		again_btn.text = {"flight": "Fly again", "race": "Race again", "space": "Play again", "coaster": "Ride again"}[g]
+		again_btn.text = {"flight": "Fly again", "race": "Race again", "space": "Play again", "coaster": "Ride again", "santa": "Deliver again"}[g]
 	if cap_speed != null:
 		set_hud_kind(g)
 	_refresh_summary()
@@ -634,11 +645,11 @@ func set_game(g: String) -> void:
 
 ## The speed, height and heading boxes show different things in each game.
 func set_hud_kind(g: String) -> void:
-	cap_speed.text = {"flight": "KNOTS", "race": "KM/H", "space": "M/S", "ship": "M/S", "coaster": "KM/H"}.get(g, "KNOTS")
-	cap_alt.text = {"flight": "FEET", "race": "GEAR", "space": "SCORE", "ship": "ALTITUDE", "coaster": "METRES UP"}.get(g, "FEET")
-	cap_hdg.text = {"flight": "HEADING", "race": "LAP", "space": "WAVE", "ship": "HEADING", "coaster": "FORCE"}.get(g, "HEADING")
-	tag_brake.text = "FIRE" if g == "space" else ("" if g == "ship" else "BRAKE")
-	arrow.visible = g == "flight" or g == "space" or g == "ship"
+	cap_speed.text = {"flight": "KNOTS", "race": "KM/H", "space": "M/S", "ship": "M/S", "coaster": "KM/H", "santa": "KM/H"}.get(g, "KNOTS")
+	cap_alt.text = {"flight": "FEET", "race": "GEAR", "space": "SCORE", "ship": "ALTITUDE", "coaster": "METRES UP", "santa": "METRES UP"}.get(g, "FEET")
+	cap_hdg.text = {"flight": "HEADING", "race": "LAP", "space": "WAVE", "ship": "HEADING", "coaster": "FORCE", "santa": "PRESENTS"}.get(g, "HEADING")
+	tag_brake.text = "FIRE" if g == "space" else ("" if g == "ship" else ("DROP" if g == "santa" else "BRAKE"))
+	arrow.visible = g == "flight" or g == "space" or g == "ship" or g == "santa"
 	gate_box.visible = g != "flight"
 
 
@@ -1290,7 +1301,7 @@ func set_message(t: String, warn: bool) -> void:
 
 
 # ------------------------------------------------------------ controls: picture, change keys, on-screen list (v1.19.0)
-const HELP_GAMES := [["flight", "Flight"], ["race", "Racing"], ["space", "Spaceship"]]
+const HELP_GAMES := [["flight", "Flight"], ["race", "Racing"], ["space", "Spaceship"], ["santa", "Santa"]]
 
 ## What the gamepad and the VR controllers do in each game: [button or stick, what it does]. The gamepad's
 ## buttons that can be changed are filled in from Keys.
@@ -1298,6 +1309,7 @@ const PAD_FIXED := {
 	"flight": [["Right stick", "Nose up / down and bank"], ["Left stick", "Power (up / down) and rudder"], ["Left trigger", "Wheel brakes"]],
 	"race": [["Left stick", "Steer"], ["Right trigger", "Accelerate"], ["Left trigger", "Brake"]],
 	"space": [["Right stick", "Nose up / down and roll"], ["Left stick", "Speed and yaw"], ["Right trigger", "Fire"], ["Left trigger", "Boost"]],
+	"santa": [["Right stick", "Climb / dive and bank"], ["Left stick", "Speed (how hard the reindeer run) and turn"], ["Either trigger", "Drop a present"]],
 }
 const VR_HELP := {
 	"flight": [["Right stick", "Nose up / down and bank"], ["Right trigger / grip", "More / less power"], ["Left stick", "Power and rudder"],
@@ -1305,10 +1317,13 @@ const VR_HELP := {
 	"race": [["Either stick", "Steer"], ["Right trigger", "Accelerate"], ["Left trigger", "Brake"], ["B", "Recentre the view"], ["X", "Menu (pause)"], ["Y", "Restart"]],
 	"space": [["Right grip + point", "Fly where you point"], ["Right stick", "Nose up / down and roll"], ["Left stick", "Speed and yaw"], ["Right trigger", "Fire"], ["Left trigger", "Boost"],
 		["A", "x10 speed"], ["Right stick click", "Hyperspeed"], ["Left stick click", "Next planet"], ["B", "Recentre"], ["X", "Menu"], ["Y", "Restart"]],
+	"santa": [["Right grip + point", "Fly where you point"], ["Right stick", "Climb / dive and bank"], ["Left stick", "Speed and turn"], ["Trigger or A", "Drop a present"],
+		["B", "Recentre the view"], ["X", "Menu (pause)"], ["Y", "Restart"]],
 }
 const HELP_TIPS := {
 	"flight": "Easy mode sets full power on the runway and keeps the wings level for you: just pull the nose up at the speed shown. Trim saves you holding the stick: in Easy it sets a steady climb or descent, in Pro it moves the elevator like the real trim wheel (watch the wheel on the centre console turn). Right mouse + drag looks round the cockpit; the mouse wheel zooms the outside view.",
 	"race": "Easy has traction control, anti-lock brakes and stability control; Pro has none of them. Hold the brake when stopped to reverse.",
+	"santa": "Follow the golden lights to the houses. The ring on the ground shows where a present would land: drop it when the ring turns green. Lower and slower is easier, and landing it right by the chimney scores extra. Easy keeps you off the roofs and drops the presents for you as you fly over; in Pro you drop them yourself and can crash.",
 	"space": "Look at a planet and press Hyperspeed to go there. On the runway, push the speed up to lift off; climb above 20 km to reach space, and fly down to the Earth to come back. In VR your hands show as small balls: touch the console buttons with them. The left mouse button also fires.",
 }
 ## The list shown while playing: pairs of actions on one line
@@ -1321,6 +1336,8 @@ const OVERLAY := {
 		[["thr_up", "thr_down"], "Speed more / less"], [["fire"], "Fire"], [["boost"], "Boost"], [["hyper"], "Hyperspeed"], [["x10"], "x10 speed"], [["prev", "next"], "Choose the planet"],
 		[["auto"], "To space / to Earth"], [["land"], "Land / lift off"], [["camera"], "Change camera"], [["pause"], "Pause"]],
 	"coaster": [[["camera"], "Change camera"], [["pause"], "Pause"], [["restart"], "Restart"]],
+	"santa": [[["pitch_down", "pitch_up"], "Dive / climb"], [["roll_left", "roll_right"], "Bank left / right"], [["yaw_left", "yaw_right"], "Turn left / right"],
+		[["thr_up", "thr_down"], "Faster / slower"], [["drop"], "Drop a present"], [["camera"], "Change camera"], [["pause"], "Pause"], [["restart"], "Restart"]],
 }
 
 

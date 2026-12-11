@@ -1,9 +1,10 @@
 extends Node
 ## SmartMotion Flight (native): game controller. Input, cameras, flight, gate run, VR (OpenXR) and the rig link.
 ## The games share it: Flight (Duxford, this file), Racing (race_mode.gd), Space (space_mode.gd, and since
-## v1.16.0 ship_earth_mode.gd for the spaceship over Duxford) and the roller coaster (coaster_mode.gd).
+## v1.16.0 ship_earth_mode.gd for the spaceship over Duxford), the roller coaster (coaster_mode.gd) and, since
+## v1.28.0, Santa's sleigh delivering presents round the villages at night (santa_mode.gd).
 
-const APP_VERSION := "1.24.0"
+const APP_VERSION := "1.28.0"
 ## v1.17.1: how far the camera draws: 600 km, past the real horizon even at 20 km up (it was 40 km, so the
 ## ground stopped at an edge that moved as you climbed)
 const VIEW_FAR := 600000.0
@@ -120,7 +121,7 @@ func _ready() -> void:
 	if not args.has("go"):
 		var allowed: Array = GameUI.RIG_GAMES.get(str(Settings.get_value("rig")), GameUI.RIG_GAMES["all"])
 		Settings.data["game"] = "flight" if "flight" in allowed else allowed[0]
-	for k in ["aircraft", "start", "mode", "tod", "wind", "game", "race", "space_start", "space_game"]:
+	for k in ["aircraft", "start", "mode", "tod", "wind", "game", "race", "space_start", "space_game", "santa_round"]:
 		if args.has(k):
 			Settings.data[k] = args[k]
 	if args.has("assist"):
@@ -324,7 +325,9 @@ func _on_setting(key: String, value) -> void:
 				if vr_active:
 					_panel_show(true)
 		"tod":
-			world.set_time_of_day(str(value))
+			_look_key = ""
+			if mode == null or mode.world_look().is_empty():
+				world.set_time_of_day(str(value))
 			if modes.has("race"):
 				(modes["race"] as RaceMode).set_time_of_day(str(value))
 		"fullscreen":
@@ -479,10 +482,11 @@ func _activate(g: String) -> void:
 		show_world = mode.uses_world()
 		want_env = null if mode.uses_world() else mode.env
 		cam.far = mode.camera_far()
-		synth.set_profile({"race": "race", "space": "space", "ship_earth": "space"}.get(g, "ride"))
+		synth.set_profile({"race": "race", "space": "space", "ship_earth": "space", "santa": "santa"}.get(g, "ride"))
 		mode.set_vr(vr_active)
 	if plane != null and g != "flight":
 		plane.set_active(false)   # the aircraft is only on the runway in Flight (the spaceship starts there)
+	_apply_world_look()
 	if xr_cam != null:
 		xr_cam.far = cam.far
 	_attach_rig()
@@ -495,6 +499,21 @@ func _activate(g: String) -> void:
 		world.visible = show_world
 		_set_env(want_env)
 		_parked_visibility()
+
+
+## The Duxford world's time of day and snow: the menu's choice, unless the game has its own (v1.28.0: Santa's
+## sleigh flies on a snowy night). Only changed when it differs, as the sky's reflections are redrawn each time.
+var _look_key := ""
+func _apply_world_look() -> void:
+	var look: Dictionary = mode.world_look() if mode != null else {}
+	var tod := str(look.get("tod", Settings.get_value("tod")))
+	var snow := float(look.get("snow", 0.0))
+	var key := "%s|%.2f" % [tod, snow]
+	if key == _look_key:
+		return
+	_look_key = key
+	world.set_time_of_day(tod)
+	world.set_snow(snow)
 
 
 func _set_env(e: Environment) -> void:
@@ -543,7 +562,7 @@ func _build_mode(g: String) -> void:
 	Diag.write("Building the %s game" % g)
 	var was_menu := ui.menu.visible
 	ui.show_loading()
-	ui.set_progress(0.4, {"race": "Building the racing circuit", "space": "Painting the planets and building the space station", "ship_earth": "Getting the spaceship ready", "coaster": "Building the roller coaster"}.get(g, "Building"))
+	ui.set_progress(0.4, {"race": "Building the racing circuit", "space": "Painting the planets and building the space station", "ship_earth": "Getting the spaceship ready", "coaster": "Building the roller coaster", "santa": "Harnessing the reindeer"}.get(g, "Building"))
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var t0 := Time.get_ticks_msec()
@@ -555,6 +574,8 @@ func _build_mode(g: String) -> void:
 			m = SpaceMode.new()
 		"ship_earth":
 			m = ShipEarthMode.new()
+		"santa":
+			m = SantaMode.new()
 		_:
 			m = CoasterMode.new()
 	m.visible = false
@@ -563,6 +584,8 @@ func _build_mode(g: String) -> void:
 	Diag.write("%s built in %.1f s" % [g, (Time.get_ticks_msec() - t0) / 1000.0])
 	m.finished.connect(end_flight)
 	m.toast.connect(func(t: String, secs: float): _toast(t, secs))
+	if m is SantaMode:
+		(m as SantaMode).sfx.connect(synth.blip)
 	if m is ShipMode:
 		(m as ShipMode).sfx.connect(synth.blip)
 		(m as ShipMode).transfer.connect(_on_transfer)
@@ -636,6 +659,8 @@ func start_mode() -> void:
 	space_thr = mode.start_throttle()
 	mkb = {"steer": 0.0}
 	mode.set_cockpit(cam_mode == "cockpit" or vr_active)
+	if mode is SantaMode and args.has("santa_seed"):
+		(mode as SantaMode).seed_override = int(args["santa_seed"])   # test option: the same houses every time
 	mode.start()
 	state = "fly"
 	paused = false
@@ -651,6 +676,8 @@ func start_mode() -> void:
 	Diag.write("started %s" % g)
 	if mode is ShipMode:
 		(mode as ShipMode).test_options(args)
+	if mode is SantaMode:
+		(mode as SantaMode).test_options(args)
 
 
 func showcase() -> void:
@@ -873,11 +900,11 @@ func _refresh_help() -> void:
 		vr_help.visible = false
 
 
-## Which game's keys are in use: "flight", "race", "space" (both spaceship games) or "coaster".
+## Which game's keys are in use: "flight", "race", "space" (both spaceship games), "coaster" or "santa".
 func _key_game() -> String:
 	if mode == null:
 		return "flight"
-	if game == "race" or game == "coaster":
+	if game == "race" or game == "coaster" or game == "santa":
 		return game
 	return "space"
 
@@ -2164,15 +2191,17 @@ func _read_mode_input(dt: float) -> Dictionary:
 		return out
 	# the spaceship's buttons (v1.16.0): keyboard, gamepad and VR controller buttons do the same as the console
 	var press: Array = []
-	for id in ["hyper", "x10", "next", "prev", "land", "auto", "lights", "sp_assist"]:
-		if _edge("a_" + id, Keys.down(id, hm)):
-			press.append("assist" if id == "sp_assist" else id)
-	if vrr != null:
+	var santa := game == "santa"
+	if not santa:
+		for id in ["hyper", "x10", "next", "prev", "land", "auto", "lights", "sp_assist"]:
+			if _edge("a_" + id, Keys.down(id, hm)):
+				press.append("assist" if id == "sp_assist" else id)
+	if vrr != null and not santa:
 		if _edge("vA", vrr.is_button_pressed("ax_button")):
 			press.append("x10")
 		if _edge("vRS", vrr.is_button_pressed("primary_click")):
 			press.append("hyper")
-	if vl != null and _edge("vLS", vl.is_button_pressed("primary_click")):
+	if vl != null and not santa and _edge("vLS", vl.is_button_pressed("primary_click")):
 		press.append("next")
 	if args.has("stunt") and _edge("stunt_auto", run_time > 3.0):
 		press.append("auto")   # test option: the spaceship's autopilot flies it up to space
@@ -2188,7 +2217,8 @@ func _read_mode_input(dt: float) -> Dictionary:
 	var roll: float = 0.0
 	var yaw: float = 0.0
 	var thr_axis := Keys.val("thr_up", hm) - Keys.val("thr_down", hm)
-	var fire := Keys.down("fire", hm) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	# Santa's sleigh (v1.28.0): the fire controls drop a present (Space, the A button, a trigger, the left mouse button)
+	var fire := Keys.down("drop" if santa else "fire", hm) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	var boost := Keys.down("boost", hm)
 	if pad >= 0:
 		roll += _dz(Input.get_joy_axis(pad, JOY_AXIS_RIGHT_X)) * _inv("invert_roll")
@@ -2236,6 +2266,11 @@ func _read_mode_input(dt: float) -> Dictionary:
 	out["throttle"] = space_thr
 	out["fire"] = fire or args.has("autopilot")
 	out["boost"] = boost
+	if santa:
+		out["drop"] = fire or (vrr != null and vrr.is_button_pressed("ax_button")) or (vl != null and vl.get_float("trigger") > 0.5) \
+			or (pad >= 0 and Input.get_joy_axis(pad, JOY_AXIS_TRIGGER_LEFT) > 0.4)
+		out["boost"] = false
+		out["fire"] = false
 	return out
 
 
@@ -2315,7 +2350,7 @@ func _fade_sphere() -> MeshInstance3D:
 ## Test option --switch_test: goes between the games and back several times (the way a person would, through
 ## the menu), so a crash when switching shows up in the log.
 func _switch_test() -> void:
-	var order := ["race", "flight", "race", "flight", "coaster", "flight", "space", "race", "flight"]
+	var order := ["race", "flight", "race", "flight", "coaster", "flight", "space", "race", "flight", "santa", "space", "santa", "flight"]
 	if str(args["switch_test"]) != "" and str(args["switch_test"]) != "true":
 		order = Array(str(args["switch_test"]).split(","))
 	for g in order:
