@@ -29,7 +29,7 @@ const DARK_RED := Color("#7d0c12")
 const GOLD := Color("#d9a43a")
 const FUR := Color("#f4f1ea")
 const SKIN := Color("#e9b69a")
-const DEER_BROWN := Color("#6b4428")
+const DEER_BROWN := Color("#5a3820")
 const DEER_LIGHT := Color("#b48a62")
 
 
@@ -104,7 +104,7 @@ func _sleigh() -> void:
 		add_child(swm)
 	# floor, front dash, back
 	GameMode.add_box(self, Vector3(1.5, 0.08, 3.1), Vector3(0, 0.06, 0.05), wood)
-	GameMode.add_box(self, Vector3(1.48, 0.85, 0.07), Vector3(0, 0.5, -1.62), red, Vector3(-0.35, 0, 0))
+	GameMode.add_box(self, Vector3(1.48, 0.6, 0.07), Vector3(0, 0.36, -1.62), red, Vector3(-0.35, 0, 0))
 	GameMode.add_box(self, Vector3(1.48, 0.9, 0.07), Vector3(0, 0.5, 1.6), red, Vector3(0.12, 0, 0))
 	# the seat: cushion and a high back
 	GameMode.add_box(self, Vector3(1.38, 0.18, 0.62), Vector3(0, 0.5, 0.48), seat)
@@ -179,10 +179,11 @@ func _santa() -> void:
 	var skin := _m(SKIN, 0.6)
 	var sb := Vector3(0, 0.62, 0.42)   # where he sits
 	# body and belt
-	GameMode.add_sphere(self, 0.36, sb + Vector3(0, 0.3, 0), suit, Vector3(1.0, 1.05, 0.9), 18)
-	GameMode.add_cyl(self, 0.335, 0.335, 0.1, sb + Vector3(0, 0.2, 0), black, Vector3.ZERO, 18)
-	GameMode.add_box(self, Vector3(0.13, 0.1, 0.03), sb + Vector3(0, 0.2, -0.33), gold)
-	GameMode.add_box(self, Vector3(0.08, 0.6, 0.04), sb + Vector3(0, 0.42, -0.31), fur, Vector3(0.25, 0, 0))   # fur down the front
+	# (his body, upper arms and head are hidden in the seat view, where your own eyes are)
+	head_parts.append(GameMode.add_sphere(self, 0.36, sb + Vector3(0, 0.3, 0), suit, Vector3(1.0, 1.05, 0.9), 18))
+	head_parts.append(GameMode.add_cyl(self, 0.335, 0.335, 0.1, sb + Vector3(0, 0.2, 0), black, Vector3.ZERO, 18))
+	head_parts.append(GameMode.add_box(self, Vector3(0.13, 0.1, 0.03), sb + Vector3(0, 0.2, -0.33), gold))
+	head_parts.append(GameMode.add_box(self, Vector3(0.08, 0.6, 0.04), sb + Vector3(0, 0.42, -0.31), fur, Vector3(0.25, 0, 0)))   # fur down the front
 	# legs and boots, in the footwell
 	for s in [-1.0, 1.0]:
 		GameMode.add_rod(self, sb + Vector3(s * 0.16, 0.08, -0.05), sb + Vector3(s * 0.17, 0.02, -0.5), 0.11, suit, 10)
@@ -193,7 +194,7 @@ func _santa() -> void:
 		var sh := sb + Vector3(s * 0.33, 0.55, -0.02)
 		var el := sb + Vector3(s * 0.38, 0.28, -0.28)
 		var hd := Vector3(s * 0.22, 0.95, -0.42)
-		GameMode.add_rod(self, sh, el, 0.085, suit, 10)
+		head_parts.append(GameMode.add_rod(self, sh, el, 0.085, suit, 10))
 		GameMode.add_rod(self, el, hd, 0.075, suit, 10)
 		GameMode.add_cyl(self, 0.085, 0.085, 0.07, el.lerp(hd, 0.85), fur, Vector3(1.2, 0, 0), 12)
 		var h := GameMode.add_sphere(self, 0.07, hd, black, Vector3(1, 0.9, 1.2), 12)

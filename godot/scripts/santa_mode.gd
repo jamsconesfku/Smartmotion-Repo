@@ -183,7 +183,7 @@ func _test_village() -> Dictionary:
 	var list: Array = []
 	for i in 40:
 		var cx := 1500.0 + (i % 8) * 60.0
-		var cz := 900.0 + floor(i / 8.0) * 70.0
+		var cz := 900.0 + floorf(i / 8.0) * 70.0
 		var pts := PackedVector2Array([Vector2(cx - 6, cz - 4), Vector2(cx + 6, cz - 4), Vector2(cx + 6, cz + 4), Vector2(cx - 6, cz + 4)])
 		list.append([pts, 8.0, 0])
 	out[Vector2i(0, 0)] = list
@@ -415,12 +415,12 @@ func _snowfall() -> void:
 
 ## On the sleigh's dashboard (seen from the seat and in VR): presents left, time, and an arrow to the nearest house.
 func _dash() -> void:
-	dash_label = GameMode.label3d(sleigh, "", 34, Vector3(0, 1.02, -1.48), Color(1.0, 0.86, 0.55), 0.0014, false)
+	dash_label = GameMode.label3d(sleigh, "", 34, Vector3(0, 0.86, -1.5), Color(1.0, 0.86, 0.55), 0.0014, false)
 	dash_label.rotation = Vector3(-0.55, 0, 0)
 	dash_label.outline_size = 6
 	dash_label.outline_modulate = Color(0, 0, 0, 0.8)
 	dash_arrow = Node3D.new()
-	dash_arrow.position = Vector3(0, 1.32, -1.5)
+	dash_arrow.position = Vector3(0, 1.08, -1.5)
 	sleigh.add_child(dash_arrow)
 	var gold := GameMode.glow_mat(Color(1.0, 0.78, 0.3), 1.6)
 	GameMode.add_cyl(dash_arrow, 0.0, 0.07, 0.2, Vector3(0, 0, -0.08), gold, Vector3(-PI / 2.0, 0, 0), 12)
@@ -579,7 +579,7 @@ func step(dt: float, inp: Dictionary) -> void:
 	var up := Vector3.UP
 	# speed: the reindeer pull towards the throttle's speed; climbing slows you, diving speeds you up
 	var vt := VMAX * thr
-	spd += (vt - spd) * (0.55 if vt > spd else 0.35) * dt
+	spd += clampf((vt - spd) * 0.4, -7.0, 4.0) * dt   # 0 to 50 km/h in about 4 s
 	if not on_ground:
 		spd -= fwd.y * G * 0.45 * dt
 	spd = clampf(spd, 0.0, VMAX * 1.35)
@@ -601,6 +601,12 @@ func step(dt: float, inp: Dictionary) -> void:
 		# banked turns, like an aircraft (the reindeer lean into them)
 		var bank := b.x.dot(up)
 		wt += b.inverse() * (up * bank * 1.0 * clampf(spd / 20.0, 0.0, 1.0))
+		# Easy, near the ground or a roof: the stick can't push the nose down, and the sleigh pulls up by itself
+		if help:
+			var ah := pos + vel * 1.5
+			var hh := pos.y - maxf(floor_at(pos.x, pos.z), floor_at(ah.x, ah.z))
+			if hh < CLEAR * 3.0 and fu < 0.05:
+				wt.x = maxf(wt.x, 0.0) + (1.0 - hh / (CLEAR * 3.0)) * 1.4
 		# too slow to fly: the nose drops
 		if lift < 1.0:
 			wt.x -= (1.0 - lift) * 0.5 * (fu + 0.25)
@@ -629,6 +635,11 @@ func step(dt: float, inp: Dictionary) -> void:
 					_say("PULL UP", 0.6)
 		pos += vel * dt
 		gy = terrain.height(pos.x, pos.z)
+		if help:
+			var fl2 := floor_at(pos.x, pos.z)
+			if pos.y < fl2 + FLOOR_H + 1.5 and fl2 > gy + 1.0:
+				pos.y = fl2 + FLOOR_H + 1.5   # never through a roof
+				vel.y = maxf(vel.y, 0.0)
 		_check_landing(help)
 	agl = pos.y - gy
 	_aim(dt, inp)
@@ -764,6 +775,18 @@ func _hit_house(p: Vector3) -> int:
 	return -1
 
 
+## A waiting house whose doorstep (a few metres round it) p is on, or -1.
+func _doorstep(p: Vector3) -> int:
+	for i in houses.size():
+		var hs: Dictionary = houses[i]
+		if hs["done"]:
+			continue
+		var c: Vector2 = hs["c"]
+		if Vector2(p.x, p.z).distance_to(c) < float(hs["r"]) + HIT_MARGIN + 3.0:
+			return i
+	return -1
+
+
 ## The aim ring, Easy's dropping for you, and the drop button.
 func _aim(_dt: float, inp: Dictionary) -> void:
 	aim_hit = -1
@@ -781,7 +804,10 @@ func _aim(_dt: float, inp: Dictionary) -> void:
 		marker_mat.albedo_color = Color(0.3, 1.0, 0.4, 0.85) if aim_hit >= 0 else Color(1, 1, 1, 0.45)
 	var want: bool = bool(inp.get("drop", false))
 	if assist and aim_hit >= 0 and int((houses[aim_hit] as Dictionary)["falling"]) == 0:
-		want = true
+		# Easy waits until the ring is well over the house, not just touching its edge
+		var hc: Vector2 = houses[aim_hit]["c"]
+		if Vector2(aim_pt.x, aim_pt.z).distance_to(hc) < float(houses[aim_hit]["r"]):
+			want = true
 	if want and drop_cd <= 0.0 and not ended:
 		drop()
 
@@ -836,6 +862,12 @@ func _presents_step(dt: float) -> void:
 			node.rotation = Vector3(0, node.rotation.y, 0)
 			p["rest"] = 6.0
 			_unfall(p)
+			var door := _doorstep(ps)
+			if door >= 0 and not ended:
+				_delivered(door, ps)   # landed just by the house: on the doorstep counts too
+				node.queue_free()
+				presents.remove_at(k)
+				continue
 			if not ended and int(p["target"]) != -2:
 				_say("MISSED: TRY AGAIN", 1.4)
 				sfx.emit("thud")

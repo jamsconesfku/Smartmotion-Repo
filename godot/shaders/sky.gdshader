@@ -132,50 +132,50 @@ void sky() {
 	vec3 sd = normalize(LIGHT0_DIRECTION);
 	if (night > 0.5) {
 		COLOR = night_sky(d, sd, !AT_QUARTER_RES_PASS && !AT_CUBEMAP_PASS);
-		return;
-	}
-	// below the horizon the ground (or the haze over it) is what you'd see: use the horizon's colour
-	vec3 da = normalize(vec3(d.x, max(d.y, 0.0015), d.z));
-	vec3 col;
-	if (AT_QUARTER_RES_PASS) {
-		COLOR = atmosphere(da, sd, 20, 6) * sky_energy;
 	} else {
-		if (AT_CUBEMAP_PASS) {
-			col = atmosphere(da, sd, 12, 4) * sky_energy;
+		// below the horizon the ground (or the haze over it) is what you'd see: use the horizon's colour
+		vec3 da = normalize(vec3(d.x, max(d.y, 0.0015), d.z));
+		vec3 col;
+		if (AT_QUARTER_RES_PASS) {
+			COLOR = atmosphere(da, sd, 20, 6) * sky_energy;
 		} else {
-			col = QUARTER_RES_COLOR.rgb;
-		}
-		if (d.y < 0.0) {
-			col *= mix(1.0, 0.82, clamp(-d.y * 6.0, 0.0, 1.0));
-		}
-		vec3 ro = vec3(0.0, RE + cam_alt_km, 0.0);
-		vec3 sun_t = sun_trans(ro, sd, 6);
-		float s = max(dot(d, sd), 0.0);
-		// thin high cloud on a curved layer, lit by the sun's colour at that time of day
-		if (d.y > 0.0 && cirrus > 0.01) {
-			vec2 uv = d.xz / (d.y + 0.12) * 1.6;
-			int oct = AT_CUBEMAP_PASS ? 3 : 6;
-			vec2 w = vec2(fbm(uv * 0.7 + 3.0, 3), fbm(uv * 0.7 + 9.0, 3));
-			float c = fbm(vec2(uv.x * 1.6, uv.y * 0.45) + w * 1.4, oct);
-			float m = smoothstep(1.0 - cirrus, 1.08 - cirrus * 0.6, c) * smoothstep(0.0, 0.18, d.y);
-			vec3 cc = sun_t * sky_energy * (0.55 + 0.9 * pow(s, 5.0)) + col * 0.5;
-			col = mix(col, cc, m * 0.7);
-		}
-		// grey cloud deck (overcast weather)
-		if (overcast > 0.0) {
-			float deck = smoothstep(-0.03, 0.12, d.y);
-			vec3 oc = overcast_col * (0.82 + 0.25 * d.y) * (0.9 + 0.2 * fbm(d.xz / (d.y + 0.08) * 2.2, AT_CUBEMAP_PASS ? 2 : 4));
-			col = mix(col, oc, overcast * deck);
-		}
-		// the sun: a limb-darkened disc (not in the reflections: the light itself makes the highlight)
-		if (!AT_CUBEMAP_PASS) {
-			float disc = smoothstep(0.999955, 0.999975, s);
-			if (disc > 0.0) {
-				float r = sqrt(max(1.0 - s, 0.0)) / sqrt(1.0 - 0.999955);
-				float limb = 1.0 - 0.55 * (1.0 - sqrt(max(1.0 - r * r, 0.0)));
-				col += sun_t * SUN_I * 4.0 * sky_energy * disc * limb * (1.0 - overcast);
+			if (AT_CUBEMAP_PASS) {
+				col = atmosphere(da, sd, 12, 4) * sky_energy;
+			} else {
+				col = QUARTER_RES_COLOR.rgb;
 			}
+			if (d.y < 0.0) {
+				col *= mix(1.0, 0.82, clamp(-d.y * 6.0, 0.0, 1.0));
+			}
+			vec3 ro = vec3(0.0, RE + cam_alt_km, 0.0);
+			vec3 sun_t = sun_trans(ro, sd, 6);
+			float s = max(dot(d, sd), 0.0);
+			// thin high cloud on a curved layer, lit by the sun's colour at that time of day
+			if (d.y > 0.0 && cirrus > 0.01) {
+				vec2 uv = d.xz / (d.y + 0.12) * 1.6;
+				int oct = AT_CUBEMAP_PASS ? 3 : 6;
+				vec2 w = vec2(fbm(uv * 0.7 + 3.0, 3), fbm(uv * 0.7 + 9.0, 3));
+				float c = fbm(vec2(uv.x * 1.6, uv.y * 0.45) + w * 1.4, oct);
+				float m = smoothstep(1.0 - cirrus, 1.08 - cirrus * 0.6, c) * smoothstep(0.0, 0.18, d.y);
+				vec3 cc = sun_t * sky_energy * (0.55 + 0.9 * pow(s, 5.0)) + col * 0.5;
+				col = mix(col, cc, m * 0.7);
+			}
+			// grey cloud deck (overcast weather)
+			if (overcast > 0.0) {
+				float deck = smoothstep(-0.03, 0.12, d.y);
+				vec3 oc = overcast_col * (0.82 + 0.25 * d.y) * (0.9 + 0.2 * fbm(d.xz / (d.y + 0.08) * 2.2, AT_CUBEMAP_PASS ? 2 : 4));
+				col = mix(col, oc, overcast * deck);
+			}
+			// the sun: a limb-darkened disc (not in the reflections: the light itself makes the highlight)
+			if (!AT_CUBEMAP_PASS) {
+				float disc = smoothstep(0.999955, 0.999975, s);
+				if (disc > 0.0) {
+					float r = sqrt(max(1.0 - s, 0.0)) / sqrt(1.0 - 0.999955);
+					float limb = 1.0 - 0.55 * (1.0 - sqrt(max(1.0 - r * r, 0.0)));
+					col += sun_t * SUN_I * 4.0 * sky_energy * disc * limb * (1.0 - overcast);
+				}
+			}
+			COLOR = col;
 		}
-		COLOR = col;
 	}
 }

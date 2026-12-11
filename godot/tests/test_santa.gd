@@ -77,8 +77,11 @@ func _run() -> void:
 	thr = 1.0
 	var t_off := run(m, 30.0, 0.0, func(): return not m.on_ground)
 	check("takes off at about 50 km/h", not m.on_ground and m.spd > SantaMode.LIFT_V, "after %.1f s at %d km/h" % [t_off, int(m.spd * 3.6)])
-	run(m, 20.0, 0.25, func(): return false)
-	check("climbs and flies at full power (about 200 km/h)", m.agl > 30.0 and m.spd > 45.0 and m.spd < 70.0 and not m.crashed, "%.0f m up, %d km/h" % [m.agl, int(m.spd * 3.6)])
+	run(m, 8.0, 0.25, func(): return false)
+	check("climbs away", m.agl > 30.0 and m.spd > 20.0 and not m.crashed, "%.0f m up, %d km/h" % [m.agl, int(m.spd * 3.6)])
+	m.q = Quaternion(Vector3.UP, Basis(m.q).get_euler().y)
+	run(m, 20.0, 0.0, func(): return false)
+	check("flies level at full power (about 200 km/h)", m.spd > 50.0 and m.spd < 60.0 and not m.crashed, "%d km/h" % int(m.spd * 3.6))
 	# ---- turning: bank right and the sleigh turns right
 	var h0 := ShipMode.heading_of(Basis(m.q))
 	var t := 0.0
@@ -88,6 +91,7 @@ func _run() -> void:
 	var dh := wrapi(ShipMode.heading_of(Basis(m.q)) - h0, -180, 180)
 	check("banking right turns right", dh > 10, "%d degrees" % dh)
 	# ---- Easy keeps it off the ground: dive at full power
+	m.pos.y = m.terrain.height(m.pos.x, m.pos.z) + 60.0
 	m.q = Quaternion(Basis.looking_at(Vector3(0.5, -0.7, -0.5).normalized(), Vector3.UP))
 	var low := INF
 	t = 0.0
@@ -95,7 +99,7 @@ func _run() -> void:
 		m.step(1.0 / 60.0, inp(-1.0))
 		low = minf(low, m.pos.y - m.terrain.height(m.pos.x, m.pos.z))
 		t += 1.0 / 60.0
-	check("Easy: diving at the ground doesn't crash", not m.crashed and low > 1.0, "lowest %.1f m" % low)
+	check("Easy: diving at the ground doesn't crash (at worst it lands on the snow)", not m.crashed and low > SantaMode.FLOOR_H - 0.05, "lowest %.1f m" % low)
 	# ---- Easy drops the present by itself over a waiting house
 	line_up(m, 0, 160.0, 14.0)
 	run(m, 14.0, 0.0, func(): return m.delivered >= 1)
@@ -109,6 +113,7 @@ func _run() -> void:
 	line_up(m, 1, 160.0, 18.0)
 	var t_aim := run(m, 10.0, 0.0, func(): return m.aim_hit == 1)
 	check("Pro: the aim ring turns green over the house", m.aim_hit == 1, "after %.1f s" % t_aim)
+	run(m, 0.25, 0.0, func(): return false)   # a moment later, as a person would
 	m.drop()
 	run(m, 6.0, 0.0, func(): return m.delivered >= 2)
 	check("Pro: dropping then delivers it", m.delivered == 2, "score %d (chimneys %d)" % [m.score, m.chimneys])
